@@ -56,14 +56,13 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** an
 
 ## 🚜 Ported tanks
 
-Four handpicked tier X premiums so far. Each costs 22,500 gold in the Store and sells for 4,500,000 credits.
+Three handpicked tier X premiums so far. Each costs 22,500 gold in the Store and sells for 4,500,000 credits.
 
 | Tank | Nation | Tier | Class | Gun | Shells |
 |---|---|:---:|---|---|---|
 | **BZT-70** | 🇨🇳 China | X | Heavy | 180 mm ZPL-70 | AP, HE, HEAT |
 | **FV4602 Victorious** | 🇬🇧 UK | X | Heavy | 140 mm L33A1 | AP, APDS, HESH |
 | **AMX 29 Belier** | 🇫🇷 France | X | Medium | 127 mm CN-127-F1 | APCR, HEAT, HE |
-| **Carro da Combattimento 45 t** | 🇮🇹 Italy | X | Medium | 120 mm Cannone da 120/67 T53 | AP, APCR, HE |
 
 <details>
 <summary><b>What differs from 2.4</b></summary>
@@ -77,7 +76,6 @@ The 0.9.22 client has no autoreloader and none of the newer vehicle mechanics, s
 | **BZT-70** | None. |
 | **FV4602 Victorious** | The combat throttle ability is left out. The turbine uses the Chieftain Mk. 6 engine sound. |
 | **AMX 29 Belier** | The two-shell autoreloader is a two-shell clip: shots 3 s apart, then 28 s to reload. |
-| **Carro da Combattimento 45 t** | The four-shell autoreloader is a four-shell clip: shots 4 s apart, then 52 s to reload. |
 
 </details>
 
@@ -197,7 +195,7 @@ Three releases are planned:
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
 | 🇵🇱 🇮🇹 | **Release 1: New nations** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | 🚧 In progress |
-| ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. Four so far, see [Ported tanks](#-ported-tanks). | 📝 Planned |
+| ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. Three so far, see [Ported tanks](#-ported-tanks). | 📝 Planned |
 | 👑 | **Release 3: Handpicked tier XI** | A selection of the tier XI tanks from WoT 2.4, brought to a client that stops at tier X. | 📝 Planned |
 
 All releases come with the UI fixes below and with full sources.
