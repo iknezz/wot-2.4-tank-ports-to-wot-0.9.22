@@ -203,11 +203,32 @@ Both releases come with the UI fixes below and with full sources.
 
 ## 🖥️ UI fixes
 
-A tank the client has never heard of breaks its interface in small ways. These are fixed:
+Small add-ons that correct the offline mod's interface. They work with or without the ported tanks.
+
+| Fix | Before | After |
+|---|---|---|
+| 🛒 **Store and Depot filter panel** | The open filter panel was cut off at the bottom, and its last checkbox, "Rented vehicles", was drawn underneath the "Modules" header. | The menu is one row taller, so the whole panel fits and every checkbox is where it belongs. |
+| 📡 **Ping and command cooldown** | A minimap ping or command-wheel order sent soon after another one showed a red `Error running the command` message. | The client's own cooldown message appears instead, with the real seconds left: `Command "..." suspended for N s.` |
+
+<details>
+<summary><b>Why these happened</b></summary>
+
+<br>
+
+- **Filter panel.** The offline mod adds a seventh category to the Store menu, and the menu's height was made for six. The extra header took one row away from the open panel. The fix grows the menu by one row for each category above six.
+- **Cooldown.** The LAN server refuses a command for 10 seconds after the last one bots answered, and the client showed every refusal as a generic error. The fix passes the cooldown on as the stock cooldown error, with the time left of the server's 10 seconds.
+
+Neither fix touches the offline mod's own package. Each is a small separate add-on in `res_mods`, removed by deleting one file.
+
+</details>
+
+### Ported tanks fit in
+
+A tank the client has never heard of breaks its interface in small ways. The port bundles take care of these too:
 
 - **Battle icons.** The Tab screen, the team lists and the markers above vehicles show each ported tank's own icon instead of a blank.
-- **Store listing.** Ported tanks appear in the Store with a correct price, in unlocked saves and career saves alike.
-- **Selling.** The sell dialog shows a real credit value, the same way it does for stock tanks.
+- **Store and tech tree.** Ported tanks appear in the Store with a correct price and in their nation's tech tree, in unlocked saves and career saves alike.
+- **Selling.** A ported tank sells for a real credit value, the same way stock tanks do.
 - **Exterior list.** Special paints that the client only lists while they are applied show up on ported tanks just as they do on your other tanks of that tier.
 - **Names and descriptions.** Tank, module and shell names are in the client's own text files, so nothing shows a raw key.
 
