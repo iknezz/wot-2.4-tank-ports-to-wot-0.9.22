@@ -14,7 +14,11 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.3-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
-![Download](https://img.shields.io/badge/download-coming%20soon-6e7681?style=for-the-badge)
+[![Download](https://img.shields.io/badge/download-Release%201-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest)
+
+<br>
+
+### 🇮🇹 🇵🇱 [Release 1 is out: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest)
 
 <br>
 
@@ -47,6 +51,8 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** an
 |---|---|
 | 🚜 **Real ports, not reskins** | Each tank keeps its own model, armour, guns, modules, shells and stats from 2.4. |
 | 🌳 **Whole tech trees** | Italy arrives as an eleventh nation and Poland gets a full tree, both with their own tab in the research screen. |
+| 🔬 **Research as in 2.4** | Research tanks unlock with experience from the tank before them, starting from a free tier I tank in a new career save. |
+| 🎖️ **Italian crews** | Italian names, portraits and ranks from 2.4, an Italian crew voice and an Italian ration of their own. |
 | 🛒 **In the Store** | Ported premium tanks sit in the in-game Store next to the stock gold tanks. |
 | 💰 **Real economy** | Buy for gold, sell for credits, with module and shell prices carried over from 2.4. |
 | 🎨 **Styles and paints** | A new ported tank gets every style that fits it and the same Exterior paint list as your other tanks of its tier. |
@@ -56,7 +62,7 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** an
 
 ## 🚜 Ported tanks
 
-Three handpicked tier X premiums so far. Each costs 22,500 gold in the Store and sells for 4,500,000 credits.
+Three handpicked tier X premiums so far. Each costs 22,500 gold in the Store and sells for 4,500,000 credits. They are coming in [Release 2](#️-roadmap), together with more tanks that are being ported now.
 
 | Tank | Nation | Tier | Class | Gun | Shells |
 |---|---|:---:|---|---|---|
@@ -83,7 +89,7 @@ More tanks are on the way. Every port is built with the same toolchain.
 
 ## 🌳 Ported tech trees
 
-Two whole nations, research tanks and premiums, **70 tanks** in total.
+Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [Release 1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest).**
 
 | Nation | Research tanks | Premium tanks | Total | What is new in 0.9.22 |
 |---|:---:|:---:|:---:|---|
@@ -182,7 +188,12 @@ Research tanks are researched with experience from the previous tank, as in 2.4.
 - **Autoreloaders become clips.** The Italian autoreloader tanks fire their shells as a clip, then reload the whole clip in the summed time of the 2.4 shell reloads.
 - **No siege mode.** The CS-63, CS-52 C and Serpente drive without their second mode.
 - **No dual gun.** The Serpente fires as a single-gun tank.
+- **No damage falloff.** The APCR shells of the Polish squeeze-bore guns lose damage with distance in 2.4. 0.9.22 has no falloff, so they deal their close-range damage at every range.
 - **Tilted casemates.** Four Italian tank destroyers look as in 2.4, but a shot can leave a few centimetres off the muzzle when the gun is turned far to the side.
+- **Semovente M43 Bassotto.** Its gun turns at its casemate's speed, since 0.9.22 has no separate gun traverse for it.
+- **T-34-85 Rudy.** It uses the client's own Rudy models with the stats of the 2.4 Polish tank.
+- **CC-46 Pancernik.** 2.4 gives it a front and a rear track loop on each side. 0.9.22 runs one loop per side, so the rear loops run and the front loops are drawn as fixed track.
+- **Textures.** One Wz. 64GC Bzyg hull texture uses a format 0.9.22 cannot read and is converted to the format stock tanks use. It is a little less sharp up close. The newer tiled detail textures are left out.
 - **Sounds.** 2.4 sounds the old client lacks are replaced by the closest stock ones.
 - **Not ported.** Tier XI tanks for now, since 0.9.22 has no tier XI (handpicked ones are planned for [Release 3](#️-roadmap)), and the special versions 2.4 keeps out of the tree and shop.
 
@@ -194,8 +205,8 @@ Three releases are planned:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
-| 🇵🇱 🇮🇹 | **Release 1: New nations** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | 🚧 In progress |
-| ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. Three so far, see [Ported tanks](#-ported-tanks). | 📝 Planned |
+| 🇵🇱 🇮🇹 | **Release 1: New nations** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest) |
+| ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. Three so far, see [Ported tanks](#-ported-tanks). | 🚧 In progress |
 | 👑 | **Release 3: Handpicked tier XI** | A selection of the tier XI tanks from WoT 2.4, brought to a client that stops at tier X. | 📝 Planned |
 
 All releases come with the UI fixes below and with full sources.
@@ -208,6 +219,7 @@ Small add-ons that correct the offline mod's interface. They work with or withou
 |---|---|---|
 | 🛒 **Store and Depot filter panel** | The open filter panel was cut off at the bottom, and its last checkbox, "Rented vehicles", was drawn underneath the "Modules" header. | The menu is one row taller, so the whole panel fits and every checkbox is where it belongs. |
 | 📡 **Ping and command cooldown** | A minimap ping or command-wheel order sent soon after another one showed a red `Error running the command` message. | The client's own cooldown message appears instead, with the real seconds left: `Command "..." suspended for N s.` |
+| 🚩 **Garage vehicle filter** *(Release 1)* | With Italy as an eleventh nation, the flags in the vehicle filter panel next to the tank carousel ran into the Tier section below them. | The Tier section and everything under it move down by the extra row of flags. |
 
 <details>
 <summary><b>Why these happened</b></summary>
@@ -216,8 +228,9 @@ Small add-ons that correct the offline mod's interface. They work with or withou
 
 - **Filter panel.** The offline mod adds a seventh category to the Store menu, and the menu's height was made for six. The extra header took one row away from the open panel. The fix grows the menu by one row for each category above six.
 - **Cooldown.** The LAN server refuses a command for 10 seconds after the last one bots answered, and the client showed every refusal as a generic error. The fix passes the cooldown on as the stock cooldown error, with the time left of the server's 10 seconds.
+- **Vehicle filter.** The panel has room for two rows of flags, enough for the ten stock nations. An eleventh needs a third row. When the panel opens, the fix works out how many rows the nations need and moves the Tier section down by the rows that do not fit.
 
-Neither fix touches the offline mod's own package. Each is a small separate add-on in `res_mods`, removed by deleting one file.
+None of the fixes touches the offline mod's own package. Each is a small separate add-on in `res_mods`, removed by deleting one file.
 
 </details>
 
@@ -233,30 +246,30 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 ## 📦 Install
 
-> [!IMPORTANT]
-> 🚧 **Coming soon.** The download is not published yet. The bundle, `WoT2.4 Ports to WoT0.9.22.rar`, will appear on the [Releases](../../releases) page with full sources once the ports and UI fixes are complete. Three releases are planned, see the [roadmap](#️-roadmap). The steps below describe how it will install.
-
-**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3.
+**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and about 5 GB of free space in the game folder (2.5 GB for the extracted bundle, 2.5 GB for the installed copy).
 
 1. Close the game and the offline launcher.
-2. Download `WoT2.4 Ports to WoT0.9.22.rar` from [Releases](../../releases) (coming soon) and extract it into the game folder, so that `_tank_ports` sits next to `WorldOfTanks.exe`.
-3. Right-click `_tank_ports\install_tank_ports.ps1` and choose **Run with PowerShell**, or run:
+2. Download **WOT 2.4 Tech Tree Ports to WOT 0.9.22** (RAR, 1.3 GB) from [Releases](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest) and extract it into the game folder, so that `_techtree_ports` sits next to `WorldOfTanks.exe`.
+3. Right-click `_techtree_ports\install_techtree_ports.ps1` and choose **Run with PowerShell**, or run:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File "_tank_ports\install_tank_ports.ps1"
+   powershell -ExecutionPolicy Bypass -File "_techtree_ports\install_techtree_ports.ps1"
    ```
 
-   For a game in another folder, add `-GameDir "D:\path\to\game"`.
-4. Start the game through the offline launcher as usual.
+   For a game in another folder, add `-GameDir "D:\path\to\game"`. It takes a minute or two.
+4. Start the game through the offline launcher as usual. Poland and Italy are the last two tabs of the tech tree.
 
 > [!TIP]
 > After the offline launcher is updated or reinstalled, run the install script again. The update replaces the server files, and until the script has run bots will not drive ported tanks. Battles keep working either way.
 
+> [!NOTE]
+> The handpicked tanks of [Release 2](#️-roadmap) come as a second bundle, `_tank_ports`, with its own `install_tank_ports.ps1`. Both bundles share one installer: install them in any order, remove either one at any time, and the other stays complete.
+
 ## 🗑️ Remove
 
-Close the game and run `_tank_ports\remove_tank_ports.ps1` the same way.
+Close the game and run `_techtree_ports\remove_techtree_ports.ps1` the same way.
 
-Every installed file is deleted, files of other mods are put back, empty folders are cleaned up, and the LAN server file returns to exactly what it was. Saves need no change.
+Every installed file is deleted, files of other mods are put back, empty folders are cleaned up, and once no bundle is left the LAN server file returns to exactly what it was. Saves need no change: the offline mod skips vehicles the game no longer knows.
 
 ## 🔧 How it works
 
@@ -280,6 +293,9 @@ Every installed file is deleted, files of other mods are put back, empty folders
 - **Icons.** The battle and marker texture atlases are rebuilt with each ported tank's icon added and nothing else changed.
 - **Add-on.** A small client add-on prices the tanks, grants styles and paints, and registers the bot loadouts.
 - **Server hook.** The installer adds a five-line hook to the offline LAN server so it accepts bots in ported tanks. The remover takes it out byte for byte.
+- **A new nation.** Italy is added to the client's list of nations, flags, paint colours, consumables and text files, with its own tech tree tab and the Italian crews and voice from 2.4.
+
+**Sources.** Everything Release 1 is built from is in [`_techtree_ports/`](_techtree_ports): the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. `PORTING_STEPS.txt` explains how the trees were built and how to port another nation. The installed files themselves ship in the release archive.
 
 </details>
 
@@ -288,10 +304,11 @@ Every installed file is deleted, files of other mods are put back, empty folders
 
 <br>
 
-- Without the offline LAN mod the tanks still load, but they have no price and get no styles.
-- If another mod replaces the same files (a nation's `list.xml`, or the battle icon atlases), whichever was installed last wins. The installer keeps the other mod's copies and the remover puts them back.
+- Without the offline LAN mod the tanks still load, but they have no price, no research and get no styles.
+- If another mod replaces the same files (a nation's `list.xml`, `nations.pyc`, the flags, the tree layouts or the battle icon atlases), the bundle's copy is the one in use while it is installed. The installer keeps the other mod's copies and the remover puts them back.
 - Career saves get no free styles, the same as with stock tanks.
-- The client log has `[Ported Tanks]` lines that say how many tanks were priced and how many have bot loadouts.
+- There are no Italian styles in 0.9.22, so Italian tanks get the styles that fit every nation.
+- The client log has `[Ported Tanks]` lines that say how many tanks were priced and how many have bot loadouts, and `[Store Layout]`, `[Ping Cooldown]` and `[Filter Layout]` lines for the UI fixes.
 
 </details>
 
