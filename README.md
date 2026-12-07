@@ -20,6 +20,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 [What you get](#-what-you-get) •
 [Tanks](#-ported-tanks) •
+[Roadmap](#️-roadmap) •
 [UI fixes](#-ui-fixes) •
 [Install](#-install) •
 [Remove](#-remove) •
@@ -80,7 +81,18 @@ Modules come fitted and are not sold separately.
 
 </details>
 
-More tanks are on the way. Every port is built with the same toolchain and added to the same bundle.
+More tanks are on the way. Every port is built with the same toolchain.
+
+## 🗺️ Roadmap
+
+Two releases are planned:
+
+| | Release | What is in it | Status |
+|:---:|---|---|:---:|
+| 🇵🇱 🇮🇹 | **Release 1: New nations** | The full **Polish** and **Italian** tech trees, two nations the 0.9.22 client never had as complete trees. | 🚧 In progress |
+| ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. | 📝 Planned |
+
+Both releases come with the UI fixes below and with full sources.
 
 ## 🖥️ UI fixes
 
@@ -95,7 +107,7 @@ A tank the client has never heard of breaks its interface in small ways. These a
 ## 📦 Install
 
 > [!IMPORTANT]
-> 🚧 **Coming soon.** The download is not published yet. The bundle, `WoT2.4 Ports to WoT0.9.22.rar`, will appear on the [Releases](../../releases) page with full sources once the ports and UI fixes are complete. The steps below describe how it will install.
+> 🚧 **Coming soon.** The download is not published yet. The bundle, `WoT2.4 Ports to WoT0.9.22.rar`, will appear on the [Releases](../../releases) page with full sources once the ports and UI fixes are complete. Two releases are planned, see the [roadmap](#️-roadmap). The steps below describe how it will install.
 
 **You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3.
 
