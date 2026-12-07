@@ -14,6 +14,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.3-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
+![Download](https://img.shields.io/badge/download-coming%20soon-6e7681?style=for-the-badge)
 
 <br>
 
@@ -93,10 +94,13 @@ A tank the client has never heard of breaks its interface in small ways. These a
 
 ## 📦 Install
 
+> [!IMPORTANT]
+> 🚧 **Coming soon.** The download is not published yet. The bundle, `WoT2.4 Ports to WoT0.9.22.rar`, will appear on the [Releases](../../releases) page with full sources once the ports and UI fixes are complete. The steps below describe how it will install.
+
 **You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3.
 
 1. Close the game and the offline launcher.
-2. Download the tank ports bundle from [Releases](../../releases) and extract it into the game folder, so that `_tank_ports` sits next to `WorldOfTanks.exe`.
+2. Download `WoT2.4 Ports to WoT0.9.22.rar` from [Releases](../../releases) (coming soon) and extract it into the game folder, so that `_tank_ports` sits next to `WorldOfTanks.exe`.
 3. Right-click `_tank_ports\install_tank_ports.ps1` and choose **Run with PowerShell**, or run:
 
    ```powershell
