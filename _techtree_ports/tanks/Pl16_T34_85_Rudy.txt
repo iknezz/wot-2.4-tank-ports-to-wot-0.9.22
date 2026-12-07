@@ -1,0 +1,14 @@
+gui/maps/icons/vehicle/contour/poland-Pl16_T34_85_Rudy.png
+gui/maps/icons/vehicle/poland-Pl16_T34_85_Rudy.png
+gui/maps/icons/vehicle/small/poland-Pl16_T34_85_Rudy.png
+scripts/client/gui/mods/ported_vehicles/Pl16_T34_85_Rudy.json
+scripts/item_defs/vehicles/poland/components/chassis.xml
+scripts/item_defs/vehicles/poland/components/engines.xml
+scripts/item_defs/vehicles/poland/components/fuelTanks.xml
+scripts/item_defs/vehicles/poland/components/guns.xml
+scripts/item_defs/vehicles/poland/components/radios.xml
+scripts/item_defs/vehicles/poland/components/shells.xml
+scripts/item_defs/vehicles/poland/components/turrets.xml
+scripts/item_defs/vehicles/poland/list.xml
+scripts/item_defs/vehicles/poland/Pl16_T34_85_Rudy.xml
+text/lc_messages/poland_vehicles.mo

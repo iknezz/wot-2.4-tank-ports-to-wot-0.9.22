@@ -1,0 +1,48 @@
+{
+  "replace": {
+    "reloadEffect": {
+      "autoloader_reload20_45": "reload_automat_reloading_20_45",
+      "autoloader_reload50_75": "reload_automat_reloading_50_75",
+      "autoloader_reload85_107": "reload_automat_reloading_85_107",
+      "autoloader_reload115_152": "reload_automat_reloading_115_152",
+      "autoloader_reload155_170": "reload_automat_reloading_155_170",
+      "dualgun_reload115_152": "reload115_152"
+    },
+    "wwsoundPC": {
+      "eng_mtu_mb_838_PC": "eng_v55_pc",
+      "eng_v2k_pc": "eng_v55_pc",
+      "trds_chf_pc": "treads_type_pc"
+    },
+    "effects": {
+      "shot_small_auto": "shot_auto"
+    },
+    "wwsoundNPC": {
+      "eng_mtu_mb_838_NPC": "eng_v55_npc",
+      "eng_v2k_npc": "eng_v55_npc"
+    }
+  },
+  "italy": {
+    "premade": ["It20_Carro_Combattimento_45t.json"],
+    "template_nations": ["france", "usa", "uk", "germany", "czech", "sweden", "ussr", "china", "japan", "poland"],
+    "templates": {},
+    "vehids": {},
+    "skip": {},
+    "replace": {}
+  },
+  "poland": {
+    "premade": [],
+    "template_nations": ["ussr", "czech", "germany", "uk", "usa", "france", "sweden", "china", "japan", "poland"],
+    "stock_models": {
+      "Pl16_T34_85_Rudy": {
+        "from": "ussr/R117_T34_85_Rudy",
+        "copy": ["hull/armor", "hull/camouflage", "chassis/*/trackNodes", "chassis/*/wheels", "turrets0/*/camouflage",
+                 "turrets0/*/guns/*/camouflage", "turrets0/*/guns/*/emblemSlots"]
+      }
+    },
+    "layouts": {"Pl16_T34_85_Rudy": "ussr:R117_T34_85_Rudy"},
+    "templates": {},
+    "vehids": {},
+    "skip": {},
+    "replace": {}
+  }
+}

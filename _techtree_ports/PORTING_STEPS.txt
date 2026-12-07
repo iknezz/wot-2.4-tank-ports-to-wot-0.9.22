@@ -1,0 +1,81 @@
+Building the Italian and Polish tech trees, and porting another nation's tree
+==========================================================================
+
+These are the steps the two trees went through on 2026-12-07, in order. Run them again after changing a tool or a setting, or with another nation's name to port that nation's tree from the 2.4 client. Every tool is in tools\ and explained in tools\docstrings.txt. The tools that work on one tank (port_defs.py, hk2bw.py, strip_props.py, rbsp.py, make_registry.py, make_bot_plan.py, make_layout.py) are the same as in _tank_ports; the nation tools below run them for every tank of a nation, so nothing here is done tank by tank.
+A single handpicked tank goes into _tank_ports instead (its PORTING_STEPS.txt).
+
+What you need
+  Python 3.12 with numpy and Pillow for the tools; run every tool with python -I from the bundle folder (_techtree_ports).
+  Python 2.7 at C:\Python27 for the add-on and nations.pyc.
+  ffmpeg for build_voice.py (winget install Gyan.FFmpeg).
+  WinRAR (C:\Program Files\WinRAR\Rar.exe) for the bundle.
+  The 2.4 client at D:\World_of_Tanks_EU and the 0.9.22 client at E:\WOT 0.9.22 HD, with the offline LAN mod and its launcher.
+  About 3 GB free for build\ and 2.5 GB for the payload.
+  The vanilla backup E:\WOT_0.9.22_HD_vanilla_backup_2026-12-07 (restore_vanilla.ps1) in case something goes badly wrong.
+  The game and the offline launcher closed while files are installed.
+
+1. Extract the definitions (tools\ex.py)
+   - The 2.4 definitions of the nations, and the common folder:
+       python -I tools\ex.py build\src24 "D:\World_of_Tanks_EU\res\packages\scripts.pkg" "scripts/item_defs/vehicles/italy;scripts/item_defs/vehicles/poland;scripts/item_defs/vehicles/common"
+   - Every stock 0.9.22 definition, for the templates and the checks:
+       python -I tools\ex.py build\stock "E:\WOT 0.9.22 HD\res\packages\scripts.pkg" "scripts/item_defs/vehicles"
+   - For another nation, add its scripts/item_defs/vehicles/<nation> to the first list.
+
+2. Settings (tools\defs\nations.json)
+   - One section per nation; every key is explained under defs\nations.json in tools\docstrings.txt. template_nations says where templates (the stock tank a ported one takes its tags, tiling and emblems from) are looked for first: nations whose tanks look and work like this nation's. templates and vehids force a template or a vehicle id for one tank, skip leaves a tank out with a reason, replace adds the nation's own sound and effect replacements to the global table.
+   - premade: tanks already ported by port_defs.py from a defs file, which the tree takes over unchanged (Italy: the Carro 45 t, first ported for _tank_ports, which carried it until 2026-12-07; it keeps the ids it had there). A tank that is in _tank_ports too must be premade from the same defs file, or the two bundles bring two different tanks under one name.
+   - stock_models and layouts: for a tank whose 0.9.22 models are stock ones (the T-34-85 Rudy), the parts of the definition that have to fit those models, and the interior template.
+   - The global replace table: run step 3 first; every "value no stock 0.9.22 item uses" line it prints is a sound or effect 0.9.22 lacks, which needs a replace entry pointing at the closest stock one.
+
+3. Port the definitions (tools\port_nation.py)
+   - python -I tools\port_nation.py italy poland
+     (build\port_run.txt holds the printout of the 2026-12-07 run, the same for the other build\*.txt files below.)
+   - Writes build\defs\<nation>\ (list.xml, components\, one file per tank) and build\defs\<nation>_plan.json.
+   - Check the printout, per nation: "<nation>: N vehicles ported, M left out", each left-out tank with its reason (special versions, tier XI, tanks 0.9.22 already has), the remapped ids, the notes (autoreloads that became clips, siege modes left out, tilted casemates), the unlocks dropped because their target was not ported, exactly one starter ("starters (no research leads to them)") and no check line. A "tag ..." check line names a tag 0.9.22's item_types.xml does not allow (the client stops on it; port_nation.py drops such tags, so one left over means a new place to drop them). A "width ..." check line names a value with more numbers than every stock value of that element has (port_nation.py keeps the first ones, so a leftover means a new kind of value). A "missing ..." check line names an element every stock 0.9.22 entry of that kind has and a ported one lacks; the client may refuse that entry, and a refused module or tank stops the whole game at start, so fix it before going on (gun_looks, which fills in a gun's effects and recoil, shows how). The "left out /<path> (no stock 0.9.22 vehicle has it)" lines are 2.4-only settings the converter drops on purpose; a new kind of path there is worth a look in tools\docstrings.txt (port_nation.py and port_defs.py) before you go on.
+
+4. Models (tools\port_models.py)
+   - python -I tools\port_models.py italy, then the same for poland. The first run reads every 2.4 package to write build\package_index.json, which takes minutes; later runs use it.
+   - Writes build\models\ and build\models_<nation>.json. Check: one line per tank, no MISSING line. A tank on stock models brings only its three icons.
+   - A "BC7 to DXT5 <file>" line is a 2.4 texture in the BC7 format, which 0.9.22 cannot read; port_models.py converts it (tools\dds_convert.py) and prints the conversion's error. 2.4's tiled detail properties (DetailsMaps and the rest of strip_props.NEW_PROPERTIES) and the textures only they name are left out.
+   - To redo some tanks: python -I tools\port_models.py <nation> <Name> [<Name> ...].
+   - Then split extra track loops: python -I tools\split_track_loops.py <nation> (for 2026-12-07: poland; italy has no such tank). 0.9.22 runs one track loop per side; for a tank whose 2.4 chassis has more than one trackPair (the CC-46 Pancernik) it moves the other loops' triangles into a mesh group of their own, which stays drawn, and prints the triangles moved per visual and side. It edits build\models and, when the tank is there, payload\, so run it again after port_models.py redid that tank; on a tank already split it says "already split".
+
+5. Texts (tools\port_texts.py)
+   - python -I tools\port_texts.py italy poland
+   - Writes build\text\<nation>_vehicles.mo. Check: "0 missing" for each nation and no line about a letter the font cannot draw.
+
+6. A nation 0.9.22 does not have (tools\build_nation.py, tools\build_flags.py, tools\build_voice.py)
+   - Only for such a nation (Italy). Poland is a stock nation and needs nothing here.
+   - python -I tools\build_nation.py, then python -I tools\build_voice.py; set the constants at the top of each for another nation (NATION, TEMPLATE, SOURCE_CLIENT, the crew text name; in build_flags.py the flag colours). What they write and what their printouts must show is in _tank_ports\PORTING_STEPS.txt (step 1b) and tools\docstrings.txt. Together they write the files nations\<nation>.txt lists (195 for Italy).
+   - Italy's files are only in this bundle (until 2026-12-07 _tank_ports brought the same files for its Carro 45 t). If a later bundle needs a nation this one adds, it has to bring the same files byte for byte (copy them from here); otherwise the installer uses the version of whichever bundle was installed last.
+
+7. Assemble the payload (tools\assemble_payload.py)
+   - python -I tools\assemble_payload.py
+   - Copies each tank's definition and files into payload\, writes its registry (prices, bot rows, interior layout) and tanks\<Name>.txt, and the nation files.
+   - Check the printout per tank: its file count, "0 missing price(s)", a bot template of the same class and a sensible tier, and a layout template "fitted to hull and turret" whose engine, fuel tanks and driver sit where the tank has them (z fraction below 0.5 at the rear, above 0.5 at the front). The line "[Ported Tanks] bot rows not loaded: No module named 'gui'" before each tank is expected (make_bot_plan.py in tools\docstrings.txt).
+   - To redo some tanks (for example after changing "layouts"): python -I tools\assemble_payload.py poland Pl16_T34_85_Rudy.
+
+8. Refresh (tools\refresh_payload.py)
+   - python -I tools\refresh_payload.py
+   - Compiles the add-on and the three UI fixes (ui_fixes\), rebuilds both battle icon atlases and the tech tree layouts (build_techtree.py), and rewrites installed_files.txt. Check: each atlas line counts every tank (69), each tree line says how many research nodes came from 2.4 and how many premiums were placed, every premium sits in its own tier's column, the only left-out nodes are tanks that were not ported, and the last line counts the payload files and registries (16472 and 70 on 2026-12-07). A "moved root <Name> from row N to row 1" line is expected for a 2.4 tree whose root is not in row 1 (the 4TP and the Fiat 3000, both from row 6): the 0.9.22 loader refuses any node in column 1 below row 1. "more than one node in column 1" stops the build; move the extra node in the 2.4 layout's copy or in build_techtree.py.
+   - The add-on, the ping_cooldown and store_layout UI fixes, server\ported_bot_plans.py, ported_mods_engine.ps1, tools\loadtest, tools\strip_props.py and tools\dds_convert.py are the same files in _tank_ports (the two UI fixes also in the game folder's _ui_fixes). When you change one, copy it there too, and for the add-on or a shared UI fix run both bundles' refresh_payload.py: each .pyc is compiled with a fixed timestamp, so both then hold the same file byte for byte. The filter_layout UI fix is only in this bundle.
+   - Before installing (and before anyone starts the game), run the offline load test on the payload: C:\Python27\python.exe -E -s -B tools\loadtest\check_load.py "<game folder>" "<game folder>\_techtree_ports\payload\res_mods\0.9.22.0.1". It runs the game's own item loader from scripts.pkg over every definition, as the launcher's hidden worker does first, and checks every nation's tech tree layout against the tech tree loader's rules (root in row 1, cells inside the grid and not shared, only vehicles the nation has, lines only to known vehicles), without starting the game. It must end with "RESULT: every definition loads" (exit code 0). A failure prints the same "error in 'scripts/item_defs/...'" message the hidden worker would write to offline-worker-python.log, or a "tree problem: ..." line; fix it in the tool that wrote that file and build again. After installing, run it once more without the second argument to test what is installed (both bundles together).
+   - Then the texture check, with the same arguments: C:\Python27\python.exe -E -s -B tools\loadtest\check_textures.py "<game folder>" "<game folder>\_techtree_ports\payload\res_mods\0.9.22.0.1". It reads every model's materials and checks that each texture they name is there, that it and its _hd copy where there is one (the HD client loads those) are in a format 0.9.22 reads (DXT1, DXT5 or uncompressed 32-bit), and that each shader exists. It must end with "RESULT: every texture is there and readable"; a missing or BC7 texture shows on the tank as a part without its texture.
+
+9. Install
+   - Close the game and the launcher, then run install_techtree_ports.ps1 (it runs ported_mods_engine.ps1, the installer both bundles share). It reinstalls over an earlier install by itself.
+   - Check the printout: "Installed 16472 files of techtree_ports ... (N copied, N already in place, N merged with other ported mods, ...)", "The LAN server loads (or already loads) the bot rows of ported tanks." and, with _tank_ports installed, "Also installed: tank_ports." Any warning "<file>: <name> and <name> share id <n>" means the two bundles gave one id to different tanks or modules; give one of them another id (vehids, or the defs file of a premade tank) and start again from step 3.
+
+10. Check in the game
+   - Start through the offline launcher. If it stops with an error report right after "Starting the hidden simulation worker...", the hidden worker (a hidden game client that loads every definition first) could not start: the reason is at the end of offline-worker-python.log (an "[EXCEPTION]" with "error in 'scripts/item_defs/..." names the file and entry the client refused). Otherwise read offline-player-python.log (only the lines added since the start). It should have "[Ported Tanks] nation(s) italy: ... italy voice IT", "nation italy: priced 1 consumable(s) ration_italy", the price line ("70 registry file(s), 69 vehicle(s), ...", 73 and 72 with _tank_ports), "bot rows ready for 69 of 69 ported vehicle(s)" (72 with _tank_ports), "interior layouts ready for 69 of 69 ported vehicle(s)", the research line once per save ("research: N item(s) unlocked for the ported starter(s) It04_Fiat_3000, Pl14_4TP" in a career save, "research: N item(s) of ported tanks unlocked in this sandbox" in a sandbox), "restored the saved garage" without item errors, and no KeyError.
+   - Then check: the Poland and Italy tabs at the end of the tech tree, with every research line and the premiums in their tier columns, and every other nation's tab still showing its tree (one tree the loader refuses empties the tabs after it, Japan among them); the garage's vehicle filter panel with all eleven flags above the Tier section ("[Filter Layout] ... tier section moved down N px" the first time it opens); in a career save the Fiat 3000 and the 4TP researched and buyable, the next tanks researchable with experience; the premiums in the Store; an Italian tank in the garage (hangar model, Exterior screen) and its crew speaking Italian in battle; the Italian ration in the consumables window of an Italian tank only; a battle in a few of the tanks (driving, firing, hits, the tank's icon in the Tab screen and its marker); bots in ported tanks ("[Ported Tanks] bots may drive: ..." when the room opens); and after the first hit on a ported tank "[Ported Tanks] <nation>:<Name> uses the interior of <template> (N zones)" with no "MODULE layout unavailable vehicle=<nation>:<Name>" line.
+
+11. Update the docs
+   - README.txt: the tank list (tier, name, class, shop and sale price, how each tank differs from 2.4), and the counts in "In the game".
+   - docstrings.txt (counts and the Checked section) and tools\docstrings.txt if a tool changed.
+
+12. Build the bundle
+   - From the game folder, after deleting any older copy of the archive:
+       & "C:\Program Files\WinRAR\Rar.exe" a -r -m5 -ma5 -idq "WOT 2.4 Tech Tree Ports to WOT 0.9.22.rar" "_techtree_ports" "-x_techtree_ports\build" "-x_techtree_ports\build\*" "-x*\__pycache__"
+     The archive keeps the _techtree_ports folder, so extracting it into a game folder puts _techtree_ports next to WorldOfTanks.exe. build\ is the tools' work folder (steps 1-8 rebuild it) and __pycache__ is Python's own cache; both stay out.
+   - Check it: & "C:\Program Files\WinRAR\Rar.exe" t "WOT 2.4 Tech Tree Ports to WOT 0.9.22.rar"

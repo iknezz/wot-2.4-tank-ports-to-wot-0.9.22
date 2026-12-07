@@ -1,0 +1,21 @@
+{
+  "vehicle": "It20_Carro_Combattimento_45t",
+  "vehid": 20,
+  "newid": 300,
+  "price": 22500,
+  "gold": true,
+  "tags": "mediumTank mediumTank2 improvedVentilation_class2_user wetCombatPack_class1_user aimingStabilizer_Mk1_user enhancedTorsions3t_user HD",
+  "template": "france:F72_AMX_30",
+  "loadMargin": 1.08,
+  "replace": {
+    "reloadEffect": {
+      "autoloader_reload85_107": "reload_automat_reloading_115_152"
+    },
+    "wwsoundPC": {
+      "eng_mtu_mb_838_PC": "eng_v55_pc"
+    },
+    "wwsoundNPC": {
+      "eng_mtu_mb_838_NPC": "eng_v55_npc"
+    }
+  }
+}
