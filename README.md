@@ -20,6 +20,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 [What you get](#-what-you-get) •
 [Tanks](#-ported-tanks) •
+[Tech trees](#-ported-tech-trees) •
 [Roadmap](#️-roadmap) •
 [UI fixes](#-ui-fixes) •
 [Install](#-install) •
@@ -45,6 +46,7 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** an
 | | |
 |---|---|
 | 🚜 **Real ports, not reskins** | Each tank keeps its own model, armour, guns, modules, shells and stats from 2.4. |
+| 🌳 **Whole tech trees** | Italy arrives as an eleventh nation and Poland gets a full tree, both with their own tab in the research screen. |
 | 🛒 **In the Store** | Ported premium tanks sit in the in-game Store next to the stock gold tanks. |
 | 💰 **Real economy** | Buy for gold, sell for credits, with module and shell prices carried over from 2.4. |
 | 🎨 **Styles and paints** | A new ported tank gets every style that fits it and the same Exterior paint list as your other tanks of its tier. |
@@ -54,34 +56,139 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** an
 
 ## 🚜 Ported tanks
 
-| Tank | Nation | Tier | Class | Type | Store price | Sells for |
-|---|---|:---:|---|---|---:|---:|
-| **BZT-70** | 🇨🇳 China | X | Heavy | Premium | 22,500 gold | 4,500,000 credits |
+Four handpicked tier X premiums so far. Each costs 22,500 gold in the Store and sells for 4,500,000 credits.
+
+| Tank | Nation | Tier | Class | Gun | Shells |
+|---|---|:---:|---|---|---|
+| **BZT-70** | 🇨🇳 China | X | Heavy | 180 mm ZPL-70 | AP, HE, HEAT |
+| **FV4602 Victorious** | 🇬🇧 UK | X | Heavy | 140 mm L33A1 | AP, APDS, HESH |
+| **AMX 29 Belier** | 🇫🇷 France | X | Medium | 127 mm CN-127-F1 | APCR, HEAT, HE |
+| **Carro da Combattimento 45 t** | 🇮🇹 Italy | X | Medium | 120 mm Cannone da 120/67 T53 | AP, APCR, HE |
 
 <details>
-<summary><b>BZT-70 details</b></summary>
+<summary><b>What differs from 2.4</b></summary>
 
 <br>
 
-| Module | Price |
-|---|---:|
-| Gun: 180 mm ZPL-70 | 300,000 credits |
-| Engine | 120,000 credits |
-| Chassis | 80,000 credits |
-| Turret | 80,000 credits |
-| Radio | 55,000 credits |
+The 0.9.22 client has no autoreloader and none of the newer vehicle mechanics, so a few tanks are adapted:
 
-| Shell | Price |
-|---|---:|
-| AP | 2,176 credits |
-| HE | 2,160 credits |
-| HEAT | 8,800 credits |
-
-Modules come fitted and are not sold separately.
+| Tank | Change |
+|---|---|
+| **BZT-70** | None. |
+| **FV4602 Victorious** | The combat throttle ability is left out. The turbine uses the Chieftain Mk. 6 engine sound. |
+| **AMX 29 Belier** | The two-shell autoreloader is a two-shell clip: shots 3 s apart, then 28 s to reload. |
+| **Carro da Combattimento 45 t** | The four-shell autoreloader is a four-shell clip: shots 4 s apart, then 52 s to reload. |
 
 </details>
 
 More tanks are on the way. Every port is built with the same toolchain.
+
+## 🌳 Ported tech trees
+
+Two whole nations, research tanks and premiums, **70 tanks** in total.
+
+| Nation | Research tanks | Premium tanks | Total | What is new in 0.9.22 |
+|---|:---:|:---:|:---:|---|
+| 🇮🇹 **Italy** | 20 | 13 | **33** | A whole eleventh nation: tech tree tab with the Italian flag, Italian crews, crew voice and ration. |
+| 🇵🇱 **Poland** | 22 | 15 | **37** | 0.9.22 only had Polish crews and one tank, the Pudel. Now it has its own tab with the full tree. |
+
+Research tanks are researched with experience from the previous tank, as in 2.4. Premium tanks are sold in the Store for gold. Prices are those of the 2.4 client.
+
+<details>
+<summary><b>🇮🇹 Italy: all 33 tanks</b></summary>
+
+<br>
+
+**Research tanks**
+
+| Tier | Medium / Light | Heavy | Tank destroyer |
+|:---:|---|---|---|
+| I | Fiat 3000 (light) | | |
+| II | M14/41 | | |
+| III | M15/42 | | |
+| IV | P26/40 | | |
+| V | P.43 | | Semovente M41 |
+| VI | P.43 bis | | Semovente M43 Bassotto |
+| VII | P.43 ter | Carro d'assalto P.88 | SMV CC-56 |
+| VIII | P.44 Pantera | Progetto CC55 mod. 54 | SMV CC-67 |
+| IX | Prototipo Standard B | Progetto C50 mod. 66 | Controcarro 1 Mk. 2 |
+| X | Progetto M40 mod. 65 | Rinoceronte | Controcarro 3 Minotauro |
+
+**Premium tanks**
+
+| Tier | Tank | Class | Price |
+|:---:|---|---|---:|
+| III | M16/43 Sahariano | Medium | 950 gold |
+| VIII | Progetto M35 mod. 46 | Medium | 8,400 gold |
+| VIII | Bisonte C45 | Heavy | 8,900 gold |
+| VIII | SMV CC-64 Vipera | Tank destroyer | 8,500 gold |
+| VIII | Prototipo 6 | Medium | 8,200 gold |
+| IX | Toro | Heavy | 10,800 gold |
+| IX | Felice | Medium | 10,450 gold |
+| IX | Serpente | Medium | 10,450 gold |
+| IX | Donnola | Light | 8,825 gold |
+| IX | Predatore | Medium | 10,200 gold |
+| X | Carro da Combattimento 45 t | Medium | 22,500 gold |
+| X | Lion | Medium | 22,500 gold |
+| X | Coccodrillo | Medium | 22,500 gold |
+
+</details>
+
+<details>
+<summary><b>🇵🇱 Poland: all 37 tanks</b></summary>
+
+<br>
+
+**Research tanks**
+
+| Tier | Light / Heavy | Medium | Tank destroyer |
+|:---:|---|---|---|
+| I | 4TP (light) | | |
+| II | 7TP (light) | | |
+| III | 10TP (light) | | |
+| IV | 14TP (light) | | |
+| V | 25TP KSUST II (medium) | DS PZInz | SDP 40 Zadymka |
+| VI | 40TP Habicha (medium) | B.U.G.I. | SDP 44 Burza |
+| VII | 45TP Habicha | CS-44 | SDP 57 Gowika |
+| VIII | 53TP Markowskiego | CS-53 | SDP 58 Kilana |
+| IX | 50TP Tyszkiewicza | CS-59 | SDP 60 Gonkiewicza |
+| X | 60TP Lewandowskiego | CS-63 | NC 70 Blyskawica |
+
+**Premium tanks**
+
+| Tier | Tank | Class | Price |
+|:---:|---|---|---:|
+| II | TKS z n.k.m. 20 mm | Light | 750 gold |
+| VI | Pudel | Medium | Stock 0.9.22 tank, joins the tree |
+| VI | T-34-85 Rudy | Medium | 3,100 gold |
+| VIII | 50TP prototyp | Heavy | 8,600 gold |
+| VIII | CS-52 LIS | Medium | 6,600 gold |
+| VIII | 56TP | Heavy | 8,800 gold |
+| VIII | CS-52 C | Medium | 7,400 gold |
+| VIII | SDP wz 66 Grom | Tank destroyer | 8,800 gold |
+| VIII | CS-53/56 Wojtek | Medium | 8,100 gold |
+| VIII | Husarz | Tank destroyer | 8,400 gold |
+| VIII | Krazownik | Heavy | 8,550 gold |
+| IX | CC-46 Pancernik | Heavy | 10,900 gold |
+| IX | 63TP Rycerski | Heavy | 10,950 gold |
+| IX | Kolczatka | Tank destroyer | 10,350 gold |
+| X | Wz. 64GC Bzyg | Heavy | 22,500 gold |
+
+</details>
+
+<details>
+<summary><b>What differs from 2.4</b></summary>
+
+<br>
+
+- **Autoreloaders become clips.** The Italian autoreloader tanks fire their shells as a clip, then reload the whole clip in the summed time of the 2.4 shell reloads.
+- **No siege mode.** The CS-63, CS-52 C and Serpente drive without their second mode.
+- **No dual gun.** The Serpente fires as a single-gun tank.
+- **Tilted casemates.** Four Italian tank destroyers look as in 2.4, but a shot can leave a few centimetres off the muzzle when the gun is turned far to the side.
+- **Sounds.** 2.4 sounds the old client lacks are replaced by the closest stock ones.
+- **Not ported.** Tier XI tanks, since 0.9.22 has no tier XI, and the special versions 2.4 keeps out of the tree and shop.
+
+</details>
 
 ## 🗺️ Roadmap
 
@@ -89,8 +196,8 @@ Two releases are planned:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
-| 🇵🇱 🇮🇹 | **Release 1: New nations** | The full **Polish** and **Italian** tech trees, two nations the 0.9.22 client never had as complete trees. | 🚧 In progress |
-| ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. | 📝 Planned |
+| 🇵🇱 🇮🇹 | **Release 1: New nations** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | 🚧 In progress |
+| ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. Four so far, see [Ported tanks](#-ported-tanks). | 📝 Planned |
 
 Both releases come with the UI fixes below and with full sources.
 
