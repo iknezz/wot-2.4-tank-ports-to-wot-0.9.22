@@ -186,20 +186,21 @@ Research tanks are researched with experience from the previous tank, as in 2.4.
 - **No dual gun.** The Serpente fires as a single-gun tank.
 - **Tilted casemates.** Four Italian tank destroyers look as in 2.4, but a shot can leave a few centimetres off the muzzle when the gun is turned far to the side.
 - **Sounds.** 2.4 sounds the old client lacks are replaced by the closest stock ones.
-- **Not ported.** Tier XI tanks, since 0.9.22 has no tier XI, and the special versions 2.4 keeps out of the tree and shop.
+- **Not ported.** Tier XI tanks for now, since 0.9.22 has no tier XI (handpicked ones are planned for [Release 3](#️-roadmap)), and the special versions 2.4 keeps out of the tree and shop.
 
 </details>
 
 ## 🗺️ Roadmap
 
-Two releases are planned:
+Three releases are planned:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
 | 🇵🇱 🇮🇹 | **Release 1: New nations** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | 🚧 In progress |
 | ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. Four so far, see [Ported tanks](#-ported-tanks). | 📝 Planned |
+| 👑 | **Release 3: Handpicked tier XI** | A selection of the tier XI tanks from WoT 2.4, brought to a client that stops at tier X. | 📝 Planned |
 
-Both releases come with the UI fixes below and with full sources.
+All releases come with the UI fixes below and with full sources.
 
 ## 🖥️ UI fixes
 
@@ -235,7 +236,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 ## 📦 Install
 
 > [!IMPORTANT]
-> 🚧 **Coming soon.** The download is not published yet. The bundle, `WoT2.4 Ports to WoT0.9.22.rar`, will appear on the [Releases](../../releases) page with full sources once the ports and UI fixes are complete. Two releases are planned, see the [roadmap](#️-roadmap). The steps below describe how it will install.
+> 🚧 **Coming soon.** The download is not published yet. The bundle, `WoT2.4 Ports to WoT0.9.22.rar`, will appear on the [Releases](../../releases) page with full sources once the ports and UI fixes are complete. Three releases are planned, see the [roadmap](#️-roadmap). The steps below describe how it will install.
 
 **You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3.
 
