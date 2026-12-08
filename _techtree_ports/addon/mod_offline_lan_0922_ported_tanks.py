@@ -14,6 +14,9 @@ MODULE_SLOTS = ('chassis', 'engine', 'fuel_tank', 'gun', 'radio', 'turret')
 SERVER_TABLE = ('_internal', 'servers', '0.9.22', 'src', 'res', 'scripts', 'client', 'gui', 'mods',
                 'offline_lan_0922')
 SERVER_HOOK = 'ported_bot_plans'
+SERVER_START = 'Starting the 0.9.22 LAN server from '
+SESSION_LOGS = 50
+RUNTIME_MODULE = 'gui.mods.offline_lan_0922.battle_runtime'
 LAYOUT_ENTITIES = ('ammoBay', 'engine', 'fuelTank', 'radio', 'surveyingDevice', 'turretRotator')
 LAYOUT_PARENTS = ('hull', 'turret')
 LAYOUT_SOURCE = 'ported_template'
@@ -25,7 +28,8 @@ PORTED = set()
 BOT_READY = set()
 LAYOUTS = {}
 LAYOUT_REPORTED = {}
-_state = {'delivering': 0, 'registries': {}, 'installed': False, 'catalog_logged': None}
+_state = {'delivering': 0, 'registries': {}, 'installed': False, 'catalog_logged': None, 'server_hooked': None,
+          'pool_logged': False}
 
 
 def log(text):
@@ -462,23 +466,135 @@ def game_roots():
     return roots or [os.getcwd()]
 
 
-def server_hooked(root=None):
-    for base in ([root] if root else game_roots()):
-        folder = os.path.join(base, *SERVER_TABLE)
+def logged_server_folders():
+    folders = []
+    sessions = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'WoTOfflineBattles', 'session-logs')
+    try:
+        names = os.listdir(sessions)
+    except (IOError, OSError):
+        return folders
+    stamped = []
+    for name in names:
         try:
-            with open(os.path.join(folder, 'bot_fitting_data.py'), 'rb') as handle:
-                hooked = SERVER_HOOK in handle.read()
+            stamped.append((os.path.getmtime(os.path.join(sessions, name)), name))
         except (IOError, OSError):
             continue
-        if hooked and os.path.isfile(os.path.join(folder, SERVER_HOOK + '.py')):
-            return True
-    return False
+    for _, name in sorted(stamped, reverse=True)[:SESSION_LOGS]:
+        try:
+            with open(os.path.join(sessions, name, 'server.log'), 'rb') as handle:
+                lines = [handle.readline() for _ in range(5)]
+        except (IOError, OSError):
+            continue
+        for line in lines:
+            if line.startswith(SERVER_START):
+                folder = os.path.join(line[len(SERVER_START):].strip(), *SERVER_TABLE[2:])
+                if folder not in folders:
+                    folders.append(folder)
+    return folders
+
+
+def server_folders(root=None):
+    folders = []
+    for base in ([root] if root else game_roots()):
+        folders.append(os.path.join(base, *SERVER_TABLE))
+        try:
+            subs = sorted(os.listdir(base))
+        except (IOError, OSError):
+            subs = []
+        for sub in subs:
+            if os.path.isdir(os.path.join(base, sub, SERVER_TABLE[0])):
+                folders.append(os.path.join(base, sub, *SERVER_TABLE))
+    if not root:
+        folders.extend(folder for folder in logged_server_folders() if folder not in folders)
+    return folders
+
+
+def server_hooked(root=None):
+    if not root and _state['server_hooked'] is not None:
+        return _state['server_hooked']
+    hooked = False
+    for folder in server_folders(root):
+        try:
+            with open(os.path.join(folder, 'bot_fitting_data.py'), 'rb') as handle:
+                found = SERVER_HOOK in handle.read()
+        except (IOError, OSError):
+            continue
+        if found and os.path.isfile(os.path.join(folder, SERVER_HOOK + '.py')):
+            hooked = True
+            break
+    if not root:
+        _state['server_hooked'] = hooked
+    return hooked
 
 
 def bot_excluded_names():
     if server_hooked():
         return sorted(PORTED - BOT_READY), True
     return sorted(PORTED), False
+
+
+class RuntimeWatch(object):
+    def __init__(self, callback):
+        self.callback = callback
+        self.busy = False
+
+    def find_module(self, fullname, path=None):
+        if fullname == RUNTIME_MODULE and not self.busy:
+            return self
+        return None
+
+    def load_module(self, fullname):
+        import importlib
+        self.busy = True
+        try:
+            module = importlib.import_module(fullname)
+        finally:
+            self.busy = False
+        if self in sys.meta_path:
+            sys.meta_path.remove(self)
+        try:
+            self.callback(module)
+        except Exception as error:
+            log('bot pool check not active: %s' % error)
+        return module
+
+
+def hook_bot_pool(runtime):
+    runtime_class = runtime.BattleRuntime
+    excluded = runtime_class.__dict__['_vehicle_excluded']
+    if _hooked(excluded.__func__):
+        return
+    original = excluded.__func__
+    field = getattr(runtime, '_field', None)
+
+    def _vehicle_excluded(entry):
+        if original(entry):
+            return True
+        if not PORTED:
+            return False
+        name = field(entry, 'name') if field else getattr(entry, 'name', None)
+        try:
+            names, hooked = bot_excluded_names()
+        except Exception as error:
+            log('bot pool check failed, every ported tank stays out of bot line-ups: %s' % error)
+            names, hooked = sorted(PORTED), False
+        if name not in names:
+            return False
+        if not _state['pool_logged']:
+            _state['pool_logged'] = True
+            log('bots in battle draw no ported tank of: %s%s' % (', '.join(names), '' if hooked else
+                ' (the LAN server has no ported bot rows; run install_tank_ports.ps1 or install_techtree_ports.ps1 again)'))
+        return True
+    runtime_class._vehicle_excluded = staticmethod(_mark(_vehicle_excluded))
+
+
+def watch_bot_pool():
+    runtime = sys.modules.get(RUNTIME_MODULE)
+    if runtime is not None:
+        hook_bot_pool(runtime)
+        return
+    if not any(isinstance(finder, RuntimeWatch) for finder in sys.meta_path):
+        sys.meta_path.insert(0, RuntimeWatch(hook_bot_pool))
 
 
 def bot_excluded_rows(rows, names):
@@ -687,8 +803,11 @@ def install_bots(registries):
         ready = register_bot_plans(registries)
         log('bot rows ready for %d of %d ported vehicle(s)' % (len(ready), len(PORTED)))
     finally:
-        from gui.mods.offline_lan_0922 import descriptor_donation
-        hook_catalog(descriptor_donation)
+        try:
+            watch_bot_pool()
+        finally:
+            from gui.mods.offline_lan_0922 import descriptor_donation
+            hook_catalog(descriptor_donation)
 
 
 def _fractions(value):

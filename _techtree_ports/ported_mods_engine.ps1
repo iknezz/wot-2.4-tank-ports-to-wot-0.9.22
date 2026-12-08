@@ -830,8 +830,7 @@ function Update-Paths($Paths, $Mods) {
     Write-Table $WrittenPath $written
 }
 
-$ServerMods = Join-Path $GameDir '_internal\servers\0.9.22\src\res\scripts\client\gui\mods\offline_lan_0922'
-$ServerTable = Join-Path $ServerMods 'bot_fitting_data.py'
+$ServerTail = '0.9.22\src\res\scripts\client\gui\mods\offline_lan_0922'
 $Hook = (@(
     'try:',
     '    from gui.mods.offline_lan_0922 import ported_bot_plans as _ported_bot_plans',
@@ -840,34 +839,66 @@ $Hook = (@(
     "    print('[Ported Tanks] bot rows not loaded: %s' % _ported_error)"
 ) -join "`r`n") + "`r`n"
 
+function Find-Servers {
+    $roots = @(Join-Path $GameDir '_internal\servers')
+    foreach ($sub in @(Get-ChildItem -LiteralPath $GameDir -Directory -ErrorAction SilentlyContinue)) {
+        $roots += Join-Path $sub.FullName '_internal\servers'
+    }
+    $sessions = Join-Path $env:LOCALAPPDATA 'WoTOfflineBattles\session-logs'
+    foreach ($session in @(Get-ChildItem -LiteralPath $sessions -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 50)) {
+        $log = Join-Path $session.FullName 'server.log'
+        if (-not (Test-Path -LiteralPath $log)) { continue }
+        foreach ($line in @(Get-Content -LiteralPath $log -TotalCount 5 -ErrorAction SilentlyContinue)) {
+            if ($line -match '^Starting the 0\.9\.22 LAN server from (.+?)\s*$') { $roots += $Matches[1] }
+        }
+    }
+    $found = [ordered]@{}
+    foreach ($root in $roots) {
+        $dir = Join-Path $root $ServerTail
+        if (-not (Test-Path -LiteralPath (Join-Path $dir 'bot_fitting_data.py'))) { continue }
+        $full = (Resolve-Path -LiteralPath $dir).Path
+        $found[$full.ToLowerInvariant()] = $full
+    }
+    return @($found.Values)
+}
+
 function Add-Hook {
-    if (-not (Test-Path -LiteralPath $ServerTable)) { return 'The LAN server of the offline launcher was not found: bots keep to stock tanks.' }
-    Copy-Item -LiteralPath (Join-Path $ModRoot 'server\ported_bot_plans.py') -Destination (Join-Path $ServerMods 'ported_bot_plans.py') -Force
-    $text = $Latin1.GetString([IO.File]::ReadAllBytes($ServerTable))
-    if ($text.Contains('ported_bot_plans')) { return 'The LAN server already loads the bot rows of ported tanks.' }
-    $lead = if ($text.EndsWith("`n")) { '' } else { "`r`n" }
-    $added = $Latin1.GetBytes($lead + $Hook)
-    $stream = [IO.File]::Open($ServerTable, [IO.FileMode]::Append)
-    try { $stream.Write($added, 0, $added.Length) } finally { $stream.Close() }
-    return 'The LAN server now loads the bot rows of ported tanks, so bots can drive them.'
+    $servers = @(Find-Servers)
+    if (-not $servers.Count) {
+        Write-Warning 'The LAN server of the offline launcher was not found, so bots cannot drive ported tanks: battles run with stock bots only. Start the offline launcher once, close it, and run this installer again.'
+        return 'The LAN server of the offline launcher was not found.'
+    }
+    foreach ($dir in $servers) {
+        $table = Join-Path $dir 'bot_fitting_data.py'
+        Copy-Item -LiteralPath (Join-Path $ModRoot 'server\ported_bot_plans.py') -Destination (Join-Path $dir 'ported_bot_plans.py') -Force
+        $text = $Latin1.GetString([IO.File]::ReadAllBytes($table))
+        if ($text.Contains('ported_bot_plans')) {
+            "The LAN server in $dir already loads the bot rows of ported tanks."
+            continue
+        }
+        $lead = if ($text.EndsWith("`n")) { '' } else { "`r`n" }
+        $added = $Latin1.GetBytes($lead + $Hook)
+        $stream = [IO.File]::Open($table, [IO.FileMode]::Append)
+        try { $stream.Write($added, 0, $added.Length) } finally { $stream.Close() }
+        "The LAN server in $dir now loads the bot rows of ported tanks, so bots can drive them."
+    }
 }
 
 function Remove-Hook {
-    $note = $null
-    if (Test-Path -LiteralPath $ServerTable) {
-        $text = $Latin1.GetString([IO.File]::ReadAllBytes($ServerTable))
+    foreach ($dir in @(Find-Servers)) {
+        $table = Join-Path $dir 'bot_fitting_data.py'
+        $text = $Latin1.GetString([IO.File]::ReadAllBytes($table))
         $at = $text.IndexOf($Hook, [StringComparison]::Ordinal)
         if ($at -ge 0) {
-            [IO.File]::WriteAllBytes($ServerTable, $Latin1.GetBytes($text.Remove($at, $Hook.Length)))
-            $note = 'The LAN server no longer loads the bot rows of ported tanks.'
+            [IO.File]::WriteAllBytes($table, $Latin1.GetBytes($text.Remove($at, $Hook.Length)))
+            "The LAN server in $dir no longer loads the bot rows of ported tanks."
         } elseif ($text.Contains('ported_bot_plans')) {
-            $note = "Take the ported_bot_plans lines out of the end of $ServerTable by hand."
+            "Take the ported_bot_plans lines out of the end of $table by hand."
+        }
+        foreach ($leftover in @((Join-Path $dir 'ported_bot_plans.py')) + @(Get-ChildItem -LiteralPath (Join-Path $dir '__pycache__') -Filter 'ported_bot_plans.*' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })) {
+            if (Test-Path -LiteralPath $leftover) { Remove-Item -LiteralPath $leftover -Confirm:$false }
         }
     }
-    foreach ($leftover in @((Join-Path $ServerMods 'ported_bot_plans.py')) + @(Get-ChildItem -LiteralPath (Join-Path $ServerMods '__pycache__') -Filter 'ported_bot_plans.*' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })) {
-        if (Test-Path -LiteralPath $leftover) { Remove-Item -LiteralPath $leftover -Confirm:$false }
-    }
-    return $note
 }
 
 New-Item -ItemType Directory -Force -Path $StateDir | Out-Null

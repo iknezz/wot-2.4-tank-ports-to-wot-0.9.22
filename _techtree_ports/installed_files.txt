@@ -3,6 +3,7 @@ gui/flash/atlases/battleAtlas.png
 gui/flash/atlases/battleAtlas.xml
 gui/flash/atlases/vehicleMarkerAtlas.png
 gui/flash/atlases/vehicleMarkerAtlas.xml
+gui/flash/common_i18n.swf
 gui/flash/FlagsLib.swf
 gui/flash/techtree/italy-tree.xml
 gui/flash/techtree/poland-tree.xml
@@ -386,6 +387,7 @@ gui/maps/icons/vehicle/small/poland-Pl44_Kolczatka.png
 gui/maps/vehicles/decals/insignia/gun_italian_1.dds
 gui/maps/vehicles/decals/insignia/gun_italian_2.dds
 gui/maps/vehicles/decals/insignia/gun_italian_3.dds
+gui/maps/vehicles/decals/italian_flag.dds
 gui/soundModes/italy_sound_modes.xml
 scripts/client/gui/mods/mod_offline_lan_0922_filter_layout.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_ping_cooldown.pyc
@@ -465,6 +467,7 @@ scripts/common/nations.pyc
 scripts/item_defs/customization/default_colors.xml
 scripts/item_defs/tankmen/italy.xml
 scripts/item_defs/vehicles/common/equipments.xml
+scripts/item_defs/vehicles/common/player_emblems.xml
 scripts/item_defs/vehicles/italy/components/chassis.xml
 scripts/item_defs/vehicles/italy/components/engines.xml
 scripts/item_defs/vehicles/italy/components/fuelTanks.xml

@@ -14,11 +14,13 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.3-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
-[![Download](https://img.shields.io/badge/download-New%20Nations%20v1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest)
+[![Download](https://img.shields.io/badge/download-New%20Nations%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest)
 
 <br>
 
-### 🇮🇹 🇵🇱 [New Nations v1 is out: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest)
+### 🇮🇹 🇵🇱 [New Nations v1.1 is out: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest)
+
+<sub>v1.1 fixes battles that ended in a system failure on some PCs, the Italian crew flag and portraits, the Store entry for Italy, and gives Polish and Italian tanks their own national emblems.</sub>
 
 <br>
 
@@ -89,7 +91,7 @@ More tanks are on the way. Every port is built with the same toolchain.
 
 ## 🌳 Ported tech trees
 
-Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [New Nations v1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest).**
+Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [New Nations v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest).**
 
 | Nation | Research tanks | Premium tanks | Total | What is new in 0.9.22 |
 |---|:---:|:---:|:---:|---|
@@ -205,7 +207,7 @@ Three releases are planned:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
-| 🇵🇱 🇮🇹 | **New Nations v1** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest) |
+| 🇵🇱 🇮🇹 | **New Nations v1.1** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest) |
 | ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. Three so far, see [Ported tanks](#-ported-tanks). | 🚧 In progress |
 | 👑 | **Release 3: Handpicked tier XI** | A selection of the tier XI tanks from WoT 2.4, brought to a client that stops at tier X. | 📝 Planned |
 
@@ -261,6 +263,8 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 > [!TIP]
 > After the offline launcher is updated or reinstalled, run the install script again. The update replaces the server files, and until the script has run bots will not drive ported tanks. Battles keep working either way.
+>
+> The script ends by naming the LAN server it set up for bots. If it says it did not find the LAN server, start the offline launcher once, close it, and run the script again.
 
 > [!NOTE]
 > The handpicked tanks of [Release 2](#️-roadmap) come as a second bundle, `_tank_ports`, with its own `install_tank_ports.ps1`. Both bundles share one installer: install them in any order, remove either one at any time, and the other stays complete.
@@ -295,7 +299,7 @@ Every installed file is deleted, files of other mods are put back, empty folders
 - **Server hook.** The installer adds a five-line hook to the offline LAN server so it accepts bots in ported tanks. The remover takes it out byte for byte.
 - **A new nation.** Italy is added to the client's list of nations, flags, paint colours, consumables and text files, with its own tech tree tab and the Italian crews and voice from 2.4.
 
-**Sources.** Everything New Nations v1 is built from is in [`_techtree_ports/`](_techtree_ports): the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. `PORTING_STEPS.txt` explains how the trees were built and how to port another nation. The installed files themselves ship in the release archive.
+**Sources.** Everything New Nations v1.1 is built from is in [`_techtree_ports/`](_techtree_ports): the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. `PORTING_STEPS.txt` explains how the trees were built and how to port another nation. The installed files themselves ship in the release archive.
 
 </details>
 

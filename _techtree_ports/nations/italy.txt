@@ -1,4 +1,5 @@
 audioww/italy/voiceover.bnk
+gui/flash/common_i18n.swf
 gui/flash/FlagsLib.swf
 gui/maps/icons/artefact/ration_italy.png
 gui/maps/icons/filters/nations/italy.png

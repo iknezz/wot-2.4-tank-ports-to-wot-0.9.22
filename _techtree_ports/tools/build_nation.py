@@ -11,6 +11,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_flags
+import build_i18n
 import build_voice
 import bwxml
 import mo
@@ -373,6 +374,8 @@ def main(argv):
         print('text artefacts:%s = %s' % (key, value))
     build_flags.main([])
     written.append('gui/flash/FlagsLib.swf')
+    build_i18n.main([])
+    written.append('gui/flash/common_i18n.swf')
     written += build_voice.run()
     listing = os.path.join(PORTS, 'nations', NATION + '.txt')
     os.makedirs(os.path.dirname(listing), exist_ok=True)

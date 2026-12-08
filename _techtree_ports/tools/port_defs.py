@@ -16,6 +16,7 @@ SPLINE = ('segmentModelLeft', 'segmentModelRight', 'segment2ModelLeft', 'segment
 WILD = ('chassis', 'turrets0', 'guns', 'engines', 'fuelTanks', 'radios')
 NAMED = ('wwsoundPC', 'wwsoundNPC', 'wwturretRotatorSoundManual', 'wwturretRotatorSoundGear', 'pixie', 'mud', 'textureSet', 'bufferPrefs', 'damagedStateGroup', 'lodDist', 'recoilEffect', 'reloadEffect', 'effects', 'default')
 SHARED = ('guns', 'engines', 'radios', 'fuelTanks')
+NATION_EMBLEMS = {'italy': 'italian_flag', 'poland': 'poland_chekers'}
 
 
 def load(path):
@@ -314,6 +315,8 @@ class Port(object):
             tv = self.t.get('emblems/' + k) if self.t is not None else None
             if tv is not None:
                 em.set(k, tv.text)
+        if self.nation in NATION_EMBLEMS:
+            em.set('default', NATION_EMBLEMS[self.nation])
         drop_model_sets(v, self.notes)
         replace_values(v, self.replace)
         bwxml.save(os.path.join(self.out, self.veh + '.xml'), v, self.veh + '.xml')
