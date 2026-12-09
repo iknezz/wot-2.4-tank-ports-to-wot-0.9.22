@@ -1,0 +1,11 @@
+{
+  "vehicle": "F116_Bat_Chatillon_Bourrasque",
+  "vehid": 35,
+  "newid": 340,
+  "price": 7200,
+  "gold": true,
+  "tags": "mediumTank mediumTank2 improvedVentilation_class2_user wetCombatPack_class1_user aimingStabilizer_Mk1_user enhancedTorsions3t_user HD",
+  "template": "F19_Lorraine40t",
+  "loadMargin": 1.08,
+  "replace": {}
+}

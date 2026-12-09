@@ -18,3 +18,4 @@ foliage/*.json -text
 tools/vendor/navigation_baseline_f5b0173/** -text
 
 _techtree_ports/** -text
+_tank_ports/** -text

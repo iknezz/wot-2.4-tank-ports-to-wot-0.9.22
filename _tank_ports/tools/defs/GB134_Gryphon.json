@@ -1,0 +1,21 @@
+{
+  "vehicle": "GB134_Gryphon",
+  "vehid": 64,
+  "newid": 320,
+  "price": 22500,
+  "gold": true,
+  "tags": "heavyTank improvedVentilation_class3_user antifragmentationLining_superheavy_user aimingStabilizer_Mk2_user wetCombatPack_class2_user enhancedHorizontal_springs_class3_user HD",
+  "template": "GB91_Super_Conqueror",
+  "loadMargin": 1.08,
+  "replace": {
+    "reloadEffect": {
+      "autoloader_reload85_107": "reload_automat_reloading_85_107"
+    },
+    "wwsoundPC": {
+      "eng_leyland_l60_PC": "eng_v55_pc"
+    },
+    "wwsoundNPC": {
+      "eng_leyland_l60_NPC": "eng_v55_npc"
+    }
+  }
+}

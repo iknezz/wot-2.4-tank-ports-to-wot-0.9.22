@@ -14,11 +14,16 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.3-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
-[![Download](https://img.shields.io/badge/download-New%20Nations%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest)
+[![Download Handpicked 2.4](https://img.shields.io/badge/download-Handpicked%202.4-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4)
+[![Download New Nations v1.1](https://img.shields.io/badge/download-New%20Nations%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1)
 
 <br>
 
-### 🇮🇹 🇵🇱 [New Nations v1.1 is out: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest)
+### ⭐ [Handpicked 2.4 Premiums/Collectors is out: 17 handpicked tanks from WoT 2.4](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4)
+
+<sub>The Object 780, Object 279 early, T-13, Object Veles, Yongshi, 116-F3, Gryphon, Durendal, AHT-7, MBT-B and seven more, each in the Store for gold.</sub>
+
+### 🇮🇹 🇵🇱 [New Nations v1.1: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1)
 
 <sub>v1.1 fixes battles that ended in a system failure on some PCs, the Italian crew flag and portraits, the Store entry for Italy, and gives Polish and Italian tanks their own national emblems.</sub>
 
@@ -64,13 +69,27 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** an
 
 ## 🚜 Ported tanks
 
-Three handpicked tier X premiums so far. Each costs 22,500 gold in the Store and sells for 4,500,000 credits. They are coming in [Release 2](#️-roadmap), together with more tanks that are being ported now.
+**17 handpicked premiums**, available now in [Handpicked 2.4 Premiums/Collectors](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4). Each is sold in the Store for its 2.4 gold price and sells for credits like a stock premium: 22,500 gold and 4,500,000 credits for the tier X tanks, 7,200 gold and 1,440,000 credits for the tier VIII Bourrasque. Each also stands at the bottom of its tier column in its nation's tech tree.
 
 | Tank | Nation | Tier | Class | Gun | Shells |
 |---|---|:---:|---|---|---|
-| **BZT-70** | 🇨🇳 China | X | Heavy | 180 mm ZPL-70 | AP, HE, HEAT |
-| **FV4602 Victorious** | 🇬🇧 UK | X | Heavy | 140 mm L33A1 | AP, APDS, HESH |
+| **BZT-70** | 🇨🇳 China | X | Heavy | 180 mm ZPL-70 | AP, HEAT, HE |
+| **114 SP2** | 🇨🇳 China | X | Tank destroyer | 152 mm GM-45 | AP, APCR, HE |
+| **116-F3** | 🇨🇳 China | X | Heavy | 130 mm Type-62 | AP, APCR, HE |
+| **Yongshi** | 🇨🇳 China | X | Heavy | 152 mm GM-45B | AP, APCR, HE |
 | **AMX 29 Belier** | 🇫🇷 France | X | Medium | 127 mm CN-127-F1 | APCR, HEAT, HE |
+| **Durendal** | 🇫🇷 France | X | Medium | 120 mm 120/67 T53 (D) | AP, APCR, HE |
+| **Bat.-Châtillon Bourrasque** | 🇫🇷 France | VIII | Medium | 105 mm mle 57 (D.1504) | APCR, APCR, HE |
+| **FV4602 Victorious** | 🇬🇧 UK | X | Heavy | 140 mm L33A1 | AP, APDS, HESH |
+| **Gryphon** | 🇬🇧 UK | X | Heavy | 120 mm L11B | AP, APCR, HE |
+| **MBT-B** | 🇺🇸 USA | X | Heavy | 120 mm MPP Gun RHD | AP, APCR, HE |
+| **AHT-7** | 🇺🇸 USA | X | Tank destroyer | 165.1 mm M135E1 | HEAT, HESH, HE |
+| **Object 279 early** | 🚩 USSR | X | Heavy | 122 mm M62-T2A | AP, HEAT, HE |
+| **Object 780** | 🚩 USSR | X | Heavy | 130 mm 2A50 | AP, APCR, HE |
+| **Object 452K** | 🚩 USSR | X | Heavy | 130 mm M-65K | AP, HEAT, HE |
+| **T-13** | 🚩 USSR | X | Heavy | 140 mm D-63Sh | AP, HEAT, HE |
+| **Object Veles** | 🚩 USSR | X | Heavy | 152 mm D-73 | AP, HEAT, HE |
+| **ST-62 Version 2** | 🚩 USSR | X | Medium | 100 mm NT-12 | APCR, HEAT, HE |
 
 <details>
 <summary><b>What differs from 2.4</b></summary>
@@ -81,9 +100,15 @@ The 0.9.22 client has no autoreloader and none of the newer vehicle mechanics, s
 
 | Tank | Change |
 |---|---|
-| **BZT-70** | None. |
 | **FV4602 Victorious** | The combat throttle ability is left out. The turbine uses the Chieftain Mk. 6 engine sound. |
 | **AMX 29 Belier** | The two-shell autoreloader is a two-shell clip: shots 3 s apart, then 28 s to reload. |
+| **Gryphon** | The two-shell autoreloader (20 s and 8.6 s) is a two-shell clip reloaded in 28.6 s. The engine uses the Chieftain Mk. 6 sound. |
+| **ST-62 Version 2** | The three-shell autoreloader (14, 11 and 8 s) is a three-shell clip reloaded in 33 s. |
+| **116-F3, Gryphon, MBT-B, ST-62 Version 2** | No rammer, like the stock clip tanks of 0.9.22. |
+| **AHT-7** | Its two track pairs per side run as one scrolling track per side. The HESH shell uses the stock HE hit effect. |
+| **Object 279 early** | Its four tracks run as scrolling tracks, one drive per side. |
+| **Soviet tanks** | 0.9.22 has no V-2 diesel sound, so they use the closest stock engine sound. |
+| **BZT-70, 114 SP2, Yongshi, Durendal, Bourrasque** | None. |
 
 </details>
 
@@ -91,7 +116,7 @@ More tanks are on the way. Every port is built with the same toolchain.
 
 ## 🌳 Ported tech trees
 
-Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [New Nations v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest).**
+Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [New Nations v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1).**
 
 | Nation | Research tanks | Premium tanks | Total | What is new in 0.9.22 |
 |---|:---:|:---:|:---:|---|
@@ -203,12 +228,12 @@ Research tanks are researched with experience from the previous tank, as in 2.4.
 
 ## 🗺️ Roadmap
 
-Three releases are planned:
+Three releases, two of them out:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
-| 🇵🇱 🇮🇹 | **New Nations v1.1** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest) |
-| ⭐ | **Release 2: Handpicked tanks** | A curated selection of standout tanks from WoT 2.4, ported one by one to 0.9.22. Three so far, see [Ported tanks](#-ported-tanks). | 🚧 In progress |
+| 🇵🇱 🇮🇹 | **New Nations v1.1** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1) |
+| ⭐ | **Handpicked 2.4 Premiums/Collectors** | 17 standout premium and collector tanks from WoT 2.4, ported one by one to 0.9.22, see [Ported tanks](#-ported-tanks). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4) |
 | 👑 | **Release 3: Handpicked tier XI** | A selection of the tier XI tanks from WoT 2.4, brought to a client that stops at tier X. | 📝 Planned |
 
 All releases come with the UI fixes below and with full sources.
@@ -248,18 +273,27 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 ## 📦 Install
 
-**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and about 5 GB of free space in the game folder (2.5 GB for the extracted bundle, 2.5 GB for the installed copy).
+**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and free space in the game folder for the extracted bundle and its installed copy: about 5 GB for New Nations, about 1.5 GB for Handpicked 2.4.
+
+| Release | Download | Folder | Install script |
+|---|---|---|---|
+| 🇮🇹 🇵🇱 New Nations v1.1 | [**WOT 2.4 Tech Tree Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1) (RAR, 1.3 GB) | `_techtree_ports` | `install_techtree_ports.ps1` |
+| ⭐ Handpicked 2.4 | [**WOT 2.4 Tank Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4) (RAR, 352 MB) | `_tank_ports` | `install_tank_ports.ps1` |
 
 1. Close the game and the offline launcher.
-2. Download **WOT 2.4 Tech Tree Ports to WOT 0.9.22** (RAR, 1.3 GB) from [Releases](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/latest) and extract it into the game folder, so that `_techtree_ports` sits next to `WorldOfTanks.exe`.
-3. Right-click `_techtree_ports\install_techtree_ports.ps1` and choose **Run with PowerShell**, or run:
+2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
+3. Right-click the install script in that folder and choose **Run with PowerShell**, or run it from the game folder:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File "_techtree_ports\install_techtree_ports.ps1"
    ```
 
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "_tank_ports\install_tank_ports.ps1"
+   ```
+
    For a game in another folder, add `-GameDir "D:\path\to\game"`. It takes a minute or two.
-4. Start the game through the offline launcher as usual. Poland and Italy are the last two tabs of the tech tree.
+4. Start the game through the offline launcher as usual. Poland and Italy are the last two tabs of the tech tree, and the handpicked tanks are in the Store and at the bottom of their tier columns.
 
 > [!TIP]
 > After the offline launcher is updated or reinstalled, run the install script again. The update replaces the server files, and until the script has run bots will not drive ported tanks. Battles keep working either way.
@@ -267,11 +301,11 @@ A tank the client has never heard of breaks its interface in small ways. The por
 > The script ends by naming the LAN server it set up for bots. If it says it did not find the LAN server, start the offline launcher once, close it, and run the script again.
 
 > [!NOTE]
-> The handpicked tanks of [Release 2](#️-roadmap) come as a second bundle, `_tank_ports`, with its own `install_tank_ports.ps1`. Both bundles share one installer: install them in any order, remove either one at any time, and the other stays complete.
+> Both bundles share one installer: install them in any order, remove either one at any time, and the other stays complete.
 
 ## 🗑️ Remove
 
-Close the game and run `_techtree_ports\remove_techtree_ports.ps1` the same way.
+Close the game and run `_techtree_ports\remove_techtree_ports.ps1` or `_tank_ports\remove_tank_ports.ps1` the same way.
 
 Every installed file is deleted, files of other mods are put back, empty folders are cleaned up, and once no bundle is left the LAN server file returns to exactly what it was. Saves need no change: the offline mod skips vehicles the game no longer knows.
 
@@ -299,7 +333,7 @@ Every installed file is deleted, files of other mods are put back, empty folders
 - **Server hook.** The installer adds a five-line hook to the offline LAN server so it accepts bots in ported tanks. The remover takes it out byte for byte.
 - **A new nation.** Italy is added to the client's list of nations, flags, paint colours, consumables and text files, with its own tech tree tab and the Italian crews and voice from 2.4.
 
-**Sources.** Everything New Nations v1.1 is built from is in [`_techtree_ports/`](_techtree_ports): the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. `PORTING_STEPS.txt` explains how the trees were built and how to port another nation. The installed files themselves ship in the release archive.
+**Sources.** Everything New Nations v1.1 is built from is in [`_techtree_ports/`](_techtree_ports), and everything Handpicked 2.4 is built from is in [`_tank_ports/`](_tank_ports): the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. Each folder's `PORTING_STEPS.txt` explains how its tanks were built and how to port another nation or tank. The installed files themselves ship in the release archives.
 
 </details>
 

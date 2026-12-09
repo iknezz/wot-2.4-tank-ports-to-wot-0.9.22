@@ -1,0 +1,15 @@
+{
+  "vehicle": "A194_AHT_7",
+  "vehid": 79,
+  "newid": 320,
+  "price": 22500,
+  "gold": true,
+  "tags": "AT-SPG heavyAT-SPG improvedVentilation_class3_user largeCaliberTankRammer_user wetCombatPack_class2_user enhancedTorsions5t_user HD",
+  "template": "A83_T110E4",
+  "loadMargin": 1.08,
+  "replace": {
+    "effects": {
+      "hugeSC": "hugeHighExplosive"
+    }
+  }
+}

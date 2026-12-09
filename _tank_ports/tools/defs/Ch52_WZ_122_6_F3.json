@@ -1,0 +1,11 @@
+{
+  "vehicle": "Ch52_WZ_122_6_F3",
+  "vehid": 34,
+  "newid": 320,
+  "price": 22500,
+  "gold": true,
+  "tags": "heavyTank improvedVentilation_class3_user enhancedTorsions5t_user wetCombatPack_class2_user aimingStabilizer_Mk2_user HD",
+  "template": "Ch41_WZ_111_5A",
+  "loadMargin": 1.08,
+  "replace": {}
+}

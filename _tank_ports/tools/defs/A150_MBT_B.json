@@ -1,0 +1,11 @@
+{
+  "vehicle": "A150_MBT_B",
+  "vehid": 78,
+  "newid": 300,
+  "price": 22500,
+  "gold": true,
+  "tags": "heavyTank heavyTank2 improvedVentilation_class3_user aimingStabilizer_Mk2_user wetCombatPack_class2_user enhancedTorsions5t_user HD",
+  "template": "A67_T57_58",
+  "loadMargin": 1.08,
+  "replace": {}
+}

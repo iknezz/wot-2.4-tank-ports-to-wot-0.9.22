@@ -1,0 +1,14 @@
+{
+  "vehicle": "GB159_FV4602_Victorious",
+  "vehid": 63,
+  "newid": 300,
+  "price": 22500,
+  "gold": true,
+  "tags": "heavyTank improvedVentilation_class3_user aimingStabilizer_Mk2_user largeCaliberTankRammer_user wetCombatPack_class2_user enhancedHorizontal_springs_class3_user HD",
+  "template": "GB84_Chieftain_Mk6",
+  "loadMargin": 1.08,
+  "replace": {
+    "wwsoundPC": {"eng_gte_pc": "eng_v55_pc"},
+    "wwsoundNPC": {"eng_gte_npc": "eng_v55_npc"}
+  }
+}

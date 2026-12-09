@@ -1,0 +1,18 @@
+{
+  "vehicle": "R234_T_13",
+  "vehid": 88,
+  "newid": 360,
+  "price": 22500,
+  "gold": true,
+  "tags": "heavyTank improvedVentilation_class3_user enhancedTorsions5t_user largeCaliberTankRammer_user wetCombatPack_class2_user aimingStabilizer_Mk2_user HD",
+  "template": "R45_IS-7",
+  "loadMargin": 1.08,
+  "replace": {
+    "wwsoundPC": {
+      "eng_v2k_pc": "eng_v55_pc"
+    },
+    "wwsoundNPC": {
+      "eng_v2k_npc": "eng_v55_npc"
+    }
+  }
+}

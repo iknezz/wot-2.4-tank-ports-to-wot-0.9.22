@@ -1,0 +1,11 @@
+{
+  "vehicle": "Ch44_114_SP2",
+  "vehid": 238,
+  "newid": 300,
+  "price": 22500,
+  "gold": true,
+  "tags": "AT-SPG heavyAT-SPG improvedVentilation_class3_user enhancedTorsions5t_user largeCaliberTankRammer_user wetCombatPack_class2_user HD",
+  "template": "Ch38_WZ113G_FT",
+  "loadMargin": 1.08,
+  "replace": {}
+}

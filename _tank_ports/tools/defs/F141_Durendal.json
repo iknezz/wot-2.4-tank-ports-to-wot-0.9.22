@@ -1,0 +1,11 @@
+{
+  "vehicle": "F141_Durendal",
+  "vehid": 34,
+  "newid": 320,
+  "price": 22500,
+  "gold": true,
+  "tags": "mediumTank mediumTank2 improvedVentilation_class2_user wetCombatPack_class1_user aimingStabilizer_Mk1_user enhancedTorsions3t_user HD",
+  "template": "F72_AMX_30",
+  "loadMargin": 1.08,
+  "replace": {}
+}

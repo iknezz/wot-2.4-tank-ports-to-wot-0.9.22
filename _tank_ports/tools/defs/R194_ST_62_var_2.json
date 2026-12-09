@@ -1,0 +1,21 @@
+{
+  "vehicle": "R194_ST_62_var_2",
+  "vehid": 90,
+  "newid": 400,
+  "price": 22500,
+  "gold": true,
+  "tags": "mediumTank improvedVentilation_class2_user enhancedTorsions3t_user wetCombatPack_class1_user aimingStabilizer_Mk1_user HD",
+  "template": "R87_T62A",
+  "loadMargin": 1.08,
+  "replace": {
+    "reloadEffect": {
+      "autoloader_reload85_107": "reload_automat_reloading_85_107"
+    },
+    "wwsoundPC": {
+      "eng_v2k_pc": "eng_v55_pc"
+    },
+    "wwsoundNPC": {
+      "eng_v2k_npc": "eng_v55_npc"
+    }
+  }
+}
