@@ -5,7 +5,7 @@ param(
     [string]$GameDir = (Split-Path -Parent $ModRoot)
 )
 $ErrorActionPreference = 'Stop'
-$EngineVersion = 1
+$EngineVersion = 2
 $Version = '0.9.22.0.1'
 if (Get-Process -Name 'WorldOfTanks', 'offline_worker_starter', 'wot-0.9.22-offline-battles' -ErrorAction SilentlyContinue) {
     throw 'Close the game and the offline launcher first.'
@@ -635,15 +635,41 @@ function Read-Mods {
     if (Test-Path -LiteralPath $ModsPath) {
         foreach ($line in [IO.File]::ReadAllLines($ModsPath, $Utf8)) {
             $parts = $line -split "`t"
-            if ($parts.Count -ge 3) { $mods += [pscustomobject]@{ Order = [int]$parts[0]; Id = $parts[1]; Root = $parts[2] } }
+            if ($parts.Count -ge 3) {
+                $needs = if ($parts.Count -ge 4) { @($parts[3] -split ',' | Where-Object { $_ }) } else { @() }
+                $mods += [pscustomobject]@{ Order = [int]$parts[0]; Id = $parts[1]; Root = $parts[2]; Requires = $needs }
+            }
         }
     }
-    return @($mods | Sort-Object Order)
+    return @(Sort-Mods $mods)
+}
+
+function Sort-Mods($Mods) {
+    $depth = @{}
+    foreach ($mod in $Mods) { $depth[$mod.Id] = 0 }
+    foreach ($round in 1..([Math]::Max(1, @($Mods).Count))) {
+        foreach ($mod in $Mods) {
+            foreach ($id in @($mod.Requires)) {
+                if ($id -and $id -ne $mod.Id -and $depth.ContainsKey($id) -and $depth[$id] + 1 -gt $depth[$mod.Id]) { $depth[$mod.Id] = $depth[$id] + 1 }
+            }
+        }
+    }
+    return @($Mods | Sort-Object @{ Expression = { $depth[$_.Id] } }, Order)
+}
+
+function Read-Requires([string]$Folder) {
+    $file = Join-Path $Folder 'requires.txt'
+    if (-not (Test-Path -LiteralPath $file)) { return @() }
+    return @([IO.File]::ReadAllLines($file, $Utf8) | ForEach-Object { $_.Trim().TrimStart([char]0xFEFF) } | Where-Object { $_ })
 }
 
 function Write-Mods($Mods) {
     New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
-    $lines = foreach ($mod in ($Mods | Sort-Object Order)) { "$($mod.Order)`t$($mod.Id)`t$($mod.Root)" }
+    $lines = foreach ($mod in ($Mods | Sort-Object Order)) {
+        $line = "$($mod.Order)`t$($mod.Id)`t$($mod.Root)"
+        if (@($mod.Requires | Where-Object { $_ }).Count) { $line += "`t" + (@($mod.Requires) -join ',') }
+        $line
+    }
     [IO.File]::WriteAllLines($ModsPath, [string[]]@($lines), $Utf8)
 }
 
@@ -707,7 +733,7 @@ function Adopt-Legacy {
         }
     }
     $order = 1 + (@($mods | ForEach-Object { $_.Order }) + 0 | Measure-Object -Maximum).Maximum
-    $mods += [pscustomobject]@{ Order = $order; Id = 'tank_ports'; Root = $legacyRoot }
+    $mods += [pscustomobject]@{ Order = $order; Id = 'tank_ports'; Root = $legacyRoot; Requires = @() }
     Write-Table (Join-Path $FilesDir 'tank_ports.txt') $files
     Write-Table $WrittenPath $written
     Write-Mods $mods
@@ -755,12 +781,14 @@ function Set-Path([string]$Rel, $Mods, [hashtable]$FilesByMod, [hashtable]$Writt
         $hash = $FilesByMod[$last.Id][$Rel]
         if ($current -eq $hash) { $Written[$Rel] = $hash; $Report.same++; return }
         $source = $null
-        foreach ($mod in @($contributors | Sort-Object Order -Descending)) {
+        $latestFirst = @($contributors)
+        [array]::Reverse($latestFirst)
+        foreach ($mod in $latestFirst) {
             if ($FilesByMod[$mod.Id][$Rel] -eq $hash) { $source = Get-Source $mod $Rel $hash }
             if ($source) { break }
         }
         if (-not $source) {
-            foreach ($mod in @($contributors | Sort-Object Order -Descending)) {
+            foreach ($mod in $latestFirst) {
                 $source = Get-Source $mod $Rel $FilesByMod[$mod.Id][$Rel]
                 if ($source) { $hash = $FilesByMod[$mod.Id][$Rel]; break }
             }
@@ -914,6 +942,12 @@ $mine = $mods | Where-Object { $_.Id -eq $ModId }
 $oldFiles = if ($mine) { Read-Table (Join-Path $FilesDir "$ModId.txt") } else { @{} }
 
 if ($Action -eq 'install') {
+    $requires = @(Read-Requires $ModRoot)
+    $missing = @($requires | Where-Object { $_ -ne $ModId -and -not ($mods | Where-Object -Property Id -EQ $_) })
+    if ($missing.Count) {
+        $steps = ($missing | ForEach-Object { "_$_\install_$_.ps1" }) -join ', then '
+        throw "$ModId needs $($missing -join ' and ') installed first. Run $steps, then run this installer again."
+    }
     $payload = Join-Path $ModRoot "payload\res_mods\$Version"
     $newFiles = @{}
     foreach ($line in [IO.File]::ReadAllLines((Join-Path $ModRoot 'installed_files.txt'), $Utf8)) {
@@ -951,7 +985,7 @@ if ($Action -eq 'install') {
     }
     Write-Table (Join-Path $FilesDir "$ModId.txt") $newFiles
     $order = 1 + (@($mods | ForEach-Object { $_.Order }) + 0 | Measure-Object -Maximum).Maximum
-    $mods = @($others) + @([pscustomobject]@{ Order = $order; Id = $ModId; Root = $ModRoot })
+    $mods = @(Sort-Mods (@($others) + @([pscustomobject]@{ Order = $order; Id = $ModId; Root = $ModRoot; Requires = $requires })))
     Write-Mods $mods
     $paths = @($oldFiles.Keys) + @($newFiles.Keys)
     Update-Paths $paths $mods
@@ -963,10 +997,15 @@ if ($Action -eq 'install') {
     $offline = Get-ChildItem -LiteralPath (Join-Path $GameDir "mods\$Version") -Filter 'org.colorfulmeans.offline_lan_0922_*.wotmod' -ErrorAction SilentlyContinue
     if (-not $offline) { 'The offline LAN mod was not found: the tanks load, but shop prices and style grants need that mod.' }
 } else {
+    $needers = @($mods | Where-Object { $_.Id -ne $ModId -and @($_.Requires) -contains $ModId })
+    if ($mine -and $needers.Count) {
+        $steps = ($needers | ForEach-Object { "_$($_.Id)\remove_$($_.Id).ps1" }) -join ', then '
+        throw "$ModId is needed by $(($needers | ForEach-Object { $_.Id }) -join ' and '). Run $steps first, then run this again."
+    }
     if (-not $mine) {
         "$ModId is not installed."
     } else {
-        $mods = @($mods | Where-Object { $_.Id -ne $ModId })
+        $mods = @(Sort-Mods @($mods | Where-Object { $_.Id -ne $ModId }))
         Write-Mods $mods
         Remove-Item -LiteralPath (Join-Path $FilesDir "$ModId.txt") -Confirm:$false
         Update-Paths @($oldFiles.Keys) $mods

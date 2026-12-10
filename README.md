@@ -119,7 +119,7 @@ The 0.9.22 client has no autoreloader and none of the newer vehicle mechanics, s
 | **Gryphon** | The two-shell autoreloader (20 s and 8.6 s) is a two-shell clip reloaded in 28.6 s. The engine uses the Chieftain Mk. 6 sound. |
 | **ST-62 Version 2** | The three-shell autoreloader (14, 11 and 8 s) is a three-shell clip reloaded in 33 s. |
 | **116-F3, Gryphon, MBT-B, ST-62 Version 2** | No rammer, like the stock clip tanks of 0.9.22. |
-| **AHT-7** | Its two track pairs per side run as one scrolling track per side. The HESH shell uses the stock HE hit effect. |
+| **AHT-7** | Its two track pairs per side both run, as one scrolling track per side. The HESH shell uses the stock HE hit effect. |
 | **Object 279 early** | Its four tracks run as scrolling tracks, one drive per side. |
 | **Soviet tanks** | 0.9.22 has no V-2 diesel sound, so they use the closest stock engine sound. |
 | **BZT-70, 114 SP2, Yongshi, Durendal, Bourrasque** | None. |
@@ -385,7 +385,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 > [!NOTE]
 > All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The one exception is Tier XI Pack, which needs New Nations: install New Nations first, and remove Tier XI Pack before New Nations. The installer checks both.
 >
-> The Handpicked 2.4 archive from 9 December carries an older copy of the shared installer, `ported_mods_engine.ps1`, that does not know packs can depend on each other. If you use it with the other packs, copy `ported_mods_engine.ps1` from any of them over `_tank_ports\ported_mods_engine.ps1`. It is the same file in every pack.
+> A Handpicked 2.4 archive downloaded before 10 December carries an older copy of the shared installer, `ported_mods_engine.ps1`, that does not know packs can depend on each other. Download it again, or copy `ported_mods_engine.ps1` from any other pack over `_tank_ports\ported_mods_engine.ps1`. It is the same file in every pack.
 
 ## 🗑️ Remove
 

@@ -66,7 +66,7 @@ Tanks in this bundle
                 Shop: 22,500 gold. Sells for 4,500,000 credits.
                 Modules: chassis 80,000, turret 80,000, gun 165.1 mm M135E1 300,000, engine Continental AOSI-1195-5F 120,000, radio AN/GRC-8F 55,000 credits (not sold separately).
                 Shells: HEAT 2,020 credits, HE 6,800 credits, HE 1,800 credits.
-                Differs from 2.4: its two track pairs per side run as plain scrolling track meshes and count as one track per side (0.9.22 has no second track pair); the HESH shell uses the stock huge HE hit effect.
+                Differs from 2.4: its two track pairs per side run as plain scrolling track meshes and count as one track per side (0.9.22 has no second track pair; until 2026-12-09 the outer pair stood still); the HESH shell uses the stock huge HE hit effect; fire and smoke of a burning or destroyed AHT-7 come from the hull's fire point, which 2.4's model names HP_Fire_2 only (since 2026-12-09; before, a burning AHT-7 showed no flames).
 
   R157_Object_279R   Object 279 early, USSR, tier X heavy, premium
                 Shop: 22,500 gold. Sells for 4,500,000 credits.

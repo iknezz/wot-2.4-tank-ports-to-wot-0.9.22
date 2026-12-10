@@ -31,6 +31,9 @@ REF = re.compile(r'^[\w\-./ ]+\.(dds|model|visual_processed|primitives_processed
 VISUAL_TAGS = ('nodefullVisual', 'nodelessVisual')
 SKIP_TAGS = ('collisionModelServer',)
 ICON_FOLDERS = ('gui/maps/icons/vehicle/', 'gui/maps/icons/vehicle/contour/', 'gui/maps/icons/vehicle/small/')
+TRACK_NODES = ('HP_Track_LFront', 'HP_Track_LRear', 'HP_Track_RFront', 'HP_Track_RRear',
+               'HP_TrackUp_LFront', 'HP_TrackUp_LRear', 'HP_TrackUp_RFront', 'HP_TrackUp_RRear')
+FIRE_NODES = (('HP_Fire_1', 'HP_Fire_2'),)
 
 
 def package_index():
@@ -133,6 +136,106 @@ def file_refs(data):
     return refs
 
 
+def track_materials(path):
+    root = load_text(path)
+    found = []
+    for chassis in root.get('chassis').children:
+        for key, side in (('tracks/leftMaterial', 'L'), ('tracks/rightMaterial', 'R')):
+            node = chassis.get(key)
+            if node is not None and node.text.strip():
+                found.append((side, node.text.strip()))
+    return found
+
+
+def named_leaves(root):
+    nodes, materials, bones = [], [], []
+
+    def walk(item):
+        for child in item.children:
+            if child.element and child.name in ('node', 'material'):
+                for leaf in child.children:
+                    if leaf.name == 'identifier' and not leaf.element:
+                        (nodes if child.name == 'node' else materials).append(leaf)
+            elif not child.element and child.name == 'node':
+                bones.append(child)
+            walk(child)
+    walk(root)
+    return nodes, materials, bones
+
+
+def rename_leaves(leaves, old, new):
+    for leaf in leaves:
+        if leaf.text() == old:
+            leaf.raw = new.encode('utf8')
+
+
+def copy_raw(item):
+    return strip_props.Raw(item.name, item.kind, item.raw, item.element, [copy_raw(child) for child in item.children])
+
+
+def copy_node(root, old, new):
+    def walk(item):
+        for index, child in enumerate(item.children):
+            if child.element and child.name == 'node':
+                names = [leaf.text() for leaf in child.children if leaf.name == 'identifier' and not leaf.element]
+                if names == [old]:
+                    if any(grand.element and grand.name == 'node' for grand in child.children):
+                        return False
+                    twin = copy_raw(child)
+                    for leaf in twin.children:
+                        if leaf.name == 'identifier' and not leaf.element:
+                            leaf.raw = new.encode('utf8')
+                    item.children.insert(index, twin)
+                    return True
+            if walk(child):
+                return True
+        return False
+    return walk(root)
+
+
+def fix_visual(data, part, materials):
+    head, names, root = strip_props.parse(data)
+    nodes, mats, bones = named_leaves(root)
+    present = set(leaf.text() for leaf in nodes)
+    done = []
+
+    def move(old, new):
+        rename_leaves(nodes, old, new)
+        rename_leaves(bones, old, new)
+        present.discard(old)
+        present.add(new)
+        done.append('node %s to %s' % (old, new))
+
+    if part.startswith('Gun') and 'HP_gunFire' not in present:
+        muzzles = sorted(name for name in present if name.startswith('HP_gunFire'))
+        if muzzles:
+            move(muzzles[0], 'HP_gunFire')
+    if part.startswith(('Chassis', 'Hull')):
+        for wanted in TRACK_NODES:
+            if wanted not in present:
+                pairs = sorted(name for name in present if name.startswith(wanted + '__'))
+                if pairs:
+                    move(pairs[0], wanted)
+    if part.startswith('Hull'):
+        for wanted, source in FIRE_NODES:
+            if wanted not in present and source in present and copy_node(root, source, wanted):
+                present.add(wanted)
+                done.append('node %s added as a copy of %s' % (wanted, source))
+    if part.startswith('Chassis'):
+        for side, wanted in materials:
+            match = re.match(r'^(.*_%s)\d+(.*)$' % side, wanted)
+            if not match:
+                continue
+            pattern = re.compile('^' + re.escape(match.group(1)) + r'\d+' + re.escape(match.group(2)) + '$')
+            for old in sorted(set(leaf.text() for leaf in mats)):
+                if old != wanted and pattern.match(old):
+                    rename_leaves(mats, old, wanted)
+                    done.append('material %s to %s' % (old, wanted))
+    if not done:
+        return None, done
+    return strip_props.encode(head, names, root), done
+
+
 class ModelPort(object):
     def __init__(self, packages, vehicle, defs_folder, out_root):
         self.packages = packages
@@ -144,6 +247,7 @@ class ModelPort(object):
         self.collisions = []
         self.stock_refs = 0
         self.converted = []
+        self.fixed = []
         self.seen = set()
 
     def target(self, rel):
@@ -233,6 +337,25 @@ class ModelPort(object):
                 changed += 1
         return changed
 
+    def fix_nodes(self):
+        materials = track_materials(os.path.join(self.defs, self.vehicle + '.xml'))
+        for real in self.written:
+            if not real.lower().endswith('.visual_processed'):
+                continue
+            path = self.target(real)
+            data = open(path, 'rb').read()
+            if data[:4] != MAGIC:
+                continue
+            part = os.path.basename(real)[:-len('.visual_processed')]
+            out, done = fix_visual(data, part, materials)
+            if out is None:
+                continue
+            if fix_visual(out, part, materials)[1]:
+                raise SystemExit('node fix did not hold: ' + path)
+            with open(path, 'wb') as handle:
+                handle.write(out)
+            self.fixed.append('%s: %s' % (real, ', '.join(done)))
+
     def model_root(self):
         root = load_text(os.path.join(self.defs, self.vehicle + '.xml'))
         hull = root.get('hull/models/undamaged').text.strip()
@@ -284,6 +407,7 @@ class ModelPort(object):
         for ref in vehicle_refs(os.path.join(self.defs, self.vehicle + '.xml')):
             self.follow(ref)
         stripped = self.strip()
+        self.fix_nodes()
         trees = self.trees()
         sizes = self.icons(nation)
         return stripped, trees, sizes
@@ -308,6 +432,8 @@ def main(argv):
                 vehicle, len(files), size / 1048576.0, port.stock_refs, stripped, trees, sizes))
             for line in port.collisions:
                 print('  collision ' + line)
+            for line in port.fixed:
+                print('  renamed ' + line)
             for line in port.converted:
                 print('  BC7 to DXT5 ' + line)
             for rel in port.missing:
