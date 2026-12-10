@@ -24,12 +24,14 @@ STOCK_NATIONS = ('ussr', 'germany', 'usa', 'china', 'france', 'uk', 'japan', 'cz
 TEMPLATE_NATION = 'poland'
 LOCALE_MODULES = ('NATIONS', 'MENU', 'TOOLTIPS', 'DIALOGS', 'RES_ICONS')
 FILTER_BITS = 32
+PRICE_KEYS = ('vehicles', 'components', 'shells', 'artefacts', 'price_groups')
+STYLE_GRANTS_FILE = 'ported_style_grants.json'
 PORTED = set()
 BOT_READY = set()
 LAYOUTS = {}
 LAYOUT_REPORTED = {}
 _state = {'delivering': 0, 'registries': {}, 'installed': False, 'catalog_logged': None, 'server_hooked': None,
-          'pool_logged': False}
+          'pool_logged': False, 'style_grants': {}, 'style_pending': {}}
 
 
 def log(text):
@@ -123,17 +125,41 @@ def merge_table(table, entries):
     return added
 
 
+def merge_group_prices(table, entries):
+    added = []
+    for key, source in sorted((entries or {}).items()):
+        key = str(key)
+        if key in table:
+            continue
+        price = table.get(str(source)) if isinstance(source, basestring) else None
+        if price is None:
+            try:
+                price = _price(source)
+            except Exception:
+                log('price group %s ignored: %s has no price' % (key, source))
+                continue
+        table[key] = price
+        added.append(key)
+    return added
+
+
 def merge_prices(catalogue, registries):
-    totals = [0, 0, 0, 0]
+    totals = [0, 0, 0, 0, 0]
     for name in sorted(registries):
         registry = registries[name]
+        if not any(registry.get(key) for key in PRICE_KEYS):
+            continue
         counts = (merge_table(catalogue.VEHICLE_PRICES, registry.get('vehicles')),
                   merge_table(catalogue.COMPONENT_PRICES, registry.get('components')),
                   merge_table(catalogue.SHELL_PRICES, registry.get('shells')),
-                  merge_table(catalogue.ARTEFACT_PRICES, registry.get('artefacts')))
+                  merge_table(catalogue.ARTEFACT_PRICES, registry.get('artefacts')),
+                  len(merge_group_prices(catalogue.CUSTOMIZATION_GROUP_PRICES, registry.get('price_groups'))))
         for index, count in enumerate(counts):
             totals[index] += count
-        if 'nation' in registry and 'vehicle' not in registry:
+        if registry.get('price_groups'):
+            log('%s: priced %d customization price group(s) %s' % (name, counts[4],
+                                                                   ', '.join(sorted(registry['price_groups']))))
+        elif 'nation' in registry and 'vehicle' not in registry:
             log('nation %s: priced %d consumable(s) %s' % (registry.get('nation'), counts[3],
                                                            ', '.join(sorted(registry.get('artefacts') or {}))))
         else:
@@ -763,6 +789,113 @@ def grant_research(snapshot):
         log('research: %d item(s) of ported tanks unlocked in this sandbox' % len(added))
 
 
+def bundle_styles(cache):
+    found = {}
+    for key in section_entries(_state['registries'], 'styles'):
+        try:
+            style = cache.styles.get(int(key))
+        except (TypeError, ValueError):
+            continue
+        if style is not None:
+            found[int(key)] = style
+    return found
+
+
+def grants_path(store):
+    path = getattr(store, '_path', None)
+    return os.path.join(os.path.dirname(path), STYLE_GRANTS_FILE) if path else None
+
+
+def read_grants(path):
+    if path in _state['style_grants']:
+        return _state['style_grants'][path]
+    data = None
+    if os.path.isfile(path):
+        with open(path, 'rb') as handle:
+            data = json.load(handle)
+    grants = {}
+    for key, owners in ((data.get('styles') or {}).items() if isinstance(data, dict) else ()):
+        try:
+            grants[int(key)] = set(int(owner) for owner in owners)
+        except (TypeError, ValueError):
+            continue
+    _state['style_grants'][path] = grants
+    return grants
+
+
+def write_grants(path, grants):
+    from gui.mods.offline_lan_0922 import config as port_config
+    port_config.write_json(path, {'styles': dict((str(key), sorted(grants[key])) for key in sorted(grants)
+                                                 if grants[key])})
+
+
+def catch_up_styles(store, snapshot):
+    path = grants_path(store)
+    degraded = getattr(store, 'restore_degraded', None)
+    if path is None or career_save() or (callable(degraded) and degraded()):
+        return
+    from items import vehicles
+    from gui.mods.offline_lan_0922.customization_rules import rental_battles
+    styles = bundle_styles(vehicles.g_cache.customization20())
+    if not styles:
+        return
+    grants = read_grants(path)
+    pending = _state['style_pending'].setdefault(path, set())
+    inventory = snapshot.setdefault('customizationItems', {})
+    recorded = 0
+    given = []
+    for record in snapshot.get('vehicles') or ():
+        try:
+            compact_descr = int(record['vehicleTypeCompactDescr'])
+            vehicle_type = vehicles.getVehicleType(compact_descr)
+        except Exception:
+            continue
+        for style_id in sorted(styles):
+            done = grants.setdefault(style_id, set())
+            if compact_descr in done or not _matches(styles[style_id], vehicle_type):
+                continue
+            bindings = inventory.setdefault(4, {}).setdefault(style_id, {})
+            if _owned(bindings, compact_descr) > 0:
+                done.add(compact_descr)
+                recorded += 1
+                continue
+            bindings[compact_descr] = max(1, int(rental_battles(styles[style_id]) or 0))
+            pending.add((style_id, compact_descr))
+            given.append('%s (style %d)' % (getattr(vehicle_type, 'name', compact_descr), style_id))
+    if recorded:
+        write_grants(path, grants)
+    if given:
+        store.mark_dirty()
+        log('gave %d style(s) of the ported nations to tank(s) already in the garage: %s' % (
+            len(given), ', '.join(given)))
+
+
+def remember_written(store, payload):
+    path = grants_path(store)
+    pending = _state['style_pending'].pop(path, set())
+    styles = section_entries(_state['registries'], 'styles')
+    if path is None or not (styles or pending):
+        return
+    ledger = payload.get('ledger') if isinstance(payload, dict) else None
+    owned = ((ledger or {}).get('customizations') or {}).get(4) or {}
+    found = set(pending)
+    for key in styles:
+        try:
+            style_id = int(key)
+        except (TypeError, ValueError):
+            continue
+        for owner, count in (owned.get(style_id) or {}).items():
+            if int(owner) and int(count) > 0:
+                found.add((style_id, int(owner)))
+    grants = read_grants(path)
+    added = [(style_id, owner) for style_id, owner in sorted(found) if owner not in grants.get(style_id, ())]
+    if not added or career_save():
+        return
+    for style_id, owner in added:
+        grants.setdefault(style_id, set()).add(owner)
+    write_grants(path, grants)
+
+
 def hook_research(garage_store):
     store_class = garage_store.GarageStore
     apply = store_class.apply
@@ -776,15 +909,36 @@ def hook_research(garage_store):
                 grant_research(snapshot)
             except Exception as error:
                 log('research of ported tanks left as saved: %s' % error)
+            try:
+                catch_up_styles(self, snapshot)
+            except Exception as error:
+                log('styles of tanks already in the garage left as saved: %s' % error)
         return restored
     store_class.apply = _mark(apply_saved)
+
+
+def hook_saving(garage_store):
+    store_class = garage_store.GarageStore
+    write = store_class._write_state
+    if _hooked(write):
+        return
+
+    def write_state(self, payload, *args, **kwargs):
+        written = write(self, payload, *args, **kwargs)
+        if written:
+            try:
+                remember_written(self, payload)
+            except Exception as error:
+                log('style grants of the ported nations not recorded: %s' % error)
+        return written
+    store_class._write_state = _mark(write_state)
 
 
 def install_prices(registries):
     from gui.mods.offline_lan_0922 import price_catalogue
     totals = merge_prices(price_catalogue, registries)
-    log('%d registry file(s), %d vehicle(s), %d module(s), %d shell(s), %d consumable(s) added to the offline price list' % (
-        len(registries), totals[0], totals[1], totals[2], totals[3]))
+    log('%d registry file(s), %d vehicle(s), %d module(s), %d shell(s), %d consumable(s), %d customization price group(s) '
+        'added to the offline price list' % (len(registries), totals[0], totals[1], totals[2], totals[3], totals[4]))
 
 
 def install_garage_hooks(registries):
@@ -794,6 +948,7 @@ def install_garage_hooks(registries):
     hook_purchase(garage)
     from gui.mods.offline_lan_0922.account_rpc import garage_store
     hook_research(garage_store)
+    hook_saving(garage_store)
     log('style grants, tier outfits and research grants for ported tanks are active')
 
 

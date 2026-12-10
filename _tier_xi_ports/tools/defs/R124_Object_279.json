@@ -1,0 +1,43 @@
+{
+  "vehicle": "R124_Object_279",
+  "vehid": 124,
+  "newid": 500,
+  "price": 7400000,
+  "gold": false,
+  "tags": "heavyTank improvedVentilation_class3_user enhancedTorsions5t_user largeCaliberTankRammer_user wetCombatPack_class2_user aimingStabilizer_Mk2_user HD",
+  "template": "R45_IS-7",
+  "loadMargin": 1.08,
+  "replace": {
+    "wwsoundPC": {
+      "eng_V2_34_pc": "eng_v55_pc"
+    },
+    "wwsoundNPC": {
+      "eng_V2_34_npc": "eng_v55_npc"
+    },
+    "effects": {
+      "shot_large_APFSDS_mb": "shot_largeext_mb"
+    }
+  },
+  "text": {
+    "section": "ussr_vehicles",
+    "strings": {
+      "R124_Object_279": "Object 279",
+      "R124_Object_279_short": "Obj. 279",
+      "R124_Object_279_descr": "The Object 279 was a special-purpose tank, designed to fight over difficult terrain with marshy ground, deep snow and vertical obstacles such as boulders, stumps, dragon's teeth and hedgehogs. Its four-track running gear gave the heavy tank its high cross-country ability, and it was also protected against weapons of mass destruction. It was armed with the 130 mm M-65 gun and a partly mechanized ammunition rack. The tank was developed in 1955-1959 by the design teams of the LKZ and VNII-100 in Leningrad under L. S. Troyanov. The first prototype was built at the LKZ in December 1959 and passed its factory trials in May 1960, but a government decision stopped all further work on it in January 1961.",
+      "Chassis_R124_Object_279": "Object 279",
+      "Turret_1_R124_Object_279": "Object 279",
+      "_2DG_8M_279": "2DG-8M",
+      "_130mm_M_65_279": "130 mm M-65M",
+      "_130mm_53_BR_482": "53-BR-482",
+      "_130mm_ZBK60M": "ZBK60M",
+      "_130mm_53_OF_482M": "53-OF-482M"
+    }
+  },
+  "unlock": {
+    "vehicle": "R45_IS-7",
+    "turret": "IS-7",
+    "gun": "_130mm_S-70",
+    "cost": 325000,
+    "sample": "R151_Object_257_2"
+  }
+}

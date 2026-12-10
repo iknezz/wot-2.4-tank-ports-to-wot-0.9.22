@@ -1,0 +1,324 @@
+{
+  "replace": {
+    "reloadEffect": {
+      "autoloader_reload20_45": "reload_automat_reloading_20_45",
+      "autoloader_reload50_75": "reload_automat_reloading_50_75",
+      "autoloader_reload85_107": "reload_automat_reloading_85_107",
+      "autoloader_reload115_152": "reload_automat_reloading_115_152",
+      "autoloader_reload155_170": "reload_automat_reloading_155_170",
+      "dualgun_reload115_152": "reload115_152",
+      "stationary_reloading_85_107": "reload_automat_reloading_85_107",
+      "extra_shell_automat_reloading_115_152": "reload_automat_reloading_115_152",
+      "twingun_reload115_152": "reload115_152",
+      "chargeable_burst_reload115_152": "reload115_152",
+      "reload_autoshoot_reloading_85_107": "reload_automat_reloading_85_107"
+    },
+    "wwsoundPC": {
+      "eng_mtu_mb_838_PC": "eng_v55_pc",
+      "eng_v2k_pc": "eng_v55_pc",
+      "trds_chf_pc": "treads_type_pc"
+    },
+    "effects": {
+      "shot_small_auto": "shot_auto",
+      "mainAPCR1": "mainAPCR",
+      "mainArmorPiercing1": "mainArmorPiercing",
+      "mainHighExplosive1": "mainHighExplosive"
+    },
+    "wwsoundNPC": {
+      "eng_mtu_mb_838_NPC": "eng_v55_npc",
+      "eng_v2k_npc": "eng_v55_npc"
+    },
+    "textureSet": {
+      "uk_gb147": "gb_24"
+    }
+  },
+  "unlock_sample": "ussr/R151_Object_257_2",
+  "nations": {
+    "china": {
+      "vehicles": {
+        "Ch67_BZ_79": "Ch41_WZ_111_5A",
+        "Ch70_PTZ_78": "Ch38_WZ113G_FT",
+        "Ch71_WZ_219": "Ch29_Type_62C_prot"
+      },
+      "template_nations": [
+        "china",
+        "ussr",
+        "japan",
+        "usa",
+        "germany",
+        "uk",
+        "france",
+        "czech",
+        "sweden",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "czech": {
+      "vehicles": {
+        "Cz46_Vz_63P": "Cz04_T50_51"
+      },
+      "template_nations": [
+        "czech",
+        "germany",
+        "ussr",
+        "poland",
+        "uk",
+        "usa",
+        "france",
+        "sweden",
+        "china",
+        "japan"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "france": {
+      "vehicles": {
+        "F135_AS_XX_40_t": "F18_Bat_Chatillon25t",
+        "F136_AMX_67_Imbattable": "F10_AMX_50B",
+        "F143_Fauteur": "F82_AMX_M4_Mle1949_Ter"
+      },
+      "template_nations": [
+        "france",
+        "usa",
+        "uk",
+        "germany",
+        "czech",
+        "sweden",
+        "ussr",
+        "china",
+        "japan",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "germany": {
+      "vehicles": {
+        "G185_Leopard_120_Verbessert": "G89_Leopard1",
+        "G187_Taschenratte": "G42_Maus",
+        "G188_LeKpz_Borkenkafer": "G125_Spz_57_Rh",
+        "G189_Hirschkafer": "G121_Grille_15_L63",
+        "G197_Pz_Kpfw_Neu": "G56_E-100"
+      },
+      "template_nations": [
+        "germany",
+        "usa",
+        "uk",
+        "czech",
+        "sweden",
+        "france",
+        "ussr",
+        "china",
+        "japan",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "japan": {
+      "vehicles": {
+        "J52_STK_2": "J20_Type_2605",
+        "J53_Ho_Ri_Shugo": "J20_Type_2605"
+      },
+      "template_nations": [
+        "japan",
+        "usa",
+        "germany",
+        "uk",
+        "china",
+        "ussr",
+        "france",
+        "czech",
+        "sweden",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "sweden": {
+      "vehicles": {
+        "S36_Strv_107_12": "S11_Strv_103B",
+        "S41_BV_111": "S16_Kranvagn"
+      },
+      "template_nations": [
+        "sweden",
+        "germany",
+        "uk",
+        "usa",
+        "france",
+        "czech",
+        "ussr",
+        "china",
+        "japan",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "uk": {
+      "vehicles": {
+        "GB147_FV4025_Contriver": "GB91_Super_Conqueror",
+        "GB152_AT_FV230_Breaker": "GB92_FV217"
+      },
+      "template_nations": [
+        "uk",
+        "usa",
+        "germany",
+        "france",
+        "sweden",
+        "czech",
+        "ussr",
+        "china",
+        "japan",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "usa": {
+      "vehicles": {
+        "A179_Black_Rock": null,
+        "A182_T803": "A69_T110E5",
+        "A183_XM69_Hacker": "A120_M48A5",
+        "A191_Ares_90_C": "A120_M48A5",
+        "A195_Gorilla": "A83_T110E4"
+      },
+      "template_nations": [
+        "usa",
+        "uk",
+        "germany",
+        "france",
+        "sweden",
+        "czech",
+        "ussr",
+        "china",
+        "japan",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "ussr": {
+      "vehicles": {
+        "R228_KR_1": "R45_IS-7",
+        "R230_Object_432U": "R148_Object_430_U"
+      },
+      "base": "build/defs/ussr",
+      "template_nations": [
+        "ussr",
+        "china",
+        "czech",
+        "poland",
+        "germany",
+        "usa",
+        "uk",
+        "france",
+        "sweden",
+        "japan"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    }
+  },
+  "lesta": {
+    "price": 7400000,
+    "gold": false,
+    "replace": {
+      "reloadEffect": {
+        "dualgun_autoloader_reload115_152": "reload_automat_reloading_115_152"
+      },
+      "wwsoundPC": {
+        "eng_V2_34_pc": "eng_v55_pc"
+      },
+      "wwsoundNPC": {
+        "eng_V2_34_npc": "eng_v55_npc"
+      },
+      "effects": {
+        "shot_large_APFSDS_mb": "shot_largeext_mb",
+        "shot_huge_APFSDS": "shot_huge"
+      }
+    },
+    "nations": {
+      "germany": {
+        "vehicles": {
+          "G195_Atomic_Panzer": "G73_E50_Ausf_M",
+          "G184_EisBaer": "G134_PzKpfw_VII",
+          "G182_Mausekonig": "G42_Maus",
+          "G203_JgPz_VII_Waldkatze": "G121_Grille_15_L63"
+        }
+      },
+      "usa": {
+        "vehicles": {
+          "A185_MBT_Revised_V_E2": "A120_M48A5"
+        }
+      },
+      "france": {
+        "vehicles": {
+          "F134_ARL_Projet_F": "F82_AMX_M4_Mle1949_Ter"
+        }
+      },
+      "uk": {
+        "vehicles": {
+          "GB140_Champion": "GB91_Super_Conqueror",
+          "GB146_Albion": "GB92_FV217"
+        }
+      },
+      "ussr": {
+        "vehicles": {
+          "R252_Object_430_IT": "R149_Object_268_4"
+        },
+        "base": [
+          "build/defs/ussr",
+          "build/xi/defs/ussr"
+        ]
+      }
+    },
+    "text": {
+      "germany_vehicles": {
+        "_120mm_Rh_2A_G203": "120 mm Rh 2A",
+        "G195_Atomic_Panzer_descr": "In the early 1950s several countries began work on prospective tanks of a most unusual configuration, and in the second half of the decade German engineers joined in. By then the idea of a tank for an 'atomic war' had become popular: such a tank was to have a sealed fighting compartment, isolated from the ammunition. In Germany the project was named 'Atomic Panzer'. It used solutions that were highly unusual for the time: a turret with an externally mounted gun and a conveyor-type loading mechanism, and an active hydropneumatic suspension that could change the tilt of the hull. Being complex and expensive, the project was never built; conventional layouts were preferred.",
+        "G184_EisBaer_descr": "The first post-war projects for a new generation of German tanks appeared in the early 1950s. One of them was the Eisbar (polar bear) heavy tank, meant above all to fight Soviet heavy tanks. Its strong frontal armor could withstand armor-piercing shells from Soviet 100 mm tank guns, and its powerful new 120 mm gun with separate loading could reliably defeat Soviet tanks at long range. The gun had a 14-round autoloader that could be refilled during battle from the ammunition rack in the hull. For fighting from ambush and from reverse slopes, the tank had a hydropneumatic suspension that could change its ground clearance and the tilt of its hull. Against the attack helicopters expected soon, the turret carried a remotely controlled anti-aircraft mount with two coupled autocannons, aimed through the commander's panoramic sight by electromechanical drives. As guided anti-tank missiles developed, however, the thinking shifted toward lighter, faster and more agile vehicles, which ended the development of heavy tanks, the Eisbar among them.",
+        "G182_Mausekonig_descr": "Development of the Pz.Kpfw. Maus super-heavy tank began in 1942. Alongside it came the idea of a super-heavy tank that could serve as a mobile firing point, and in early 1943 a project appeared under the internal name Mausekonig ('Mouse King'). It used solutions close to those of the Maus, notably an electromechanical transmission. For its 250 tonnes it was given four tracks, the outer runs fixed to removable side skirts. For air defense it had an anti-aircraft turret and an extra 20 mm MG 151/20 autocannon in the main turret. Unlike the Maus, the Krupp vehicle was meant to strengthen defensive lines. Repeated bombing of the Krupp works, however, kept the Mausekonig from going beyond draft studies.",
+        "G203_JgPz_VII_Waldkatze_descr": "While the Leopard was being developed, West Germany also worked on a more heavily armed tank destroyer. One 1959 project, the JgPz VII Waldkatze (forest cat), had an unusual design with an externally mounted armament: a powerful 120 mm gun with automatic loading, backed by a pair of coaxial autocannons, and a remotely controlled anti-aircraft turret at the rear of the hull against air attack. A hydropneumatic suspension that could tilt the hull was to give the gun a wide range of elevation and adapt the vehicle to uneven ground; with pneumatic tires on the road wheels it would also have given a very smooth ride. The power plant, built around the 830 hp MB 838 diesel, was to be shared with the Leopard. The great difficulty of fitting the combined armament and the many complex new solutions, however, kept the project from ever being built."
+      },
+      "usa_vehicles": {
+        "_120mm_HEAT_M469_A185": "HEAT M469",
+        "A185_MBT_Revised_V_E2_descr": "The MBT Revised V was developed by the Detroit Arsenal at the very end of the 1950s as a prospective main battle tank with a 152 mm gun-launcher. One variant was to carry the conventional and very powerful T123E6 rifled gun instead, which called for a fourth crew member and room for larger rounds. As an experiment, rocket launchers were added at the rear of the turret. The whole crew sat in the turret, the driver in a rotating capsule. High mobility was to come from the turbocharged AVDS-1100 diesel with variable-compression cylinders, while the Detroit designers chose a rather old-fashioned running gear with large road wheels and torsion bars. The project never reached the prototype stage and remained one of the intermediate steps toward the MBT-70."
+      },
+      "france_vehicles": {
+        "_138mm_OP_Mle1891": "OP Mle.1891",
+        "_138mm_OFL_Mle1944": "OFL Mle.1944",
+        "F134_ARL_Projet_F_descr": "Before the Second World War the French army launched a program for super-heavy breakthrough tanks. The occupation of France stopped all work, but once Paris and its surroundings were liberated in the summer of 1944, tank development could resume. In the summer of 1945 ARL engineers presented a private project for a super-heavy breakthrough tank like the pre-war ones, but on a new technical basis: Projet F. It was designed from large cast and rolled parts and had an electromechanical transmission. A small auxiliary turret at the front was to carry either a light gun or a flamethrower. The main turret held a powerful 138.6 mm naval gun, and the commander's rangefinder greatly improved accuracy. The war had shown that super-heavy tanks were too vulnerable to aircraft and too expensive to build, and post-war France could not afford such vehicles, so the ARL Projet F never went beyond draft studies."
+      },
+      "gb_vehicles": {
+        "GB140_Champion_descr": "In the late 1940s tanks with loading mechanisms came into fashion, the best known being the oscillating turrets of French designers. The British army did not want to fall behind and studied its own ideas for turrets with mechanized loading. One of them was the Champion heavy tank, whose greater mobility was to come from a Parsons gas turbine engine. The turret crew sat at its base and only the gun mount oscillated, while the rear bustle with two mechanized racks of ready rounds stayed fixed. More ammunition was stowed on either side of the engine. The result was very complex and not mobile enough, and work on gas turbine engines never went beyond prototypes. The Champion remained on paper.",
+        "GB146_Albion_descr": "After the Second World War Britain went on developing assault tanks and self-propelled guns. In the late 1950s one such project was the Albion, a heavy self-propelled gun of more than 50 tonnes. It was to be armed with a powerful 127 mm QF Mk. 1T rifled gun derived from a naval gun, and with a remotely controlled 20 mm Polsten autocannon in a turret mount. Its welded armored hull was to give the front strong protection. The power plant was to be based on the British Unit 2983F gas turbine of 1,100 hp. No prototype was ever built: work on the Albion stopped at the draft stage, as main battle tanks and guided-missile vehicles had become the priority."
+      },
+      "ussr_vehicles": {
+        "R252_Object_430_IT": "Object 430IT Scalpel",
+        "R252_Object_430_IT_short": "Obj. 430IT",
+        "Chassis_R252_Object_430_IT": "Object 430IT",
+        "Turret_1_R252_Object_430_IT": "Object 430IT",
+        "_5TDF_R252": "5TDF",
+        "_125mm_D_79_R252": "125 mm D-79",
+        "R123_R252": "R-123",
+        "_125mm_3BM26_R252": "3BM26",
+        "_125mm_3BK21B_R252": "3BK21B",
+        "_125mm_3OF26_R252": "3OF26",
+        "R252_Object_430_IT_descr": "From the mid-1950s the Kharkiv design bureau KB-60 under A. A. Morozov worked on a whole series of prospective vehicles in the program for a new medium tank. One of them was a variant with a fixed turret, named Object 430IT 'Scalpel'. The key idea was to strengthen the armor and raise the firepower by giving up the rotating turret. The vehicle was to carry the powerful 130 mm M-65 rifled gun with a loading mechanism, and an adjustable hydropneumatic suspension to soften the recoil and make up for the gun's fairly small elevation angles. When work on the M-65 stopped, a prospective 125 mm smoothbore gun from OKB-9 was considered as the main armament. Even so, the Object 430IT was never built: in the end it lost out to the more advanced Object 432."
+      }
+    }
+  }
+}

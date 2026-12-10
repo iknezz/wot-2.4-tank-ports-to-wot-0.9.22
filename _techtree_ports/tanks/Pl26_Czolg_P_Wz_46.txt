@@ -186,17 +186,6 @@ vehicles/poland/Pl26_Czolg_P_Wz_46/normal/lod4/Hull.visual_processed
 vehicles/poland/Pl26_Czolg_P_Wz_46/normal/lod4/Turret_01.model
 vehicles/poland/Pl26_Czolg_P_Wz_46/normal/lod4/Turret_01.primitives_processed
 vehicles/poland/Pl26_Czolg_P_Wz_46/normal/lod4/Turret_01.visual_processed
-vehicles/poland/Pl26_Czolg_P_Wz_46/track/left.track
-vehicles/poland/Pl26_Czolg_P_Wz_46/track/right.track
-vehicles/poland/Pl26_Czolg_P_Wz_46/track/segment.model
-vehicles/poland/Pl26_Czolg_P_Wz_46/track/segment.primitives_processed
-vehicles/poland/Pl26_Czolg_P_Wz_46/track/segment.visual_processed
-vehicles/poland/tracks/Czolg_P_Wz_46_segment_track_AM.dds
-vehicles/poland/tracks/Czolg_P_Wz_46_segment_track_AM_hd.dds
-vehicles/poland/tracks/Czolg_P_Wz_46_segment_track_ANM.dds
-vehicles/poland/tracks/Czolg_P_Wz_46_segment_track_ANM_hd.dds
-vehicles/poland/tracks/Czolg_P_Wz_46_segment_track_GMM.dds
-vehicles/poland/tracks/Czolg_P_Wz_46_segment_track_GMM_hd.dds
 vehicles/poland/tracks/Czolg_P_Wz_46_track_AM.dds
 vehicles/poland/tracks/Czolg_P_Wz_46_track_AM_hd.dds
 vehicles/poland/tracks/Czolg_P_Wz_46_track_ANM.dds

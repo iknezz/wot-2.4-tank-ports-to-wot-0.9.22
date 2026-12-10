@@ -1,7 +1,9 @@
 import sys, os, struct, glob
 
 MAGIC = b'\x45\x4e\xa1\x62'
-NEW_PROPERTIES = ('DetailsMaps', 'g_defaultDetail', 'g_detailParams', 'g_dirtLevel', 'g_glossMax', 'g_glossMin', 'g_tilingRatio')
+NEW_PROPERTIES = ('DetailsMaps', 'g_defaultDetail', 'g_detailParams', 'g_dirtLevel', 'g_glossMax', 'g_glossMin',
+                  'g_heatColorGradient', 'g_heatEmissionCoefficient', 'g_heatMap', 'g_metallicDetailInfluence',
+                  'g_tilingRatio', 'g_useOverheatMechanic')
 NEW_SECTIONS = ('missingBspMaterial', 'projAreaCoeff')
 PATTERNS = ('*.visual_processed', '*.model')
 
@@ -83,6 +85,9 @@ def strip(root):
     def walk(n):
         keep = []
         for c in n.children:
+            if c.name == 'property' and c.kind == 1 and b'\n' in c.raw.strip():
+                c.raw = c.raw.strip().split(b'\n')[0].strip()
+                removed.append('name of ' + c.text())
             if c.name == 'property' and c.text() in NEW_PROPERTIES:
                 removed.append(c.text())
                 continue

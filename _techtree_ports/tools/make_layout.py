@@ -122,6 +122,8 @@ def collision_bounds(path):
     if not tree or tree[:4] != b'BSP\x02' or len(tree) < 52:
         return None
     values = struct.unpack('<6f', tree[28:52])
+    if min(values[3 + axis] - values[axis] for axis in range(3)) < 0.01:
+        return None
     return (values[:3], values[3:])
 
 

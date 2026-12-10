@@ -5,6 +5,7 @@ gui/flash/atlases/vehicleMarkerAtlas.png
 gui/flash/atlases/vehicleMarkerAtlas.xml
 gui/flash/common_i18n.swf
 gui/flash/FlagsLib.swf
+gui/flash/guiControlsLobbyBattle.swf
 gui/flash/techtree/italy-tree.xml
 gui/flash/techtree/poland-tree.xml
 gui/flash/techtree/tree-shared.xml
@@ -388,11 +389,13 @@ gui/maps/vehicles/decals/insignia/gun_italian_1.dds
 gui/maps/vehicles/decals/insignia/gun_italian_2.dds
 gui/maps/vehicles/decals/insignia/gun_italian_3.dds
 gui/maps/vehicles/decals/italian_flag.dds
+gui/maps/vehicles/styles/italy.png
 gui/soundModes/italy_sound_modes.xml
 scripts/client/gui/mods/mod_offline_lan_0922_filter_layout.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_ping_cooldown.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_ported_tanks.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_store_layout.pyc
+scripts/client/gui/mods/ported_vehicles/customization.json
 scripts/client/gui/mods/ported_vehicles/It03_M15_42.json
 scripts/client/gui/mods/ported_vehicles/It04_Fiat_3000.json
 scripts/client/gui/mods/ported_vehicles/It06_M14_41.json
@@ -464,7 +467,10 @@ scripts/client/gui/mods/ported_vehicles/Pl39_Husarz.json
 scripts/client/gui/mods/ported_vehicles/Pl40_Krazownik.json
 scripts/client/gui/mods/ported_vehicles/Pl44_Kolczatka.json
 scripts/common/nations.pyc
+scripts/item_defs/customization/camouflages/list.xml
 scripts/item_defs/customization/default_colors.xml
+scripts/item_defs/customization/priceGroups/list.xml
+scripts/item_defs/customization/styles/list.xml
 scripts/item_defs/tankmen/italy.xml
 scripts/item_defs/vehicles/common/equipments.xml
 scripts/item_defs/vehicles/common/player_emblems.xml
@@ -562,6 +568,13 @@ text/lc_messages/menu.mo
 text/lc_messages/nations.mo
 text/lc_messages/poland_vehicles.mo
 text/lc_messages/tooltips.mo
+text/lc_messages/vehicle_customization.mo
+vehicles/italy/Camouflage/African_Bicolor.dds
+vehicles/italy/Camouflage/Ariete_Summer.dds
+vehicles/italy/Camouflage/Desert_Bicolor.dds
+vehicles/italy/Camouflage/Italian_Winter.dds
+vehicles/italy/Camouflage/Italian_Winter_2.dds
+vehicles/italy/Camouflage/Summer_Tricolor.dds
 vehicles/italy/It03_M15_42/collision_client/Chassis.model
 vehicles/italy/It03_M15_42/collision_client/Chassis.primitives_processed
 vehicles/italy/It03_M15_42/collision_client/Chassis.visual_processed

@@ -1,0 +1,83 @@
+How the four 0.9.1 tanks were ported (2026-12-09), to build them again or to port another 0.9.1 tank
+=====================================================================================================
+
+What each tool does, function by function, is in tools\docstrings.txt; what the files of the bundle are, in docstrings.txt.
+
+Needs
+  Python 3 with numpy, Pillow and scipy ("python" below; every tool runs with -I).
+  Python 2.7 in C:\Python27\python.exe (the add-on compile in refresh_payload.py and the two load tests).
+  The 0.9.1 client in D:\World_of_Tanks_0.09.01.00.00_EU_0719_HD (its path is in tools\retro_defs.py, TEXT091, and tools\retro_models.py, OLD_PACKAGES).
+  WinRAR (C:\Program Files\WinRAR\Rar.exe) for the archive.
+  Every command below runs in the bundle folder, E:\WOT 0.9.22 HD\_retro_ports, unless it says otherwise. <payload> stands for payload\res_mods\0.9.22.0.1 and <registries> for <payload>\scripts\client\gui\mods\ported_vehicles.
+
+1. Sources (once)
+  The 0.9.1 definitions are loose files in that client; copy them:
+    robocopy "D:\World_of_Tanks_0.09.01.00.00_EU_0719_HD\res\scripts\item_defs\vehicles" build\src091\vehicles /E
+  The stock 0.9.22 definitions come out of scripts.pkg:
+    python -I tools\ex.py build\stock "..\res\packages\scripts.pkg" scripts/item_defs/
+  The two package indexes (build\idx091.pkl, build\idx0922.pkl) are built by retro_models.py on its first run. Delete them when a client's packages change.
+
+2. Settings, one file per tank: tools\defs\<Name>.json
+  The fields and why each tank has its values are in tools\docstrings.txt (defs\<Name>.json). For another tank: vehicle (the stock name with _Restored), source (the 0.9.1 file name in build\src091\vehicles\<nation>), a vehid free in the stock list.xml and in the other bundles' list.xml of that nation (_tank_ports uses uk 63-64, france 33-35, among others: check its tools\defs), newid, price, tags (the stock twin's), template (the stock twin; a stock tank of the same nation and class when 0.9.22 has no twin), folder, rename (chassis and turret names the stock files already use), text, sound (only for an engine 0.9.22 lacks), and unlock (the predecessor's turret and gun names, as in its vehicle file).
+
+3. Definitions
+    python -I tools\retro_defs.py > build\retro_defs_run.txt
+  Read the log: per tank which guns and items 0.9.22 has unchanged, which guns got an _R copy with the 0.9.1 shots, which items were ported, the unlock it wrote, and the check (nothing printed after the notes means nothing unknown to 0.9.22). It stops on a gun 0.9.22 does not have, on a shell whose kind, caliber, damage or explosion radius differ between the clients, and on an engine, radio or fuel tank that differs; such a tank needs its gun or item ported the way items() ports a missing engine.
+  AODecals (2026-12-10): 0.9.1 chassis have none, and 0.9.22 builds every tank in battle with chassis.AODecals[0]; without them the FV4202 and the FV215b (183) Restored stopped the battle start (the user, 2026-12-10). retro_defs.py now gives each chassis the stock twin's AODecals, scaled to the 0.9.1 chassis model's size, and logs the ratio ("AODecals from ... scaled x y z"). The run of 2026-12-10 is build\retro_defs_aodecals_run.txt; the vehicle files from before are in build\before_aodecals, and the ones in build\defs and the payload differ from them only by the new section (the camouflage tiling of step 4 is kept). A later full run of step 3 still needs step 4 after it.
+
+4. Models
+    python -I tools\retro_models.py > build\retro_models_run.txt
+  Read the log: file count and size per tank, bsp2 trees kept and built, normal agreement (about 0.96 is right; far lower means the normals were packed wrong), the three icons, and the notes (shared textures copied into the tank's folder, vertex streams left out, camouflage masks). A "MISSING" note needs a look before going on; a vertex format it does not handle stops it.
+  After converting a tank it runs retro_bake.py on it (about 7 minutes per tank): the tank's own textures are baked anew in 0.9.22's layout, from the stock twin's textures where the shapes match and from the 0.9.1 ones elsewhere, so paint and camouflage work, and the camouflage tiling in build\defs is set from the twin's. Its notes: how far each part had to be moved to fit the twin and how much of its surface then lies within 1.5 cm (a part far under 50 % takes mostly its 0.9.1 texture), the share of texels that took the 0.9.22 texture, the colour, gloss and metallic shift of the painted 0.9.1 areas, and the tiling per part. build\bake_debug\<Name>_<texture>_match.png shows which uv islands took which texture (green 0.9.22, red 0.9.1, yellow texels refilled because 0.9.22 detail the 0.9.1 model lacks spoilt them). A part whose 0.9.22 version is too different to take its texture panel by panel keeps its whole 0.9.1 texture with "keep_texture": ["<part>"] in tools\defs\<Name>.json (the 183's Turret_01). To bake again without converting: python -I tools\retro_bake.py [<Name> ...].
+  Since the bake writes the camouflage tiling into build\defs, run this step again whenever step 3 ran.
+
+5. Payload
+    python -I tools\retro_payload.py
+  Copies build\defs and build\models into payload\ and writes tanks\<Name>.txt.
+
+6. Price registries, one per tank (written from scratch, so before steps 7 and 8):
+    python -I tools\make_registry.py <payload>\scripts\item_defs\vehicles\germany G98_Waffentrager_E100_Restored <registries>\G98_Waffentrager_E100_Restored.json
+    python -I tools\make_registry.py <payload>\scripts\item_defs\vehicles\uk GB48_FV215b_183_Restored <registries>\GB48_FV215b_183_Restored.json
+    python -I tools\make_registry.py <payload>\scripts\item_defs\vehicles\uk GB70_FV4202_105_Restored <registries>\GB70_FV4202_105_Restored.json
+    python -I tools\make_registry.py <payload>\scripts\item_defs\vehicles\france F64_AMX_50Fosh_155_Restored <registries>\F64_AMX_50Fosh_155_Restored.json
+  Each printed no missing price.
+
+7. Bot rows, one run per registry:
+    python -I tools\make_bot_plan.py <registries>\<Name>.json
+  It prints "[Ported Tanks] bot rows not loaded: No module named 'gui'" once the LAN server is hooked; that line is expected (see tools\docstrings.txt).
+
+8. Interior layouts
+    python -I tools\make_layout.py <registries>\GB48_FV215b_183_Restored.json uk:GB48_FV215b_183
+    python -I tools\make_layout.py <registries>\GB70_FV4202_105_Restored.json uk:GB70_N_FV4202_105
+    python -I tools\retro_layout.py <registries>\G98_Waffentrager_E100_Restored.json germany:G98_Waffentrager_E100 usa:A14_T30
+    python -I tools\retro_layout.py <registries>\F64_AMX_50Fosh_155_Restored.json france:F64_AMX_50Fosh_155 uk:GB48_FV215b_183
+  Use the stock twin as template. make_layout.py refuses a template whose data lacks one of the six modules; retro_layout.py then takes that module from a donor of the same class whose module sits where the ported tank's does.
+
+9. Tech tree places
+  Edit tools\tree_layout.json (move, place, lines; the line styles are in tools\docstrings.txt). Step 10 writes the layouts.
+
+10. Refresh
+    python -I tools\refresh_payload.py
+  Compiles the add-on and the interface fixes with Python 2.7, rebuilds the battle icon atlases and the tech tree layouts, rewrites installed_files.txt and prints the file and registry counts (433 and 4).
+
+11. Load tests on the payload alone (Python 2.7)
+    C:\Python27\python.exe -E -s -B tools\loadtest\check_load.py "E:\WOT 0.9.22 HD" "E:\WOT 0.9.22 HD\_retro_ports\payload\res_mods\0.9.22.0.1"
+    C:\Python27\python.exe -E -s -B tools\loadtest\check_textures.py "E:\WOT 0.9.22 HD" "E:\WOT 0.9.22 HD\_retro_ports\payload\res_mods\0.9.22.0.1"
+  They have to end with "RESULT: every definition loads" and "RESULT: every texture is there and readable".
+
+12. Install and test what is installed
+  Close the game and the launcher, then:
+    powershell -ExecutionPolicy Bypass -File install_retro_ports.ps1
+    C:\Python27\python.exe -E -s -B tools\loadtest\check_load.py "E:\WOT 0.9.22 HD"
+    C:\Python27\python.exe -E -s -B tools\loadtest\check_textures.py "E:\WOT 0.9.22 HD"
+  Without the second argument the tests read res_mods\0.9.22.0.1, everything the installed bundles put there together. Ask the user before starting the game.
+  The load tests do not build a tank in battle: the missing AODecals (step 3) passed them and only showed when a battle started. Take each new tank into one battle.
+
+13. Shared files
+  These must stay the same file byte for byte in _retro_ports, _tank_ports and _techtree_ports: ported_mods_engine.ps1, addon\mod_offline_lan_0922_ported_tanks.py, ui_fixes\*.py (also in _ui_fixes), server\ported_bot_plans.py, tools\loadtest\*.py, and the shared tools (bwxml, dds_convert, make_bot_plan, make_layout, make_registry, port_defs, strip_props and the rest named in tools\docstrings.txt). Compare them with Get-FileHash before building an archive; a change to one goes into every copy, and then each bundle's refresh_payload.py runs again. The compiled .pyc files come out the same in every bundle because refresh_payload.py compiles with a fixed file time.
+
+14. Archive
+  From the game folder, after deleting an older copy of the archive:
+    & "C:\Program Files\WinRAR\Rar.exe" a -r -m5 -ma5 "WOT Retro Pack to WOT 0.9.22.rar" "_retro_ports" "-x_retro_ports\build" "-x_retro_ports\build\*" "-x*\__pycache__"
+    & "C:\Program Files\WinRAR\Rar.exe" t "WOT Retro Pack to WOT 0.9.22.rar"
+  build\ stays out (work files, rebuilt by steps 1-5).

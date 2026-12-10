@@ -1,0 +1,27 @@
+{
+  "vehicle": "GB48_FV215b_183_Restored",
+  "source": "GB48_FV215b_183",
+  "vehid": 158,
+  "newid": 700,
+  "price": 6100000,
+  "tags": "AT-SPG heavyAT-SPG AT-SPG2 improvedVentilation_class3_user largeCaliberTankRammer_user wetCombatPack_class2_user enhancedHorizontal_springs_class3_user",
+  "template": "GB48_FV215b_183",
+  "folder": "vehicles/british/GB48_FV215b_183_Restored",
+  "keep_texture": ["Turret_01"],
+  "rename": {
+    "Chassis_GB48_FV215b_183": "Chassis_GB48_FV215b_183_R",
+    "Turret_1_GB48_FV215b_183": "Turret_1_GB48_FV215b_183_R"
+  },
+  "text": {
+    "name": "FV215b (183) Deathstar",
+    "short": "FV215b 183 DS",
+    "descr": "GB48_FV215b_183_descr"
+  },
+  "unlock": {
+    "vehicle": "GB32_Tortoise",
+    "turret": "Turret_1_GB32_Tortoise",
+    "gun": "_120mm_AT_Gun_L1A1",
+    "cost": 235000,
+    "first": false
+  }
+}

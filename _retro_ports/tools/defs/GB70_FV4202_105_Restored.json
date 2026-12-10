@@ -1,0 +1,30 @@
+{
+  "vehicle": "GB70_FV4202_105_Restored",
+  "source": "GB70_FV4202_105",
+  "vehid": 159,
+  "newid": 710,
+  "price": 6100000,
+  "tags": "mediumTank improvedVentilation_class2_user aimingStabilizer_Mk1_user mediumCaliberTankRammer_user wetCombatPack_class1_user enhancedHorizontal_springs_class2_user",
+  "template": "GB70_FV4202_105",
+  "twin": "vehicles/british/GB70_N_FV4202_105",
+  "folder": "vehicles/british/GB70_FV4202_105_Restored",
+  "rename": {
+    "Chassis_GB70_FV4202_105": "Chassis_GB70_FV4202_105_R",
+    "Turret_1_GB70_FV4202_105": "Turret_1_GB70_FV4202_105_R"
+  },
+  "text": {
+    "name": "FV4202 Restored",
+    "short": "FV4202 R",
+    "descr": "GB70_FV4202_105_descr"
+  },
+  "sound": {
+    "Rolls_Royse_Meteor_MkIVD": "Rolls_Royse_Meteor_MkIVC"
+  },
+  "unlock": {
+    "vehicle": "GB24_Centurion_Mk3",
+    "turret": "Turret_2_GB24_Centurion_Mk3",
+    "gun": "_105mm_Gun_L7",
+    "cost": 180000,
+    "first": false
+  }
+}

@@ -4,7 +4,7 @@
 
 ### Modern tanks. Classic client.
 
-**Tanks from World of Tanks 2.4, converted to run in the 0.9.22 HD client,<br>
+**Tanks from World of Tanks 2.4, plus a few from 0.9.1 and the Lesta client, converted to run in the 0.9.22 HD client,<br>
 with a handful of UI fixes so they look and behave like they were always there.**
 
 <br>
@@ -15,23 +15,35 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
 [![Download Handpicked 2.4](https://img.shields.io/badge/download-Handpicked%202.4-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4)
-[![Download New Nations v1.1](https://img.shields.io/badge/download-New%20Nations%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1)
+[![Download New Nations v1.2](https://img.shields.io/badge/download-New%20Nations%20v1.2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2)
+[![Download Retro Pack v1](https://img.shields.io/badge/download-Retro%20Pack%20v1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0)
+[![Download Tier XI Pack v1](https://img.shields.io/badge/download-Tier%20XI%20Pack%20v1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0)
 
 <br>
 
-### ⭐ [Handpicked 2.4 Premiums/Collectors is out: 17 handpicked tanks from WoT 2.4](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4)
+### 👑 [Tier XI Pack v1 is out: all 37 tier XI tanks, and a tier XI for 0.9.22](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0)
+
+<sub>27 from WoT 2.4 and 10 from the Lesta client, from the Object 279 and KR-1 to the Mäusekönig and the CAV mod. 71, in a new XI column of every tech tree. Needs New Nations v1.2.</sub>
+
+### 🕰️ [Retro Pack v1: four tanks as they were in 0.9.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0)
+
+<sub>The Waffenträger auf E-100, FV215b (183) Deathstar, FV4202 and AMX 50 Foch (155), restored next to their stock versions.</sub>
+
+### 🇮🇹 🇵🇱 [New Nations v1.2: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2)
+
+<sub>v1.2 adds the Italian camouflages, national styles for Poland and Italy, camouflaged elite bots, the Italian ration's own picture and running tracks for the CC-46 Pancernik.</sub>
+
+### ⭐ [Handpicked 2.4 Premiums/Collectors: 17 handpicked tanks from WoT 2.4](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4)
 
 <sub>The Object 780, Object 279 early, T-13, Object Veles, Yongshi, 116-F3, Gryphon, Durendal, AHT-7, MBT-B and seven more, each in the Store for gold.</sub>
-
-### 🇮🇹 🇵🇱 [New Nations v1.1: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1)
-
-<sub>v1.1 fixes battles that ended in a system failure on some PCs, the Italian crew flag and portraits, the Store entry for Italy, and gives Polish and Italian tanks their own national emblems.</sub>
 
 <br>
 
 [What you get](#-what-you-get) •
 [Tanks](#-ported-tanks) •
 [Tech trees](#-ported-tech-trees) •
+[Tier XI](#-tier-xi-pack) •
+[Retro](#️-retro-pack) •
 [Roadmap](#️-roadmap) •
 [UI fixes](#-ui-fixes) •
 [Install](#-install) •
@@ -47,7 +59,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 World of Tanks 0.9.22 is the last client before the 1.0 engine switch, and for many players still the best one. It also stopped getting new tanks in 2018.
 
-This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** and converts them, models, collision, textures, stats, strings and icons, into the formats the **0.9.22 HD** client understands. The result plays in offline battles with bots or with friends on a LAN, on top of the [offline battles mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) this repository is forked from.
+This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** (and a few from the Lesta client and from 0.9.1) and converts them, models, collision, textures, stats, strings and icons, into the formats the **0.9.22 HD** client understands. The result plays in offline battles with bots or with friends on a LAN, on top of the [offline battles mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) this repository is forked from.
 
 > [!NOTE]
 > You bring your own 0.9.22.0.1 HD client. Nothing here connects to, or works on, any official server.
@@ -58,6 +70,8 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** an
 |---|---|
 | 🚜 **Real ports, not reskins** | Each tank keeps its own model, armour, guns, modules, shells and stats from 2.4. |
 | 🌳 **Whole tech trees** | Italy arrives as an eleventh nation and Poland gets a full tree, both with their own tab in the research screen. |
+| 👑 **Tier XI** | A new XI column in every tech tree, XI filters and numerals, and tier IX to XI battles, for all 37 tier XI tanks. |
+| 🕰️ **Retro tanks** | Four tanks as they were in 0.9.1, next to their stock versions. |
 | 🔬 **Research as in 2.4** | Research tanks unlock with experience from the tank before them, starting from a free tier I tank in a new career save. |
 | 🎖️ **Italian crews** | Italian names, portraits and ranks from 2.4, an Italian crew voice and an Italian ration of their own. |
 | 🛒 **In the Store** | Ported premium tanks sit in the in-game Store next to the stock gold tanks. |
@@ -116,7 +130,7 @@ More tanks are on the way. Every port is built with the same toolchain.
 
 ## 🌳 Ported tech trees
 
-Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [New Nations v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1).**
+Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [New Nations v1.2](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2).**
 
 | Nation | Research tanks | Premium tanks | Total | What is new in 0.9.22 |
 |---|:---:|:---:|:---:|---|
@@ -124,6 +138,8 @@ Two whole nations, research tanks and premiums, **70 tanks** in total. **Availab
 | 🇵🇱 **Poland** | 22 | 15 | **37** | 0.9.22 only had Polish crews and one tank, the Pudel. Now it has its own tab with the full tree. |
 
 Research tanks are researched with experience from the previous tank, as in 2.4. Premium tanks are sold in the Store for gold. Prices are those of the 2.4 client.
+
+Italian tanks get the six Italian camouflages of 2.4, and both nations get a national style like the stock nations have, which their elite bots wear in battle too.
 
 <details>
 <summary><b>🇮🇹 Italy: all 33 tanks</b></summary>
@@ -219,22 +235,78 @@ Research tanks are researched with experience from the previous tank, as in 2.4.
 - **Tilted casemates.** Four Italian tank destroyers look as in 2.4, but a shot can leave a few centimetres off the muzzle when the gun is turned far to the side.
 - **Semovente M43 Bassotto.** Its gun turns at its casemate's speed, since 0.9.22 has no separate gun traverse for it.
 - **T-34-85 Rudy.** It uses the client's own Rudy models with the stats of the 2.4 Polish tank.
-- **CC-46 Pancernik.** 2.4 gives it a front and a rear track loop on each side. 0.9.22 runs one loop per side, so the rear loops run and the front loops are drawn as fixed track.
+- **CC-46 Pancernik.** 2.4 gives it a front and a rear track loop on each side. 0.9.22 runs one 3D track loop per side, so this tank uses 0.9.22's flat scrolling tracks: all four loops run, but they show the track texture instead of separate links.
 - **Textures.** One Wz. 64GC Bzyg hull texture uses a format 0.9.22 cannot read and is converted to the format stock tanks use. It is a little less sharp up close. The newer tiled detail textures are left out.
 - **Sounds.** 2.4 sounds the old client lacks are replaced by the closest stock ones.
-- **Not ported.** Tier XI tanks for now, since 0.9.22 has no tier XI (handpicked ones are planned for [Release 3](#️-roadmap)), and the special versions 2.4 keeps out of the tree and shop.
+- **Tier XI.** The Italian CAV mod. 71 and the Polish CS-67 Szakal are in the [Tier XI Pack](#-tier-xi-pack). **Not ported:** the special versions 2.4 keeps out of the tree and shop.
 
 </details>
 
+## 👑 Tier XI Pack
+
+**All 37 tier XI tanks** from 11 nations, 27 from WoT 2.4 and 10 from the Lesta client, with a tier XI that 0.9.22 never had. **Available now in [Tier XI Pack v1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0).** It needs [New Nations v1.2](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2), which has to be installed first.
+
+| Nation | Tier XI tanks |
+|---|---|
+| 🚩 USSR | Object 279 ᴸ, KR-1, Object 432U, Object 430IT Scalpel ᴸ |
+| 🇩🇪 Germany | Leopard 120 Verbessert, Taschenratte, leKpz Borkenkäfer, Hirschkäfer, Pz.Kpfw. Neu, Atomic Panzer ᴸ, Eisbär ᴸ, Mäusekönig ᴸ, JgPz VII WaldKatze ᴸ |
+| 🇺🇸 USA | Black Rock (premium), T803, XM69 Hacker, Ares 90 C, Gorilla, MBT Revised V E2 ᴸ |
+| 🇨🇳 China | BZ-79, PTZ-78, WZ-219 |
+| 🇫🇷 France | AS-XX 40 t, AMX 67 Imbattable, Fauteur, ARL Projet F ᴸ |
+| 🇬🇧 UK | FV4025 Contriver, AT-FV230 Breaker, Champion ᴸ, Albion ᴸ |
+| 🇯🇵 Japan | STK-2, Ho-Ri Shugo |
+| 🇨🇿 Czechoslovakia | Vz. 63P |
+| 🇸🇪 Sweden | Strv 107-12, BV-111 |
+| 🇮🇹 Italy | CAV mod. 71 |
+| 🇵🇱 Poland | CS-67 Szakal |
+
+<sub>ᴸ from the Lesta client, with its texts translated into English.</sub>
+
+Every tier XI tank is researched with 325,000 XP from a tier X of its nation and costs 7,400,000 credits, as in 2.4. The Black Rock is a premium for 25,000 gold. With the pack installed:
+
+- **Tech tree.** Every tree gets an XI column right of tier X. Where one tier X leads to two or three tier XI tanks, they sit side by side, so you can go either way.
+- **Filters and numerals.** The Store, Depot and garage filters get an XI button, and XI shows on carousel cards, tree nodes, tooltips, the Tab screen, the players panel and the markers above tanks.
+- **Customization.** A tier XI tank gets the camouflages, paints, decals and styles of a tier X tank of its nation and class.
+- **Battles.** A tier XI tank meets tiers IX to XI, two tiers apart at most like every other tier. The LAN server itself is not changed: its waiting room lists a tier XI tank as tier X, and rewards stay those of tier X.
+
+<details>
+<summary><b>What differs from 2.4 and Lesta</b></summary>
+
+<br>
+
+- **No siege modes.** Ten tanks with a siege or hydropneumatic mode drive in their normal mode.
+- **One gun.** The Taschenratte, FV4025 Contriver and Ho-Ri Shugo fire one of their guns. The Mäusekönig's twin gun is a 6-shell clip.
+- **Clips instead of newer reloads.** Autoreloaders, the Ares 90 C's overheating autocannon and the AS-XX 40 t's, AMX 67 Imbattable's and Vz. 63P's extra reload mechanics become plain clips.
+- **Left out:** shell switching, low-charge shots, gun heating, the propellant afterburner and the Lesta tanks' special abilities.
+- **Not ported:** the wheeled GB158 Executor (0.9.22 has no wheeled tanks) and 2.4's 7x7 clan copies.
+
+The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0) and in `_tier_xi_ports/README.txt`.
+
+</details>
+
+## 🕰️ Retro Pack
+
+**Four tanks as they were in World of Tanks 0.9.1**, with their 0.9.1 models, armour, guns and values. **Available now in [Retro Pack v1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0).** 0.9.22 still has these tanks in its files with later values, but nobody can buy them there. The restored tanks are new vehicles next to them, so no stock tank changes.
+
+| Tank | Nation | Tier | Class | Researched from | Price |
+|---|---|:---:|---|---|---:|
+| **Waffenträger auf E-100 Restored** | 🇩🇪 Germany | X | Tank destroyer | Waffenträger auf Pz. IV, 205,000 XP | 6,100,000 credits |
+| **FV215b (183) Deathstar** | 🇬🇧 UK | X | Tank destroyer | Tortoise, 235,000 XP | 6,100,000 credits |
+| **FV4202 Restored** | 🇬🇧 UK | X | Medium | Centurion Mk. 7/1, 180,000 XP | 6,100,000 credits |
+| **AMX 50 Foch (155) Restored** | 🇫🇷 France | X | Tank destroyer | AMX 50 Foch, 290,000 XP | 6,100,000 credits |
+
+Each sits in its nation's tree next to the tank its research gun also leads to. 0.9.22's textures of the stock versions are projected onto the 0.9.1 models wherever the shapes match, so paints and camouflages work on them. Sounds and effects come from 0.9.22.
+
 ## 🗺️ Roadmap
 
-Three releases, two of them out:
+Four packs, all out:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
-| 🇵🇱 🇮🇹 | **New Nations v1.1** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1) |
+| 🇵🇱 🇮🇹 | **New Nations v1.2** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2) |
 | ⭐ | **Handpicked 2.4 Premiums/Collectors** | 17 standout premium and collector tanks from WoT 2.4, ported one by one to 0.9.22, see [Ported tanks](#-ported-tanks). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4) |
-| 👑 | **Release 3: Handpicked tier XI** | A selection of the tier XI tanks from WoT 2.4, brought to a client that stops at tier X. | 📝 Planned |
+| 🕰️ | **Retro Pack v1** | Four tier X tanks as they were in WoT 0.9.1, see [Retro Pack](#️-retro-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0) |
+| 👑 | **Tier XI Pack v1** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -273,12 +345,14 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 ## 📦 Install
 
-**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and free space in the game folder for the extracted bundle and its installed copy: about 5 GB for New Nations, about 1.5 GB for Handpicked 2.4.
+**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and free space in the game folder for the extracted pack and its installed copy: about 5 GB for New Nations, 1.5 GB for Handpicked 2.4, 1 GB for Retro Pack and 7 GB for Tier XI Pack.
 
 | Release | Download | Folder | Install script |
 |---|---|---|---|
-| 🇮🇹 🇵🇱 New Nations v1.1 | [**WOT 2.4 Tech Tree Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.1) (RAR, 1.3 GB) | `_techtree_ports` | `install_techtree_ports.ps1` |
+| 🇮🇹 🇵🇱 New Nations v1.2 | [**WOT 2.4 Tech Tree Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2) (RAR, 1.3 GB) | `_techtree_ports` | `install_techtree_ports.ps1` |
 | ⭐ Handpicked 2.4 | [**WOT 2.4 Tank Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4) (RAR, 352 MB) | `_tank_ports` | `install_tank_ports.ps1` |
+| 🕰️ Retro Pack v1 | [**WOT Retro Pack to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0) (RAR, 180 MB) | `_retro_ports` | `install_retro_ports.ps1` |
+| 👑 Tier XI Pack v1 | [**WOT Tier XI Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations) |
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
@@ -292,8 +366,16 @@ A tank the client has never heard of breaks its interface in small ways. The por
    powershell -ExecutionPolicy Bypass -File "_tank_ports\install_tank_ports.ps1"
    ```
 
-   For a game in another folder, add `-GameDir "D:\path\to\game"`. It takes a minute or two.
-4. Start the game through the offline launcher as usual. Poland and Italy are the last two tabs of the tech tree, and the handpicked tanks are in the Store and at the bottom of their tier columns.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "_retro_ports\install_retro_ports.ps1"
+   ```
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "_tier_xi_ports\install_tier_xi_ports.ps1"
+   ```
+
+   For a game in another folder, add `-GameDir "D:\path\to\game"`. Each takes a minute or a few.
+4. Start the game through the offline launcher as usual. Poland and Italy are the last two tabs of the tech tree, the handpicked tanks are in the Store and at the bottom of their tier columns, the restored tanks sit next to the stock tanks their research gun also leads to, and the tier XI tanks are in the new XI column.
 
 > [!TIP]
 > After the offline launcher is updated or reinstalled, run the install script again. The update replaces the server files, and until the script has run bots will not drive ported tanks. Battles keep working either way.
@@ -301,11 +383,13 @@ A tank the client has never heard of breaks its interface in small ways. The por
 > The script ends by naming the LAN server it set up for bots. If it says it did not find the LAN server, start the offline launcher once, close it, and run the script again.
 
 > [!NOTE]
-> Both bundles share one installer: install them in any order, remove either one at any time, and the other stays complete.
+> All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The one exception is Tier XI Pack, which needs New Nations: install New Nations first, and remove Tier XI Pack before New Nations. The installer checks both.
+>
+> The Handpicked 2.4 archive from 9 December carries an older copy of the shared installer, `ported_mods_engine.ps1`, that does not know packs can depend on each other. If you use it with the other packs, copy `ported_mods_engine.ps1` from any of them over `_tank_ports\ported_mods_engine.ps1`. It is the same file in every pack.
 
 ## 🗑️ Remove
 
-Close the game and run `_techtree_ports\remove_techtree_ports.ps1` or `_tank_ports\remove_tank_ports.ps1` the same way.
+Close the game and run the pack's remove script the same way: `_techtree_ports\remove_techtree_ports.ps1`, `_tank_ports\remove_tank_ports.ps1`, `_retro_ports\remove_retro_ports.ps1` or `_tier_xi_ports\remove_tier_xi_ports.ps1`.
 
 Every installed file is deleted, files of other mods are put back, empty folders are cleaned up, and once no bundle is left the LAN server file returns to exactly what it was. Saves need no change: the offline mod skips vehicles the game no longer knows.
 
@@ -331,9 +415,11 @@ Every installed file is deleted, files of other mods are put back, empty folders
 - **Icons.** The battle and marker texture atlases are rebuilt with each ported tank's icon added and nothing else changed.
 - **Add-on.** A small client add-on prices the tanks, grants styles and paints, and registers the bot loadouts.
 - **Server hook.** The installer adds a five-line hook to the offline LAN server so it accepts bots in ported tanks. The remover takes it out byte for byte.
-- **A new nation.** Italy is added to the client's list of nations, flags, paint colours, consumables and text files, with its own tech tree tab and the Italian crews and voice from 2.4.
+- **A new nation.** Italy is added to the client's list of nations, flags, paint colours, camouflages, styles, consumables and text files, with its own tech tree tab and the Italian crews and voice from 2.4.
+- **Tier XI.** 0.9.22 refuses any tank above tier X in several places: the vehicle reader, the tech tree code, the filters, the tier numerals, customization and the client-side matchmaker. The Tier XI Pack patches each of them and draws the XI numerals.
+- **0.9.1 models.** The Retro Pack converts the older 0.9.1 model formats and projects the 0.9.22 textures of each stock twin onto the 0.9.1 model.
 
-**Sources.** Everything New Nations v1.1 is built from is in [`_techtree_ports/`](_techtree_ports), and everything Handpicked 2.4 is built from is in [`_tank_ports/`](_tank_ports): the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. Each folder's `PORTING_STEPS.txt` explains how its tanks were built and how to port another nation or tank. The installed files themselves ship in the release archives.
+**Sources.** Each pack's sources are in its own folder: [`_techtree_ports/`](_techtree_ports) for New Nations, [`_tank_ports/`](_tank_ports) for Handpicked 2.4, [`_retro_ports/`](_retro_ports) for Retro Pack and [`_tier_xi_ports/`](_tier_xi_ports) for Tier XI Pack. Each has the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. Each folder's `PORTING_STEPS.txt` explains how its tanks were built and how to port another one. The installed files themselves ship in the release archives.
 
 </details>
 
@@ -359,7 +445,7 @@ Every installed file is deleted, files of other mods are put back, empty folders
 
 Released under the [GPL-3.0 license](LICENSE). Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-This is an unofficial fan project, not affiliated with or endorsed by Wargaming. World of Tanks and all related names and assets are trademarks of their owners. For offline and LAN play with a client you own.
+This is an unofficial fan project, not affiliated with or endorsed by Wargaming or Lesta Games. World of Tanks, Mir Tankov and all related names and assets are trademarks of their owners. For offline and LAN play with a client you own.
 
 ---
 

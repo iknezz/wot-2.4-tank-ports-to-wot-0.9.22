@@ -1,3 +1,4 @@
+import collections
 import copy
 import json
 import os
@@ -173,16 +174,56 @@ def filter_allows(item, nation, level, tags, name=None):
     return not any(_pattern_matches(pattern, nation, level, tags, name) for pattern in restriction.findall('exclude'))
 
 
-def style_fits(styles, style_id, nation, level, tags, name):
+def style_entry(styles, style_id):
     for group in (styles.iter('itemGroup') if styles is not None else ()):
         for style in group.findall('style'):
             if (style.findtext('id') or '').strip() == str(style_id):
-                return (filter_allows(group, nation, level, tags, name) and
-                        filter_allows(style, nation, level, tags, name))
-    return False
+                return group, style
+    return None, None
 
 
-def bot_rows(template_rows, source, target, items, nation, level, tags, name=None):
+def style_fits(styles, style_id, nation, level, tags, name):
+    group, style = style_entry(styles, style_id)
+    return (group is not None and filter_allows(group, nation, level, tags, name) and
+            filter_allows(style, nation, level, tags, name))
+
+
+def style_price_group(styles, style_id):
+    group, style = style_entry(styles, style_id) if style_id is not None else (None, None)
+    return (group.findtext('priceGroup') or '').strip() if group is not None else None
+
+
+def priced_style(styles, price, nation, level, tags, name):
+    if price is None or styles is None:
+        return None
+    for group in styles.iter('itemGroup'):
+        if (group.findtext('priceGroup') or '').strip() != price or not filter_allows(group, nation, level, tags, name):
+            continue
+        for candidate in group.findall('style'):
+            if filter_allows(candidate, nation, level, tags, name):
+                return int(candidate.findtext('id').strip())
+    return None
+
+
+def usual_price_groups(plans, styles):
+    usual = {}
+    for tier in TIERS:
+        counts = collections.Counter(style_price_group(styles, rows[tier].get('style')) for rows in plans.values())
+        usual[tier] = counts.most_common(1)[0][0] if counts else None
+    return usual
+
+
+def row_style(template_style, usual, styles, nation, level, tags, name):
+    if 'lockOutfit' in tags:
+        return None
+    if template_style is None:
+        return priced_style(styles, usual, nation, level, tags, name)
+    if style_fits(styles, template_style, nation, level, tags, name):
+        return template_style
+    return priced_style(styles, style_price_group(styles, template_style), nation, level, tags, name)
+
+
+def bot_rows(template_rows, source, target, items, nation, level, tags, name=None, usual=None):
     devices = items['devices']
     equipments = items['equipments']
     rows = {}
@@ -195,8 +236,7 @@ def bot_rows(template_rows, source, target, items, nation, level, tags, name=Non
         if directive and (equipments.find(directive) is None or
                           not filter_allows(equipments.find(directive), nation, level, tags, name)):
             row['directive'] = None
-        if row.get('style') is not None and not style_fits(items['styles'], row['style'], nation, level, tags, name):
-            row['style'] = None
+        row['style'] = row_style(row.get('style'), (usual or {}).get(tier), items['styles'], nation, level, tags, name)
         rows[tier] = row
     return rows
 
@@ -223,7 +263,8 @@ def build(registry):
         items = {'devices': sources.tree('scripts/item_defs/vehicles/common/optional_devices.xml'),
                  'equipments': sources.tree('scripts/item_defs/vehicles/common/equipments.xml'),
                  'styles': sources.tree('scripts/item_defs/customization/styles/list.xml')}
-    rows = bot_rows(plans[template], source, target, items, nation, level, tags, name)
+    rows = bot_rows(plans[template], source, target, items, nation, level, tags, name,
+                    usual_price_groups(plans, items['styles']))
     return {'class': vehicle_class(tags), 'template': template, 'plans': rows}, None
 
 

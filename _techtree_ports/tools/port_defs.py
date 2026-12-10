@@ -279,6 +279,10 @@ class Port(object):
                 tr.children = [x for x in [tr.get('lodDist')] + [tp.get(k) for k in ('leftMaterial', 'rightMaterial', 'textureScale')] if x is not None]
             sd = ch.get('splineDesc')
             tp = sd.get('trackPair') if sd is not None else None
+            if sd is not None and len(sd.all('trackPair')) > 1:
+                ch.remove('splineDesc')
+                self.notes.append('chassis %s: %d track loops per side, no splineDesc (mesh tracks)' % (ch.name, len(sd.all('trackPair'))))
+                tp = None
             if tp is not None:
                 sd.children = [x for x in [tp.get(k) for k in SPLINE] if x is not None] + [Node('lodDist', 'MEDIUM')] + ([tp.get('atlas')] if tp.get('atlas') is not None else [])
             ch.remove(*CHASSIS_DROP)

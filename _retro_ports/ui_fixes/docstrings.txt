@@ -1,0 +1,36 @@
+UI fixes for the offline LAN mod, as carried by this bundle (added 2026-12-07)
+
+Small res_mods add-ons that correct the offline mod's interface without rebuilding its .wotmod (the launcher checks that package's files). The two mod_*.py files here are byte-identical copies of the game folder's _ui_fixes and of the other bundle's ui_fixes folder (_tank_ports and _techtree_ports both carry them, so either bundle alone brings them). tools\refresh_payload.py compiles each with Python 2.7 into payload\res_mods\0.9.22.0.1\scripts\client\gui\mods\ as a .pyc, from a copy whose time is set to a fixed date, so both bundles build the same bytes and the shared installer keeps one file. The 0.9.22 mod loader imports every mod_*.pyc there and calls its init().
+Change them in _ui_fixes, copy them here and into the other bundle, then run refresh_payload.py and the install script of each installed bundle. Removing the last bundle removes them.
+
+mod_offline_lan_0922_store_layout.py
+  The problem: in Store and Depot the open filter panel (Vehicles) was cut off at the bottom, and its last checkbox, "Rented vehicles", was drawn underneath the "Modules" header.
+  The cause: the offline mod's lobby.swf adds a seventh category (offlineStyles, shown as 风格化) to FITTING_TYPES.STORE_SLOTS; the stock list has six. Accordion.drawLayout (lobby.swf) gives the open panel what is left of the menu's height after every header row (height - margin/2 - paddingTop - paddingBottom - rows*rowHeight - (rows-1)*gap). The menu's height is authored for six rows, so the seventh header takes one row (rowHeight + gap, 37 px) away from the panel.
+  The fix: make the menu taller by one row per category above six. UIComponent.height returns the stored _height and its setter calls setSize, which invalidates the size, so the Accordion lays itself out again on the next frame.
+
+  Constants (lines 3-6): log prefix, the stock category count, the marker attribute that shows a method is already wrapped, and the state: installed flag, the authored menu height per store ('shop', 'inventory'), and whether the one log line was written.
+  log (line 9): writes to the client log (python.log for a direct start, offline-player-python.log for a launcher start).
+  fit_menu (line 16): does nothing until Flash is ready or while the menu has no categories. The first height seen for a store is kept as its authored height (line 25); nothing else changes that height, so the first one seen is always the untouched one, even if Flash reuses a cached form. The target is that height plus one row per extra category, read from the menu's own rowHeight and gap. The height is only written when it differs, so repeated calls change nothing. The first change is logged once.
+  _wrap (line 34): replaces a StoreComponentMeta method with one that calls the original and then fit_menu. A failure in fit_menu is logged once and never reaches the store. The marker stops a second wrap.
+  install (line 54): wraps as_initFiltersDataS (Flash builds the category list there, in StoreComponent.initMenu) and as_setFilterOptionsS (sent whenever a panel's filters are filled). Shop, Inventory and the offline mod's BondShop (Offers tab) all reach these through StoreComponentMeta, so one wrap covers them.
+  init, fini (lines 64-72): entry points the mod loader calls. init catches every error.
+
+mod_offline_lan_0922_ping_cooldown.py
+  The problem: a minimap ping or a command-wheel order sent soon after another one showed 'Error running the command "..."' in red.
+  The cause: the LAN server (lan_battle_server.submit_team_command) refuses a command that bots would answer for 10 seconds after the last one they answered (TEAM_COMMAND_COOLDOWN_TICKS) and says so in its acknowledgement (accepted false, code 'cooldown'). BattleRuntime.on_team_command_ack passes on only the accepted flag, and tactical_radio.BattleRadioAdapter._publish_response turns every refusal into the stock GENERIC_ERROR.
+  The fix: a 'cooldown' refusal is published as the stock IN_COOLDOWN error, so the client's own BattleChatCommandHandler._onResponseFailure builds _BattleCommandCoolDownError and shows 'Command "..." suspended for N s.' (messenger.mo, client/error/commandInCooldown/limited). N is the time left of the server's 10 seconds, not the command's stock period. Other refusals keep the generic text.
+
+  Constants (lines 4-9): log prefix, the server's cooldown in seconds, its refusal code, the module name of the battle runtime, the wrap marker, and the state: installed flag, the client time at which the server accepts again, the seconds left while a refusal is being published (None otherwise), and whether the runtime hook was logged.
+  log (line 12): writes to the client log.
+  _now (line 19): BigWorld.time(), imported late so the file loads outside the client.
+  remaining (line 24): whole seconds until the server accepts again, between 1 and 10; 10 when no accepted command was seen in this battle.
+  _hooked, _mark (lines 31-37): mark wrapped functions so nothing is wrapped twice.
+  hook_runtime (line 40): wraps BattleRuntime.on_team_command_ack. For a 'cooldown' refusal it holds the seconds left in the state while the original runs (the whole path down to the chat message is synchronous) and clears it afterwards. After an accepted acknowledgement that names bots and that the original took as current, it sets the accept-again time; the server starts its cooldown under the same condition.
+  hook_radio (line 69): wraps BattleRadioAdapter. __init__ (one adapter per battle avatar) resets the accept-again time and hooks the battle runtime through sys.modules: that module is large and is only loaded by the offline mod itself, so the add-on never imports it. _publish_response sends IN_COOLDOWN instead of GENERIC_ERROR while a cooldown refusal is being published, and is the original otherwise.
+  hook_error (line 95): wraps _BattleCommandCoolDownError.__init__ to put the seconds left into _coolDown while a refusal is being published. The client's own local cooldown messages are built outside that window and keep their stock period.
+  install (line 107): takes IN_COOLDOWN from messenger_common_chat2.MESSENGER_ERRORS and installs the error and radio hooks.
+  init, fini (lines 119-127): entry points the mod loader calls. init catches every error.
+
+Checked 2026-12-07
+  Python 2.7 tests with stub client modules. Store layout: a 7-row menu grows once by rowHeight + gap, a 6-row menu and a view without Flash are left alone, a reused menu is not grown twice. Ping cooldown, with the offline mod's real tactical_radio.py: 3.2 s after an answered command a 'cooldown' refusal reads "suspended for 7 s.", another refusal code keeps the generic error, the count never goes below 1, a new battle starts at 10, an accepted command without bots or from a stale round starts no cooldown.
+  Not yet seen in the running game.

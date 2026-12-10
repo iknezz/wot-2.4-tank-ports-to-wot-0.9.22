@@ -1,0 +1,26 @@
+{
+  "vehicle": "G98_Waffentrager_E100_Restored",
+  "source": "waffentrager_e100",
+  "vehid": 168,
+  "newid": 700,
+  "price": 6100000,
+  "tags": "AT-SPG heavyAT-SPG AT-SPG2 antifragmentationLining_superheavy_user wetCombatPack_class2_user enhancedBelwillWashers_user",
+  "template": "G98_Waffentrager_E100",
+  "folder": "vehicles/german/G98_Waffentrager_E100_Restored",
+  "rename": {
+    "Chassis_Waffentrager_E100": "Chassis_Waffentrager_E100_R",
+    "Turret_1_Waffentrager_E100": "Turret_1_Waffentrager_E100_R"
+  },
+  "text": {
+    "name": "Waffenträger auf E-100 Restored",
+    "short": "WT E-100 R",
+    "descr": "Waffentrager_E100_descr"
+  },
+  "unlock": {
+    "vehicle": "G97_Waffentrager_IV",
+    "turret": "Turret_2_Waffentrager_IV",
+    "gun": "_150mm_Rohr_L38",
+    "cost": 205000,
+    "first": true
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "china": {
+    "lines": {
+      "Ch29_Type_62C_prot": {
+        "Ch71_WZ_219": {}
+      },
+      "Ch38_WZ113G_FT": {
+        "Ch70_PTZ_78": {}
+      },
+      "Ch41_WZ_111_5A": {
+        "Ch67_BZ_79": {}
+      }
+    },
+    "place": {
+      "Ch67_BZ_79": [
+        5,
+        11
+      ],
+      "Ch70_PTZ_78": [
+        1,
+        11
+      ],
+      "Ch71_WZ_219": [
+        3,
+        11
+      ]
+    }
+  },
+  "czech": {
+    "lines": {
+      "Cz04_T50_51": {
+        "Cz46_Vz_63P": {}
+      }
+    },
+    "place": {
+      "Cz46_Vz_63P": [
+        6,
+        11
+      ]
+    }
+  },
+  "france": {
+    "lines": {
+      "F10_AMX_50B": {
+        "F136_AMX_67_Imbattable": {}
+      },
+      "F18_Bat_Chatillon25t": {
+        "F135_AS_XX_40_t": {}
+      },
+      "F82_AMX_M4_Mle1949_Ter": {
+        "F134_ARL_Projet_F": {
+          "inPin": "BL",
+          "line": "H_Diag"
+        },
+        "F143_Fauteur": {}
+      }
+    },
+    "place": {
+      "F134_ARL_Projet_F": [
+        2,
+        11
+      ],
+      "F135_AS_XX_40_t": [
+        5,
+        11
+      ],
+      "F136_AMX_67_Imbattable": [
+        4,
+        11
+      ],
+      "F143_Fauteur": [
+        3,
+        11
+      ]
+    }
+  },
+  "germany": {
+    "lines": {
+      "G121_Grille_15_L63": {
+        "G189_Hirschkafer": {},
+        "G203_JgPz_VII_Waldkatze": {
+          "inPin": "BL",
+          "line": "H_Diag"
+        }
+      },
+      "G125_Spz_57_Rh": {
+        "G188_LeKpz_Borkenkafer": {}
+      },
+      "G134_PzKpfw_VII": {
+        "G184_EisBaer": {
+          "inPin": "BL",
+          "line": "H_Diag"
+        }
+      },
+      "G42_Maus": {
+        "G182_Mausekonig": {
+          "inPin": "BL",
+          "line": "H_Diag"
+        },
+        "G187_Taschenratte": {}
+      },
+      "G56_E-100": {
+        "G197_Pz_Kpfw_Neu": {}
+      },
+      "G73_E50_Ausf_M": {
+        "G195_Atomic_Panzer": {}
+      },
+      "G89_Leopard1": {
+        "G185_Leopard_120_Verbessert": {}
+      }
+    },
+    "move": {
+      "G121_Grille_15_L63": [
+        3,
+        12
+      ],
+      "G72_JagdPz_E100": [
+        4,
+        12
+      ]
+    },
+    "place": {
+      "G182_Mausekonig": [
+        5,
+        13
+      ],
+      "G184_EisBaer": [
+        4,
+        13
+      ],
+      "G185_Leopard_120_Verbessert": [
+        9,
+        13
+      ],
+      "G187_Taschenratte": [
+        6,
+        13
+      ],
+      "G188_LeKpz_Borkenkafer": [
+        10,
+        13
+      ],
+      "G189_Hirschkafer": [
+        3,
+        13
+      ],
+      "G195_Atomic_Panzer": [
+        8,
+        13
+      ],
+      "G197_Pz_Kpfw_Neu": [
+        7,
+        13
+      ],
+      "G203_JgPz_VII_Waldkatze": [
+        2,
+        13
+      ]
+    }
+  },
+  "italy": {
+    "base": "_techtree_ports/payload/res_mods/0.9.22.0.1/gui/flash/techtree/italy-tree.xml",
+    "lines": {
+      "It08_Progetto_M40_mod_65": {
+        "It43_CAV_mod_71": {}
+      }
+    },
+    "place": {
+      "It43_CAV_mod_71": [
+        8,
+        11
+      ]
+    }
+  },
+  "japan": {
+    "lines": {
+      "J20_Type_2605": {
+        "J52_STK_2": {},
+        "J53_Ho_Ri_Shugo": {
+          "line": "H_Diag"
+        }
+      }
+    },
+    "place": {
+      "J52_STK_2": [
+        8,
+        11
+      ],
+      "J53_Ho_Ri_Shugo": [
+        9,
+        11
+      ]
+    }
+  },
+  "poland": {
+    "base": "_techtree_ports/payload/res_mods/0.9.22.0.1/gui/flash/techtree/poland-tree.xml",
+    "lines": {
+      "Pl21_CS_63": {
+        "Pl37_CS_67_Szakal": {}
+      }
+    },
+    "place": {
+      "Pl37_CS_67_Szakal": [
+        8,
+        11
+      ]
+    }
+  },
+  "sweden": {
+    "lines": {
+      "S11_Strv_103B": {
+        "S36_Strv_107_12": {}
+      },
+      "S16_Kranvagn": {
+        "S41_BV_111": {}
+      }
+    },
+    "place": {
+      "S36_Strv_107_12": [
+        5,
+        11
+      ],
+      "S41_BV_111": [
+        6,
+        11
+      ]
+    }
+  },
+  "uk": {
+    "lines": {
+      "GB91_Super_Conqueror": {
+        "GB140_Champion": {
+          "line": "H_Diag"
+        },
+        "GB147_FV4025_Contriver": {}
+      },
+      "GB92_FV217": {
+        "GB146_Albion": {
+          "line": "H_Diag"
+        },
+        "GB152_AT_FV230_Breaker": {}
+      }
+    },
+    "place": {
+      "GB140_Champion": [
+        7,
+        11
+      ],
+      "GB146_Albion": [
+        5,
+        11
+      ],
+      "GB147_FV4025_Contriver": [
+        6,
+        11
+      ],
+      "GB152_AT_FV230_Breaker": [
+        4,
+        11
+      ]
+    }
+  },
+  "usa": {
+    "lines": {
+      "A120_M48A5": {
+        "A183_XM69_Hacker": {},
+        "A185_MBT_Revised_V_E2": {
+          "inPin": "BL",
+          "line": "H_Diag"
+        },
+        "A191_Ares_90_C": {
+          "line": "H_Diag"
+        }
+      },
+      "A69_T110E5": {
+        "A182_T803": {}
+      },
+      "A83_T110E4": {
+        "A195_Gorilla": {}
+      }
+    },
+    "place": {
+      "A179_Black_Rock": [
+        1,
+        11
+      ],
+      "A182_T803": [
+        8,
+        11
+      ],
+      "A183_XM69_Hacker": [
+        6,
+        11
+      ],
+      "A185_MBT_Revised_V_E2": [
+        5,
+        11
+      ],
+      "A191_Ares_90_C": [
+        7,
+        11
+      ],
+      "A195_Gorilla": [
+        4,
+        11
+      ]
+    }
+  },
+  "ussr": {
+    "lines": {
+      "R148_Object_430_U": {
+        "R230_Object_432U": {}
+      },
+      "R149_Object_268_4": {
+        "R252_Object_430_IT": {}
+      },
+      "R45_IS-7": {
+        "R124_Object_279": {},
+        "R228_KR_1": {
+          "line": "H_Diag"
+        }
+      }
+    },
+    "place": {
+      "R124_Object_279": [
+        8,
+        14
+      ],
+      "R228_KR_1": [
+        9,
+        14
+      ],
+      "R230_Object_432U": [
+        5,
+        14
+      ],
+      "R252_Object_430_IT": [
+        2,
+        14
+      ]
+    }
+  }
+}

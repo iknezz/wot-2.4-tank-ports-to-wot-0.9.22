@@ -1,4 +1,5 @@
 import imp
+import json
 import os
 import shutil
 import sys
@@ -17,6 +18,10 @@ VERSION = '0.9.22.0.1'
 WORK = os.path.join(tempfile.gettempdir(), 'ported_mods_loadtest')
 SCRIPT_PARTS = ('common', 'client')
 TREES = 'gui/flash/techtree'
+OFFLINE_MOD = ('_internal', 'servers', '0.9.22', 'src', 'res', 'scripts', 'client', 'gui', 'mods', 'offline_lan_0922')
+ADDON = ('scripts', 'client', 'gui', 'mods', 'mod_offline_lan_0922_ported_tanks.pyc')
+REGISTRIES = ('scripts', 'client', 'gui', 'mods', 'ported_vehicles')
+CUSTOMIZATION_KINDS = ('paints', 'camouflages', 'decals', 'modifications', 'styles')
 MOCKED = []
 
 
@@ -270,6 +275,43 @@ def check_trees(nations, vehicles):
     return problems
 
 
+def offline_catalogue(game, mods):
+    path = os.path.join(game, *(OFFLINE_MOD + ('price_catalogue.py',)))
+    if not os.path.isfile(path):
+        return None, 'there is no offline mod price list at %s' % path
+    catalogue = imp.load_source('offline_price_catalogue', path)
+    addon_path = os.path.join(mods, *ADDON)
+    if not os.path.isfile(addon_path):
+        return catalogue, 'the offline mod prices (no add-on in the tested folder)'
+    addon = imp.load_compiled('ported_tanks_addon', addon_path)
+    addon.log = lambda text: None
+    folder = os.path.join(mods, *REGISTRIES)
+    registries = {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
+        if name.lower().endswith('.json'):
+            with open(os.path.join(folder, name), 'rb') as handle:
+                registries[name] = json.load(handle)
+    addon.merge_prices(catalogue, registries)
+    return catalogue, 'the offline mod prices with what the add-on adds from %d registries' % len(registries)
+
+
+def check_customization_prices(game, mods, vehicles):
+    catalogue, source = offline_catalogue(game, mods)
+    if catalogue is None:
+        print 'customization prices not checked: %s' % source
+        return []
+    problems = []
+    count = 0
+    cache = vehicles.g_cache.customization20()
+    for kind in CUSTOMIZATION_KINDS:
+        for identifier, item in sorted(getattr(cache, kind).items()):
+            count += 1
+            if catalogue.CUSTOMIZATION_GROUP_PRICES.get(item.priceGroup) is None:
+                problems.append('%s %d: unknown customization price group %r' % (kind, identifier, item.priceGroup))
+    print 'customization prices: %d items checked against %s' % (count, source)
+    return problems
+
+
 def main(argv):
     if len(argv) < 2:
         raise SystemExit('usage: check_load.py <game folder> [<res_mods folder>] [<nation,nation>]')
@@ -313,6 +355,13 @@ def main(argv):
             print 'crew %s: FAILED' % nation
             print traceback.format_exc().rstrip()[-2000:]
     print 'crews of %d nations read' % len(nations.NAMES)
+    try:
+        problems = check_customization_prices(game, mods, vehicles)
+    except Exception:
+        problems = ['the check itself failed:\n' + traceback.format_exc().rstrip()[-2000:]]
+    for problem in problems:
+        print 'price problem: %s' % problem
+    broken += len(problems)
     problems = check_trees(nations, vehicles)
     for problem in problems:
         print 'tree problem: %s' % problem

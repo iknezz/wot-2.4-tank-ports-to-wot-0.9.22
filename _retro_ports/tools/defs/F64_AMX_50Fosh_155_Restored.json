@@ -1,0 +1,26 @@
+{
+  "vehicle": "F64_AMX_50Fosh_155_Restored",
+  "source": "amx_50fosh_155",
+  "vehid": 158,
+  "newid": 700,
+  "price": 6100000,
+  "tags": "AT-SPG heavyAT-SPG AT-SPG2 improvedVentilation_class3_user enhancedLongitudinalTorsions_user wetCombatPack_class2_user",
+  "template": "F64_AMX_50Fosh_155",
+  "folder": "vehicles/french/F64_AMX_50Fosh_155_Restored",
+  "rename": {
+    "Chassis_AMX_50Fosh_155_2": "Chassis_AMX_50Fosh_155_R",
+    "Turret_1_AMX_50Fosh_155": "Turret_1_AMX_50Fosh_155_R"
+  },
+  "text": {
+    "name": "AMX 50 Foch (155) Restored",
+    "short": "Foch 155 R",
+    "descr": "AMX_50Fosh_155_descr"
+  },
+  "unlock": {
+    "vehicle": "F37_AMX50_Foch",
+    "turret": "Turret_1_AMX50_Foch",
+    "gun": "_120mm_SA_46_AC",
+    "cost": 290000,
+    "first": false
+  }
+}

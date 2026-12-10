@@ -1,0 +1,44 @@
+{
+  "germany": {
+    "move": {
+      "G121_Grille_15_L63": [3, 12],
+      "G72_JagdPz_E100": [4, 12]
+    },
+    "place": {
+      "G98_Waffentrager_E100_Restored": [2, 12]
+    },
+    "lines": {
+      "G97_Waffentrager_IV": {
+        "G98_Waffentrager_E100_Restored": {},
+        "G121_Grille_15_L63": {"line": "H_Diag"}
+      },
+      "G44_JagdTiger": {
+        "G72_JagdPz_E100": {"line": "H_Diag"}
+      }
+    }
+  },
+  "uk": {
+    "place": {
+      "GB70_FV4202_105_Restored": [2, 10],
+      "GB48_FV215b_183_Restored": [5, 10]
+    },
+    "lines": {
+      "GB24_Centurion_Mk3": {
+        "GB70_FV4202_105_Restored": {"line": "H_Diag", "inPin": "BL"}
+      },
+      "GB32_Tortoise": {
+        "GB48_FV215b_183_Restored": {"line": "H_Diag"}
+      }
+    }
+  },
+  "france": {
+    "place": {
+      "F64_AMX_50Fosh_155_Restored": [2, 10]
+    },
+    "lines": {
+      "F37_AMX50_Foch": {
+        "F64_AMX_50Fosh_155_Restored": {"line": "H_Diag"}
+      }
+    }
+  }
+}
