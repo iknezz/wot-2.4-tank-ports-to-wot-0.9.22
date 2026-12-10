@@ -58,6 +58,7 @@ Needs
 
 10. Refresh
     python -I tools\refresh_payload.py
+  The refresh also puts the WoT 0.9.22 UI Fixes (130 files from the game folder's _ui_fixes\res_mods) into the payload, after the tree step: tools\ui_fix_files.py, the same file in all four packs, merges them into the pack's own .mo files and tree-shared.xml and copies the rest (tools\docstrings.txt, ui_fix_files.py). Keep _ui_fixes\res_mods in the game folder; without it the refresh leaves the payload's UI fix files as they are.
   Compiles the add-on and the interface fixes with Python 2.7, rebuilds the battle icon atlases and the tech tree layouts, rewrites installed_files.txt and prints the file and registry counts (433 and 4).
 
 11. Load tests on the payload alone (Python 2.7)

@@ -186,6 +186,15 @@ What differs from 2.4
   Sounds: 2.4 sounds 0.9.22 lacks (autoloader reloads, a few engines and tracks) are replaced by the closest stock sounds.
   Not in this bundle: the tier XI tanks (CAV mod. 71, CS-67 Szakal), which are in _tier_xi_ports (see above). Not ported: the special versions 2.4 keeps out of the tree and shop (collector, Blogger Bowl, Battle Royale, 7x7, style-bound and test versions).
 
+WoT 0.9.22 UI Fixes
+-------------------
+Since 10 December 2026 every one of the four packs (Handpicked 2.4, New Nations, Retro Pack, Tier XI) also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 client the Wargaming look:
+  - login screen video, start logos and the 13 login backgrounds of the Wargaming client, and no Chinese health announcement video at start
+  - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
+  - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
+  - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
+They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the pack's own texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the pack's tanks' names and nations).
+
 What else is in here
 --------------------
   PORTING_STEPS.txt   How the trees were built, and how to build them again or port another nation.
@@ -194,6 +203,7 @@ What else is in here
   ported_mods_engine.ps1   The installer both bundles share (the same file in _tank_ports).
   addon\              Source of the add-on (Python 2.7), the same as in _tank_ports.
   ui_fixes\           Source of the three interface fixes (Python 2.7): ping_cooldown and store_layout, the same as in _tank_ports and _ui_fixes, and filter_layout, only here.
+  ui_fixes\res_mods_files.txt  The 130 files of the WoT 0.9.22 UI Fixes this pack's payload carries, and how each got there (copied, or merged with the pack's own .mo texts or nation list). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters used for the trees (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank and tree layout (check_load.py) and that every texture is there in a format it reads (check_textures.py).
   tanks\              One file list per tank.

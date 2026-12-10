@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import build_atlases
 import build_trees
+import ui_fix_files
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORTS = os.path.dirname(HERE)
@@ -59,6 +60,7 @@ def main(argv):
         compile_mod(python27, source)
     build_atlases.main([])
     build_trees.main([])
+    ui_fix_files.main([])
     rows = listing()
     with open(os.path.join(PORTS, 'installed_files.txt'), 'w', encoding='utf-8', newline='\r\n') as handle:
         handle.write('\n'.join(rows) + '\n')

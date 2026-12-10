@@ -295,6 +295,9 @@ class Port(object):
                     for k, d in (('forwardElastK', '1'), ('backwardElastK', '1'), ('offset', '0')):
                         if n.get(k) is None:
                             n.add(k, d)
+            if ch.get('splineDesc') is None and tn is None and ch.get('groundNodes') is not None:
+                ch.remove('groundNodes')
+                self.notes.append('chassis %s: neither splineDesc nor trackNodes, so no groundNodes (no suspension, as on the stock chassis without either)' % ch.name)
         show = tt.get('showEmblemsOnGun') if tt is not None else None
         for t in v.get('turrets0').children:
             emblem_slots(t)

@@ -312,6 +312,28 @@ def check_customization_prices(game, mods, vehicles):
     return problems
 
 
+def check_suspensions(nations, vehicles, only):
+    problems = []
+    for nation_id, nation in enumerate(nations.NAMES):
+        if only and nation not in only:
+            continue
+        listing = vehicles.g_list.getList(nation_id)
+        for type_id in sorted(listing):
+            try:
+                vehicle = vehicles.g_cache.vehicle(nation_id, type_id)
+            except Exception:
+                continue
+            for chassis in vehicle.chassis:
+                ground = getattr(chassis, 'groundNodes', None)
+                if ground is None or not (len(ground.groups) or len(ground.nodes)):
+                    continue
+                if getattr(chassis, 'trackParams', None) is None:
+                    problems.append('%s chassis %s has groundNodes but neither trackNodes nor splineDesc, so it has no '
+                                    'track params and the tank stops in model_assembler.createSuspension when it enters a '
+                                    'battle' % (listing[type_id].name, chassis.name))
+    return problems
+
+
 def main(argv):
     if len(argv) < 2:
         raise SystemExit('usage: check_load.py <game folder> [<res_mods folder>] [<nation,nation>]')
@@ -365,6 +387,10 @@ def main(argv):
     problems = check_trees(nations, vehicles)
     for problem in problems:
         print 'tree problem: %s' % problem
+    broken += len(problems)
+    problems = check_suspensions(nations, vehicles, only)
+    for problem in problems:
+        print 'suspension problem: %s' % problem
     broken += len(problems)
     if MOCKED:
         print 'engine modules replaced by stand-ins: %s' % ', '.join(sorted(set(MOCKED)))

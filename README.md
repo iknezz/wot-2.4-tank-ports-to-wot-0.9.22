@@ -333,6 +333,17 @@ None of the fixes touches the offline mod's own package. Each is a small separat
 
 </details>
 
+### 🎨 Wargaming look *(WoT 0.9.22 UI Fixes)*
+
+Since 10 December every pack also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 client the look of the Wargaming client:
+
+- The Wargaming login video, start logos and login backgrounds, and no health announcement video at start.
+- The nations in the Wargaming order in the garage filter and the tech tree, with Poland and Italy after Sweden.
+- National flags, filter icons, decals and mark of excellence pictures without the Chinese client's censoring.
+- The Wargaming copyright line under the login screen.
+
+The packs merge these files with their own texts and nation lists, so any mix of packs gives the same result. Tier XI Pack leaves out the two videos, which come with New Nations. Don't copy the UI Fixes zip into `res_mods` by hand on top of a pack: a hand-copied text file would hide the ported tanks' names.
+
 ### Ported tanks fit in
 
 A tank the client has never heard of breaks its interface in small ways. The port bundles take care of these too:

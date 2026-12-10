@@ -241,6 +241,16 @@ In the game
   Battles: you can take them into battle (tiers IX to XI), and bots can drive them too. Each registry carries bot rows copied from a stock tier X of the same kind and an interior map for module and crew damage taken from a stock tank and fitted to the hull and turret. On a LAN, every player needs this bundle installed.
   Seen in the game (2026-12-09, with the Object 279 alone): the XI button of the garage filter. That test also showed the Store filter and the Soviet tree broken; both are fixed but not seen in the game since. Not tried in the game yet: the 36 other tanks, the fixed Store filter and tech tree, and battles. Every tank, texture and tree passes the offline load tests on the installed game, so check the tanks you use before relying on them. The first battle with a tier XI tank (the Mausekonig, 2026-12-09) showed four faults, all fixed the same day but not yet seen in the game: a red square instead of XI in the players panel (battle.swf), no muzzle flash and the shell starting from the middle of the twin gun (the gun model had no HP_gunFire point), the outer track pair standing still (also on the Object 279 and the Ares 90 C), and an error on the loading screen (its tips refuse tier 11). Added 2026-12-10: tier X camouflages, paints and styles for the tier XI tanks; camouflages and paints were seen working in battle the same day, styles not yet tried. Not yet seen in the game: the second track marks of the Mausekonig and the Object 279, battles of tiers IX to XI and the CAV mod. 71's gun crest. The AS XX 40 t's loader pod was missing in the first battle with it (2026-12-10); it now hangs on the hull's turret joint instead of a node the script added, and that has not been in the game yet.
 
+WoT 0.9.22 UI Fixes
+-------------------
+Since 10 December 2026 every one of the four packs (Handpicked 2.4, New Nations, Retro Pack, Tier XI) also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 client the Wargaming look:
+  - login screen video, start logos and the 13 login backgrounds of the Wargaming client, and no Chinese health announcement video at start
+  - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
+  - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
+  - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
+They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the pack's own texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the pack's tanks' names and nations).
+Tier XI leaves out the two UI Fixes videos, the login video and the start logos (gui\flash\video\_login.usm and logo_all.usm, about 263 MB): New Nations, which Tier XI needs, brings them, so a game with Tier XI still has them, and this pack's archive stays smaller.
+
 What else is in here
 --------------------
   PORTING_STEPS.txt   How the tanks were ported and how the tier XI was added, step by step: to build them again or to add another tier XI tank from 2.4 or Lesta.
@@ -250,6 +260,8 @@ What else is in here
   ported_mods_engine.ps1   The installer all five bundles share.
   addon\              Source of the add-on (Python 2.7), the same as in the other bundles.
   ui_fixes\           Source of the interface fixes (Python 2.7): the two shared with the other bundles, and this bundle's tier XI fix and its fix for the moving parts (AS XX 40 t loader pod, CAV mod. 71 crest).
+  ui_fixes\res_mods_skip.txt   The UI Fixes files this pack leaves out (the two videos, which New Nations brings).
+  ui_fixes\res_mods_files.txt  The 128 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos), and how each got there (copied, or merged with the pack's own .mo texts or nation list). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters and helpers used for the port (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank.
   tanks\              One file list per tank.

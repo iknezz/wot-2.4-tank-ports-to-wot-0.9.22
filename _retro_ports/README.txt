@@ -80,6 +80,15 @@ In the game
   Not tried in the game yet: the bundle passed the offline load tests (every tank and texture loads, alone and with the other bundles), but the game has not been started with it, so check the tanks in the garage and in a battle before relying on them.
   Fixed 2026-12-10: a battle with the FV4202 or the FV215b (183) Restored did not start (0.9.1 tanks have no ambient occlusion decals under the hull, and 0.9.22 needs one to build the tank in battle). All four tanks now carry their stock twin's, fitted to their size. A battle with the FV4202 Restored was seen working the same day; the other three not yet tried in battle.
 
+WoT 0.9.22 UI Fixes
+-------------------
+Since 10 December 2026 every one of the four packs (Handpicked 2.4, New Nations, Retro Pack, Tier XI) also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 client the Wargaming look:
+  - login screen video, start logos and the 13 login backgrounds of the Wargaming client, and no Chinese health announcement video at start
+  - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
+  - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
+  - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
+They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the pack's own texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the pack's tanks' names and nations).
+
 What else is in here
 --------------------
   PORTING_STEPS.txt   How these tanks were ported, step by step: to build them again or to port another 0.9.1 tank.
@@ -88,6 +97,7 @@ What else is in here
   ported_mods_engine.ps1   The installer all three bundles share.
   addon\              Source of the add-on (Python 2.7), the same as in the other bundles.
   ui_fixes\           Source of the two interface fixes (Python 2.7), the same as in the other bundles and _ui_fixes.
+  ui_fixes\res_mods_files.txt  The 130 files of the WoT 0.9.22 UI Fixes this pack's payload carries, and how each got there (copied, or merged with the pack's own .mo texts or nation list). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters and helpers used for the port (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank.
   tanks\              One file list per tank.

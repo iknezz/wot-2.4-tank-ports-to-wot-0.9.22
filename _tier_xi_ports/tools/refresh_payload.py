@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_atlases
 import retro_trees
 import tier_xi
+import ui_fix_files
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORTS = os.path.dirname(HERE)
@@ -61,6 +62,7 @@ def main(argv):
     build_atlases.main([])
     tier_xi.main(['tier_xi.py', python27])
     retro_trees.main([])
+    ui_fix_files.main([])
     rows = listing()
     with open(os.path.join(PORTS, 'installed_files.txt'), 'w', encoding='utf-8', newline='\r\n') as handle:
         handle.write('\n'.join(rows) + '\n')

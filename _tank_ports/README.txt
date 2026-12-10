@@ -146,6 +146,15 @@ In the game
   The client log (python.log, or offline-player-python.log when started from the launcher) has "[Ported Tanks]" lines saying how many tanks were priced, what research was granted ("research: N item(s) of ported tanks unlocked in this sandbox"), how many have bot rows ("bot rows ready for 17 of 17 ported vehicle(s)") and interior maps ("interior layouts ready for 17 of 17 ported vehicle(s)"), when a room opens which ones bots may drive, and after the first hit on a ported tank whose interior it uses ("uses the interior of china:Ch22_113"). The offline launcher's log (%LOCALAPPDATA%\WoTOfflineBattles\launcher.log, lines marked [server]) says "[Ported Tanks] bot rows added for ..." when it loads them.
   Interface fixes: the bundle also installs two small fixes for the offline LAN mod's own interface (ui_fixes\, the same in both bundles). In the Store and the Depot the filter menu is made one row taller for the offline mod's seventh category, so the open Vehicles panel is no longer cut off and its last box ("Rented vehicles") no longer hides under the Modules header. In battle, a minimap ping or radial-menu order sent within 10 seconds of one the bots answered shows 'Command "..." suspended for N s.' with the seconds left, instead of the red 'Error running the command'. The client log has "[Store Layout] store filter menu sizing is active" and "[Ping Cooldown] battle command cooldown messages are active".
 
+WoT 0.9.22 UI Fixes
+-------------------
+Since 10 December 2026 every one of the four packs (Handpicked 2.4, New Nations, Retro Pack, Tier XI) also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 client the Wargaming look:
+  - login screen video, start logos and the 13 login backgrounds of the Wargaming client, and no Chinese health announcement video at start
+  - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
+  - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
+  - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
+They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the pack's own texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the pack's tanks' names and nations).
+
 What else is in here
 --------------------
   PORTING_STEPS.txt   How to port another tank and add it to this bundle.
@@ -154,6 +163,7 @@ What else is in here
   ported_mods_engine.ps1   The installer both bundles share (the same file in _techtree_ports).
   addon\              Source of the add-on (Python 2.7).
   ui_fixes\           Source of the two interface fixes (Python 2.7), the same as in _techtree_ports and _ui_fixes.
+  ui_fixes\res_mods_files.txt  The 130 files of the WoT 0.9.22 UI Fixes this pack's payload carries, and how each got there (copied, or merged with the pack's own .mo texts or nation list). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters and helpers used for the ports (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank.
   tanks\              One file list per tank.
