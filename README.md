@@ -45,9 +45,9 @@ with a handful of UI fixes so they look and behave like they were always there.*
 [Tier XI](#-tier-xi-pack) •
 [Retro](#️-retro-pack) •
 [Roadmap](#️-roadmap) •
-[UI fixes](#-ui-fixes) •
+[UI fixes](#️-ui-fixes) •
 [Install](#-install) •
-[Remove](#-remove) •
+[Remove](#️-remove) •
 [How it works](#-how-it-works) •
 [Credits](#-credits)
 
