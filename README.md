@@ -16,16 +16,16 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
 [![Download Handpicked 2.4](https://img.shields.io/badge/download-Handpicked%202.4-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4)
 [![Download New Nations v1.2](https://img.shields.io/badge/download-New%20Nations%20v1.2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2)
-[![Download Retro Pack v1.1](https://img.shields.io/badge/download-Retro%20Pack%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0)
-[![Download Tier XI Pack v1.1](https://img.shields.io/badge/download-Tier%20XI%20Pack%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0)
+[![Download Retro Pack v1.1](https://img.shields.io/badge/download-Retro%20Pack%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1)
+[![Download Tier XI Pack v1.1](https://img.shields.io/badge/download-Tier%20XI%20Pack%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1)
 
 <br>
 
-### 👑 [Tier XI Pack v1.1 is out: all 37 tier XI tanks, and a tier XI for 0.9.22](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0)
+### 👑 [Tier XI Pack v1.1 is out: all 37 tier XI tanks, and a tier XI for 0.9.22](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1)
 
 <sub>27 from WoT 2.4 and 10 from the Lesta client, from the Object 279 and KR-1 to the Mäusekönig and the CAV mod. 71, in a new XI column of every tech tree. Needs New Nations v1.2.</sub>
 
-### 🕰️ [Retro Pack v1.1: four tanks as they were in 0.9.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0)
+### 🕰️ [Retro Pack v1.1: four tanks as they were in 0.9.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1)
 
 <sub>The Waffenträger auf E-100, FV215b (183) Deathstar, FV4202 and AMX 50 Foch (155), restored next to their stock versions.</sub>
 
@@ -244,7 +244,7 @@ Italian tanks get the six Italian camouflages of 2.4, and both nations get a nat
 
 ## 👑 Tier XI Pack
 
-**All 37 tier XI tanks** from 11 nations, 27 from WoT 2.4 and 10 from the Lesta client, with a tier XI that 0.9.22 never had. **Available now in [Tier XI Pack v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0).** It needs [New Nations v1.2](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2), which has to be installed first.
+**All 37 tier XI tanks** from 11 nations, 27 from WoT 2.4 and 10 from the Lesta client, with a tier XI that 0.9.22 never had. **Available now in [Tier XI Pack v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1).** It needs [New Nations v1.2](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2), which has to be installed first.
 
 | Nation | Tier XI tanks |
 |---|---|
@@ -280,13 +280,13 @@ Every tier XI tank is researched with 325,000 XP from a tier X of its nation and
 - **Left out:** shell switching, low-charge shots, gun heating, the propellant afterburner and the Lesta tanks' special abilities.
 - **Not ported:** the wheeled GB158 Executor (0.9.22 has no wheeled tanks) and 2.4's 7x7 clan copies.
 
-The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0) and in `_tier_xi_ports/README.txt`.
+The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1) and in `_tier_xi_ports/README.txt`.
 
 </details>
 
 ## 🕰️ Retro Pack
 
-**Four tanks as they were in World of Tanks 0.9.1**, with their 0.9.1 models, armour, guns and values. **Available now in [Retro Pack v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0).** 0.9.22 still has these tanks in its files with later values, but nobody can buy them there. The restored tanks are new vehicles next to them, so no stock tank changes.
+**Four tanks as they were in World of Tanks 0.9.1**, with their 0.9.1 models, armour, guns and values. **Available now in [Retro Pack v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1).** 0.9.22 still has these tanks in its files with later values, but nobody can buy them there. The restored tanks are new vehicles next to them, so no stock tank changes.
 
 | Tank | Nation | Tier | Class | Researched from | Price |
 |---|---|:---:|---|---|---:|
@@ -305,8 +305,8 @@ Four packs, all out:
 |:---:|---|---|:---:|
 | 🇵🇱 🇮🇹 | **New Nations v1.2** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2) |
 | ⭐ | **Handpicked 2.4 Premiums/Collectors** | 17 standout premium and collector tanks from WoT 2.4, ported one by one to 0.9.22, see [Ported tanks](#-ported-tanks). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4) |
-| 🕰️ | **Retro Pack v1.1** | Four tier X tanks as they were in WoT 0.9.1, see [Retro Pack](#️-retro-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0) |
-| 👑 | **Tier XI Pack v1.1** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0) |
+| 🕰️ | **Retro Pack v1.1** | Four tier X tanks as they were in WoT 0.9.1, see [Retro Pack](#️-retro-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1) |
+| 👑 | **Tier XI Pack v1.1** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -362,8 +362,8 @@ A tank the client has never heard of breaks its interface in small ways. The por
 |---|---|---|---|
 | 🇮🇹 🇵🇱 New Nations v1.2 | [**WOT 2.4 Tech Tree Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2) (RAR, 1.6 GB) | `_techtree_ports` | `install_techtree_ports.ps1` |
 | ⭐ Handpicked 2.4 | [**WOT 2.4 Tank Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4) (RAR, 644 MB) | `_tank_ports` | `install_tank_ports.ps1` |
-| 🕰️ Retro Pack v1.1 | [**WOT Retro Pack to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.0) (RAR, 472 MB) | `_retro_ports` | `install_retro_ports.ps1` |
-| 👑 Tier XI Pack v1.1 | [**WOT Tier XI Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.0) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations) |
+| 🕰️ Retro Pack v1.1 | [**WOT Retro Pack to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1) (RAR, 472 MB) | `_retro_ports` | `install_retro_ports.ps1` |
+| 👑 Tier XI Pack v1.1 | [**WOT Tier XI Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations) |
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
