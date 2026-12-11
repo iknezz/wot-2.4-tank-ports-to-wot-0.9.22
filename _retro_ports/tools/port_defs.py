@@ -324,6 +324,12 @@ class Port(object):
                 em.set(k, tv.text)
         if self.nation in NATION_EMBLEMS:
             em.set('default', NATION_EMBLEMS[self.nation])
+        else:
+            own = stock_emblems(self.stock_nation)
+            had = em.get('default').text.strip() if em.get('default') is not None else ''
+            if own and had not in own:
+                em.set('default', max(sorted(own), key=own.get))
+                self.notes.append('emblem %s -> %s (no stock %s tank carries %s)' % (had, em.get('default').text, self.nation, had))
         drop_model_sets(v, self.notes)
         replace_values(v, self.replace)
         bwxml.save(os.path.join(self.out, self.veh + '.xml'), v, self.veh + '.xml')
@@ -373,6 +379,18 @@ class Port(object):
             print('  ' + n)
         self.check()
         print('ok')
+
+
+def stock_emblems(folder):
+    counts = {}
+    for path in sorted(glob.glob(os.path.join(folder, '*.xml'))):
+        if os.path.basename(path) == 'list.xml':
+            continue
+        node = load(path)
+        default = node.get('emblems/default') if node is not None else None
+        if default is not None:
+            counts[default.text.strip()] = counts.get(default.text.strip(), 0) + 1
+    return counts
 
 
 if __name__ == '__main__':
