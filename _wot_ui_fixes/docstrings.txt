@@ -1,0 +1,56 @@
+WoT 0.9.22 UI Fixes as a pack of their own (set up 2026-12-11)
+
+The user's request: "make the ui fixes with videos in full its own rar so lets upload the ui fixes seperatly to github". Since the same day (user: "Dont include the videos in the packs") no tank pack carries the two UI Fixes videos, so this pack is where they come from. It holds all 130 files of the user's "WoT 0.9.22 UI Fixes.zip" (the master copy in the game folder's _ui_fixes\res_mods\0.9.22.0.1, see _ui_fixes\docstrings.txt) and installs them through the shared installer, like the tank packs.
+Why a pack with the installer and not a res_mods folder to copy by hand: the tank packs bring 128 of the files themselves, and some of them merged with their own texts and nation lists (menu.mo, the vehicle .mo files, tree-shared.xml); a hand-copied file would replace the merged one and hide the packs' tanks' names and their nations. Through the installer the files this pack shares with a tank pack are shared or merged in any install order, and the two videos stay listed by this pack, so installing, refreshing or removing a tank pack does not take them away.
+Id wot_ui_fixes and folder _wot_ui_fixes, because _ui_fixes is already the master folder that every tank pack's tools\ui_fix_files.py reads.
+
+What the files do (the same list as in _ui_fixes\docstrings.txt):
+  - gui\flash\video\_login.usm (254 MB), logo_all.usm, gui\flash\logos.swf, gui\scaleform\logos.swf: the login video and the logo files.
+  - gui\maps\login\back_*_without_sparks.png (13): the login backgrounds with the emblem on the tank that the Chinese client blanks out.
+  - gui\gui_settings.xml: the stock settings as text, with nations_order usa germany ussr uk france japan china czech sweden (the stock one starts with china and ussr; gui\__init__ adds every nation missing from the list after it in nations.AVAILABLE_NAMES order, so Poland and Italy follow) and an empty compulsoryIntroVideos list (the stock one plays video/healtyannouncement.usm at start).
+  - gui\flash\techtree\tree-shared.xml: the same nation order for the tech tree; the packs keep it, with Poland and Italy after Sweden.
+  - gui\flash\fontconfig.xml: the same font table as the stock packed file, as text.
+  - gui\maps\icons\marksOnGun\180x180 and 67x71 (60 pictures, the nine stock nations and Poland): mark of excellence pictures with the flags the Chinese client censors.
+  - gui\flash\FlagsLib.swf, gui\maps\icons\filters\nations and nationsMedium (9 each), gui\maps\icons\nations\*_131x31.png (9), gui\maps\vehicles\decals (11), gui\maps\loading_award.png: in this game folder byte for byte the gui.pkg files already (this gui.pkg has them); other installs need them. FlagsLib.swf in _ui_fixes\res_mods is the UI fix file with the Italy frames of _techtree_ports\tools\build_flags.py (why: tools\docstrings.txt, ui_fix_files.py).
+  - text\lc_messages: artefacts, dialogs, menu, nations, tooltips and the china, france, gb, usa and ussr vehicle .mo files, the same English texts as this game folder's res\text, except menu.mo's 'copy' (the login screen's copyright line): "(c) 2009-2018 Wargaming.net. All rights reserved." in place of "(c) 2026-2026 ProjectHillClimb. All rights reserved.". A pack that has its own copy of one of these merges the UI fix entries into it.
+
+installed_files.txt
+  Every file under payload\res_mods\0.9.22.0.1, one path per line, relative to that folder, CRLF like the tank packs' (130 on 2026-12-11). tools\refresh_payload.py rewrites it; never edit it by hand.
+
+payload\res_mods\0.9.22.0.1\
+  The files that get installed: byte for byte the 130 files of _ui_fixes\res_mods\0.9.22.0.1. FlagsLib.swf there is the UI Fixes file with the Italy frames of _techtree_ports and the United Nations frames of _lesta_unitednation_ports, the same file as in every tank pack; the extra frames do nothing in a game without those nations.
+
+install_wot_ui_fixes.ps1, remove_wot_ui_fixes.ps1
+  Line 1: the game folder defaults to the folder that holds _wot_ui_fixes; -GameDir picks another.
+  Line 2: runs ported_mods_engine.ps1 with install or remove, the id wot_ui_fixes and this folder. No requires.txt: the pack needs no other pack, and no tank pack needs it.
+
+ported_mods_engine.ps1
+  The installer every pack shares, byte for byte the file in the tank packs (described line by line in their docstrings.txt, for example _techtree_ports' or _retro_ports'). What matters for this pack:
+  - Files several packs bring the same (the 120 UI Fixes files no tank pack changes) are put there once and stay while any pack that lists them is installed.
+  - MergeMo: a .mo file several packs bring is the union of their entries. No tank pack changes an entry of the UI Fixes .mo files (checked 2026-12-11 for all eight payloads: 0 entries with another text), so the union is the same in every install order.
+  - MergeShared: tree-shared.xml is the last pack's file with every nation of every pack's list, the longest list first, so the UI Fixes' nine-nation list never drops Poland, Italy or the United Nations. The UI Fixes file and every tank pack's differ only in that list (and in whitespace and the XML declaration for _techtree_ports' and _lesta_unitednation_ports').
+  - The installer always puts server\ported_bot_plans.py into the offline launcher's LAN server and prints its lines about the LAN server and the offline LAN mod; for this pack alone they change nothing (README.txt says to ignore them).
+
+server\ported_bot_plans.py, server\docstrings.txt
+  The same files as in every tank pack, here only because the shared installer copies the module on every install. With no tank pack installed it finds no registry and adds no bot plan.
+
+tools\refresh_payload.py (Python 3, run from anywhere: python -I tools\refresh_payload.py)
+  Builds payload\res_mods\0.9.22.0.1 and installed_files.txt from the game folder's _ui_fixes\res_mods\0.9.22.0.1. Run it after the master folder changes, then rebuild the archive.
+  Lines 6-11: PORTS is this folder, GAME the game folder above it, SOURCE the master folder, PAYLOAD and RECORD the payload folder and installed_files.txt.
+  sha1 (line 14): SHA-1 of a file, read in 1 MB pieces (the login video is 254 MB).
+  files_under (line 22): every file under a folder, as forward-slash paths relative to it, sorted without regard to case.
+  remove_empty (line 30): removes the empty folders under a folder, deepest first.
+  main (line 36): stops when the master folder is missing; copies every master file whose copy in the payload is missing or differs (size, then SHA-1), with its date (shutil.copy2); deletes payload files the master no longer has and the folders left empty; writes installed_files.txt with CRLF line ends; prints how many files were copied, already in place and removed.
+
+The archive
+  "WoT 0.9.22 UI Fixes.rar" in the game folder, built from there without build\ and __pycache__:
+    "C:\Program Files\WinRAR\Rar.exe" a -r -m5 -ma5 -idq "WoT 0.9.22 UI Fixes.rar" "_wot_ui_fixes" "-x_wot_ui_fixes\build" "-x_wot_ui_fixes\build\*" "-x*\__pycache__"
+    "C:\Program Files\WinRAR\Rar.exe" t "WoT 0.9.22 UI Fixes.rar"
+
+Checked 2026-12-11
+  tools\refresh_payload.py: 130 files from _ui_fixes\res_mods\0.9.22.0.1 (130 copied), installed_files.txt 130 lines.
+  Install and remove in a scratch game folder (an empty WorldOfTanks.exe, LOCALAPPDATA pointed at a scratch folder so the real offline launcher was not touched; scratchpad uitest.py), all passed:
+  - this pack alone: exactly its 130 files, each byte for byte the master file or with the same .mo entries, both videos; removed: res_mods and _ported_mods gone.
+  - _retro_ports, then this pack: the union, 561 files; france_vehicles.mo and gb_vehicles.mo keep every Retro entry and are the only files that differ from Retro alone; this pack removed: byte for byte Retro alone (559 files).
+  - this pack installed again, then _retro_ports removed: exactly this pack's 130 files again, as in the master; this pack removed: nothing left, and nothing written to the scratch LOCALAPPDATA.
+  Not installed on the live game (the user's game still has the two videos from the tank packs' earlier versions) and not seen in the running game.
