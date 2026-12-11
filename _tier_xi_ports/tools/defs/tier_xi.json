@@ -36,10 +36,13 @@
   "nations": {
     "china": {
       "vehicles": {
-        "Ch67_BZ_79": "Ch41_WZ_111_5A",
+        "Ch67_BZ_79": "Ch48_BZ_75",
         "Ch70_PTZ_78": "Ch38_WZ113G_FT",
         "Ch71_WZ_219": "Ch29_Type_62C_prot"
       },
+      "parents_from": [
+        "_techtree_filler2_ports/payload/res_mods/0.9.22.0.1/scripts/item_defs/vehicles/china"
+      ],
       "template_nations": [
         "china",
         "ussr",
@@ -107,8 +110,11 @@
         "G187_Taschenratte": "G42_Maus",
         "G188_LeKpz_Borkenkafer": "G125_Spz_57_Rh",
         "G189_Hirschkafer": "G121_Grille_15_L63",
-        "G197_Pz_Kpfw_Neu": "G56_E-100"
+        "G197_Pz_Kpfw_Neu": "G198_Kampfpanzer_67"
       },
+      "parents_from": [
+        "_techtree_filler2_ports/payload/res_mods/0.9.22.0.1/scripts/item_defs/vehicles/germany"
+      ],
       "template_nations": [
         "germany",
         "usa",
@@ -199,9 +205,12 @@
         "A179_Black_Rock": null,
         "A182_T803": "A69_T110E5",
         "A183_XM69_Hacker": "A120_M48A5",
-        "A191_Ares_90_C": "A120_M48A5",
+        "A191_Ares_90_C": "A189_Ares_90",
         "A195_Gorilla": "A83_T110E4"
       },
+      "parents_from": [
+        "_techtree_filler2_ports/payload/res_mods/0.9.22.0.1/scripts/item_defs/vehicles/usa"
+      ],
       "template_nations": [
         "usa",
         "uk",

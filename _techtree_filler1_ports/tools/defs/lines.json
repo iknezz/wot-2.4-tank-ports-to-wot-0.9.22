@@ -11,7 +11,9 @@
       "extra_shell_automat_reloading_115_152": "reload_automat_reloading_115_152",
       "twingun_reload115_152": "reload115_152",
       "chargeable_burst_reload115_152": "reload115_152",
-      "reload_autoshoot_reloading_85_107": "reload_automat_reloading_85_107"
+      "reload_autoshoot_reloading_85_107": "reload_automat_reloading_85_107",
+      "dualgun_reload85_107": "reload85_107",
+      "reload_autoshoot_reloading_50_75": "reload_automat_reloading_50_75"
     },
     "wwsoundPC": {
       "eng_mtu_mb_838_PC": "eng_v55_pc",
@@ -22,7 +24,10 @@
       "shot_small_auto": "shot_auto",
       "mainAPCR1": "mainAPCR",
       "mainArmorPiercing1": "mainArmorPiercing",
-      "mainHighExplosive1": "mainHighExplosive"
+      "mainHighExplosive1": "mainHighExplosive",
+      "mediumAPCR1": "mediumAPCR",
+      "mediumArmorPiercing1": "mediumArmorPiercing",
+      "mediumHighExplosive1": "mediumHighExplosive"
     },
     "wwsoundNPC": {
       "eng_mtu_mb_838_NPC": "eng_v55_npc",
@@ -35,12 +40,39 @@
   "unlock_sample": "ussr/R151_Object_257_2",
   "nations": {
     "czech": {
-      "line": "heavy tanks",
+      "line": "heavy tanks and premium tanks",
       "vehicles": {
         "Cz19_Vz_44_1": "Cz08_T_25",
         "Cz18_TNH_105_1000": "Cz19_Vz_44_1",
         "Cz16_TNH_T_vz51": "Cz18_TNH_105_1000",
-        "Cz17_Vz_55": "Cz16_TNH_T_vz51"
+        "Cz17_Vz_55": "Cz16_TNH_T_vz51",
+        "Cz29_Pzw_39": null,
+        "Cz22_Skoda_T_15A": null,
+        "Cz15_Skoda_T-45_Prem": null,
+        "Cz14_Skoda_T-56": null,
+        "Cz14_Skoda_T-56_WT24_3Dst": null,
+        "Cz13_T_27": null,
+        "Cz20_ShPTK_TVP_100_mm": null,
+        "Cz20_ShPTK_TVP_100_mm_CO": null,
+        "Cz33_Vz_68_Squall": null,
+        "Cz38_SZDV_vz50": null,
+        "Cz35_T56_G": null,
+        "Cz30_TBT": null,
+        "Cz32_Vz_58_Koncept": null,
+        "Cz39_STMP_Vz_62_Jasan": null,
+        "Cz37_SDT_58_Vlkodav": null,
+        "Cz43_Ogar": null,
+        "Cz17_Vz_55_CN": null,
+        "Cz21_Vz_60S_Dravec": null,
+        "Cz40_DBV_152": null
+      },
+      "styles": {
+        "Cz14_Skoda_T-56_WT24_3Dst": "Cz14_Skoda_T-56_WT24_3Dst",
+        "Cz20_ShPTK_TVP_100_mm_CO": "Cz20_ShPTK_TVP_100_mm_CO_3DSt",
+        "Cz17_Vz_55_CN": "Cz17_Vz_55_OCN_3DSt"
+      },
+      "layouts": {
+        "Cz38_SZDV_vz50": "uk:GB71_AT_15A"
       },
       "template_nations": [
         "czech",
@@ -56,8 +88,7 @@
       ],
       "templates": {},
       "vehids": {},
-      "replace": {},
-      "layouts": {}
+      "replace": {}
     },
     "japan": {
       "line": "tank destroyers and heavy tanks line 2",
@@ -100,11 +131,24 @@
       "replace": {}
     },
     "sweden": {
-      "line": "medium tanks (UDES)",
+      "line": "medium tanks (UDES) and premium tanks",
       "vehicles": {
         "S29_UDES_14_5": "S13_Leo",
         "S27_UDES_16": "S29_UDES_14_5",
-        "S28_UDES_15_16": "S27_UDES_16"
+        "S28_UDES_15_16": "S27_UDES_16",
+        "S34_Lago_M38": null,
+        "S39_Strv_m31": null,
+        "S25_EMIL_51": null,
+        "S32_Bofors_Tornvagn": null,
+        "S26_Lansen_C": null,
+        "S35_Stridsyxa": null,
+        "S33_Latt_Stridsfordon_120": null,
+        "S37_Ambassador": null,
+        "S30_UDES_03_Alt_3": null,
+        "S31_Strv_K": null
+      },
+      "layouts": {
+        "S33_Latt_Stridsfordon_120": "uk:GB71_AT_15A"
       },
       "template_nations": [
         "sweden",
@@ -120,8 +164,7 @@
       ],
       "templates": {},
       "vehids": {},
-      "replace": {},
-      "layouts": {}
+      "replace": {}
     }
   }
 }

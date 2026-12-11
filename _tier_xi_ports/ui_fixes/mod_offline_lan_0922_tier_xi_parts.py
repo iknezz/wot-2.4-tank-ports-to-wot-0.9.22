@@ -172,6 +172,7 @@ class PodController(object):
         self.close_at = None
         self.shots = 0
         self.timed = False
+        self.driven = False
         self.animated = False
         self.angle = 0.0
         self.pose('close', LAYERS['close'][0])
@@ -605,6 +606,8 @@ def on_reload(vehicle_id, time_left, base_time):
     if pod is None or not pod.animated:
         return
     pod.timed = True
+    if pod.driven:
+        return
     gun = vehicle.typeDescriptor.gun
     if int(gun.clip[0]) <= 1:
         return
@@ -634,6 +637,18 @@ def on_shot(vehicle, burst):
         pod.close_at = now + float(gun.reloadTime)
         pod.start('open', now)
         watch(pod)
+
+
+def drive(vehicle_id, up):
+    import BigWorld
+    pod = pod_of(BigWorld.entity(vehicle_id))
+    if pod is None or not pod.animated:
+        return False
+    pod.driven = True
+    pod.timed = True
+    pod.close_at = None
+    pod.start('open' if up else 'close', BigWorld.time())
+    return True
 
 
 def hook_triggers():

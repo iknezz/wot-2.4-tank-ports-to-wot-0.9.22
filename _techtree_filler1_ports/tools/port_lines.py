@@ -52,7 +52,10 @@ def selection(nation, config):
             raise SystemExit('%s is already in 0.9.22' % name)
         if row['level'] > port_nation.MAX_LEVEL:
             raise SystemExit('%s is tier %d in 2.4; tier XI tanks go into _tier_xi_ports' % (name, row['level']))
-        if parent not in config['vehicles'] and parent not in stock:
+        if parent is None:
+            if not row['gold']:
+                raise SystemExit('%s has no research parent but is not a gold tank in 2.4' % name)
+        elif parent not in config['vehicles'] and parent not in stock:
             raise SystemExit('%s: parent %s is neither in this line nor in 0.9.22' % (name, parent))
         chosen.append((name, row))
     chosen.sort(key=lambda item: item[1]['level'])
@@ -157,6 +160,9 @@ def parent_unlocks(nation, config, out, base, sample):
     lines, files = [], []
     ported = config['vehicles']
     for vehicle, parent in ported.items():
+        if parent is None:
+            lines.append('%s: no research parent (premium, sold for gold)' % vehicle)
+            continue
         hint = source_unlock(nation, parent, vehicle)
         if hint is None:
             raise SystemExit('2.4 has no unlock of %s on %s' % (vehicle, parent))
@@ -241,7 +247,7 @@ def port(nation, config, every, signature, stock, need, sample):
     collisions.close()
     unlock_lines, parents = parent_unlocks(nation, config, out, base, sample)
     for entry in plan:
-        entry['parent_file'] = (entry['parent'] + '.xml') if entry['parent'] + '.xml' in parents else None
+        entry['parent_file'] = (entry['parent'] + '.xml') if entry['parent'] and entry['parent'] + '.xml' in parents else None
     print('%s %s: %d vehicle(s) ported' % (nation, config.get('line', 'line'), len(plan)))
     for entry in plan:
         print('  %-26s tier %-2d id %-3d %s %-8d template %s' % (entry['vehicle'], entry['level'], entry['vehid'],

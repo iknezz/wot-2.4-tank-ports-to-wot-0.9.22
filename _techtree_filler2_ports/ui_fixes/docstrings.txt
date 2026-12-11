@@ -1,0 +1,55 @@
+UI fixes for the offline LAN mod, as carried by this bundle (copied 2026-12-11 from _tank_ports\ui_fixes\docstrings.txt)
+
+Small res_mods add-ons that correct the offline mod's interface without rebuilding its .wotmod (the launcher checks that package's files). The two mod_*.py files here are byte-identical copies of the game folder's _ui_fixes and of the other bundles' ui_fixes folders (every bundle carries them, so any bundle alone brings them). tools\refresh_payload.py compiles each with Python 2.7 into payload\res_mods\0.9.22.0.1\scripts\client\gui\mods\ as a .pyc, from a copy whose time is set to a fixed date, so every bundle builds the same bytes and the shared installer keeps one file. The 0.9.22 mod loader imports every mod_*.pyc there and calls its init().
+Change them in _ui_fixes, copy them here and into the other bundles, then run refresh_payload.py and the install script of each installed bundle. Removing the last bundle removes them. What follows is _tank_ports' description; "this bundle" there means _tank_ports, and "the four packs" means the four packs of 2026-12-10, before this bundle.
+
+mod_offline_lan_0922_store_layout.py
+  The problem: in Store and Depot the open filter panel (Vehicles) was cut off at the bottom, and its last checkbox, "Rented vehicles", was drawn underneath the "Modules" header.
+  The cause: the offline mod's lobby.swf adds a seventh category (offlineStyles, shown as 风格化) to FITTING_TYPES.STORE_SLOTS; the stock list has six. Accordion.drawLayout (lobby.swf) gives the open panel what is left of the menu's height after every header row (height - margin/2 - paddingTop - paddingBottom - rows*rowHeight - (rows-1)*gap). The menu's height is authored for six rows, so the seventh header takes one row (rowHeight + gap, 37 px) away from the panel.
+  The fix: make the menu taller by one row per category above six. UIComponent.height returns the stored _height and its setter calls setSize, which invalidates the size, so the Accordion lays itself out again on the next frame.
+
+  Constants (lines 3-6): log prefix, the stock category count, the marker attribute that shows a method is already wrapped, and the state: installed flag, the authored menu height per store ('shop', 'inventory'), and whether the one log line was written.
+  log (line 9): writes to the client log (python.log for a direct start, offline-player-python.log for a launcher start).
+  fit_menu (line 16): does nothing until Flash is ready or while the menu has no categories. The first height seen for a store is kept as its authored height (line 25); nothing else changes that height, so the first one seen is always the untouched one, even if Flash reuses a cached form. The target is that height plus one row per extra category, read from the menu's own rowHeight and gap. The height is only written when it differs, so repeated calls change nothing. The first change is logged once.
+  _wrap (line 34): replaces a StoreComponentMeta method with one that calls the original and then fit_menu. A failure in fit_menu is logged once and never reaches the store. The marker stops a second wrap.
+  install (line 54): wraps as_initFiltersDataS (Flash builds the category list there, in StoreComponent.initMenu) and as_setFilterOptionsS (sent whenever a panel's filters are filled). Shop, Inventory and the offline mod's BondShop (Offers tab) all reach these through StoreComponentMeta, so one wrap covers them.
+  init, fini (lines 64-72): entry points the mod loader calls. init catches every error.
+
+mod_offline_lan_0922_ping_cooldown.py
+  The problem: a minimap ping or a command-wheel order sent soon after another one showed 'Error running the command "..."' in red.
+  The cause: the LAN server (lan_battle_server.submit_team_command) refuses a command that bots would answer for 10 seconds after the last one they answered (TEAM_COMMAND_COOLDOWN_TICKS) and says so in its acknowledgement (accepted false, code 'cooldown'). BattleRuntime.on_team_command_ack passes on only the accepted flag, and tactical_radio.BattleRadioAdapter._publish_response turns every refusal into the stock GENERIC_ERROR.
+  The fix: a 'cooldown' refusal is published as the stock IN_COOLDOWN error, so the client's own BattleChatCommandHandler._onResponseFailure builds _BattleCommandCoolDownError and shows 'Command "..." suspended for N s.' (messenger.mo, client/error/commandInCooldown/limited). N is the time left of the server's 10 seconds, not the command's stock period. Other refusals keep the generic text.
+
+  Constants (lines 4-9): log prefix, the server's cooldown in seconds, its refusal code, the module name of the battle runtime, the wrap marker, and the state: installed flag, the client time at which the server accepts again, the seconds left while a refusal is being published (None otherwise), and whether the runtime hook was logged.
+  log (line 12): writes to the client log.
+  _now (line 19): BigWorld.time(), imported late so the file loads outside the client.
+  remaining (line 24): whole seconds until the server accepts again, between 1 and 10; 10 when no accepted command was seen in this battle.
+  _hooked, _mark (lines 31-37): mark wrapped functions so nothing is wrapped twice.
+  hook_runtime (line 40): wraps BattleRuntime.on_team_command_ack. For a 'cooldown' refusal it holds the seconds left in the state while the original runs (the whole path down to the chat message is synchronous) and clears it afterwards. After an accepted acknowledgement that names bots and that the original took as current, it sets the accept-again time; the server starts its cooldown under the same condition.
+  hook_radio (line 69): wraps BattleRadioAdapter. __init__ (one adapter per battle avatar) resets the accept-again time and hooks the battle runtime through sys.modules: that module is large and is only loaded by the offline mod itself, so the add-on never imports it. _publish_response sends IN_COOLDOWN instead of GENERIC_ERROR while a cooldown refusal is being published, and is the original otherwise.
+  hook_error (line 95): wraps _BattleCommandCoolDownError.__init__ to put the seconds left into _coolDown while a refusal is being published. The client's own local cooldown messages are built outside that window and keep their stock period.
+  install (line 107): takes IN_COOLDOWN from messenger_common_chat2.MESSENGER_ERRORS and installs the error and radio hooks.
+  init, fini (lines 119-127): entry points the mod loader calls. init catches every error.
+
+Checked 2026-12-07
+  Python 2.7 tests with stub client modules. Store layout: a 7-row menu grows once by rowHeight + gap, a 6-row menu and a view without Flash are left alone, a reused menu is not grown twice. Ping cooldown, with the offline mod's real tactical_radio.py: 3.2 s after an answered command a 'cooldown' refusal reads "suspended for 7 s.", another refusal code keeps the generic error, the count never goes below 1, a new battle starts at 10, an accepted command without bots or from a stale round starts no cooldown.
+  Not yet seen in the running game.
+
+WoT 0.9.22 UI Fixes (res_mods files, added 2026-12-10)
+  The user's "WoT 0.9.22 UI Fixes.zip" (130 files under res_mods\0.9.22.0.1, dated 2026-12-10) gives the Chinese 0.9.22 client the Wargaming look. User's request: "implement WoT 0.9.22 UI Fixes to live game and all of the 4 port packs in its ui fixes". The files are kept once in the game folder's _ui_fixes\res_mods\0.9.22.0.1; each pack's tools\ui_fix_files.py (the same file in all four packs, see tools\docstrings.txt) puts them into the pack's payload when refresh_payload.py runs, and ui_fixes\res_mods_files.txt in each pack lists what its payload got (SHA-1, path, copied / merged / nations). The live game got them by reinstalling the four packs.
+  What the files do (compared with this game folder's own res):
+  - gui\flash\video\_login.usm (254 MB), logo_all.usm, gui\flash\logos.swf, gui\scaleform\logos.swf: the login video and the logo files.
+  - gui\maps\login\back_*_without_sparks.png (13): the login backgrounds with the emblem on the tank that the Chinese client blanks out.
+  - gui\gui_settings.xml: the stock settings as text, with nations_order usa germany ussr uk france japan china czech sweden (the stock one starts with china and ussr; gui\__init__ adds every nation missing from the list after it in nations.AVAILABLE_NAMES order, so Poland and Italy follow) and an empty compulsoryIntroVideos list (the stock one plays video/healtyannouncement.usm at start).
+  - gui\flash\techtree\tree-shared.xml: the same nation order for the tech tree; the packs keep it, with Poland and Italy after Sweden.
+  - gui\flash\fontconfig.xml: the same font table as the stock packed file, as text.
+  - gui\maps\icons\marksOnGun\180x180 and 67x71 (60 pictures, the nine stock nations and Poland): mark of excellence pictures with the flags the Chinese client censors.
+  - gui\flash\FlagsLib.swf, gui\maps\icons\filters\nations and nationsMedium (9 each), gui\maps\icons\nations\*_131x31.png (9), gui\maps\vehicles\decals (11), gui\maps\loading_award.png: in this game folder byte for byte the gui.pkg files already (this gui.pkg has them); other installs need them. FlagsLib.swf in _ui_fixes\res_mods is the UI fix file with the Italy frames of _techtree_ports\tools\build_flags.py (why: tools\docstrings.txt, ui_fix_files.py).
+  - text\lc_messages: artefacts, dialogs, menu, nations, tooltips and the china, france, gb, usa and ussr vehicle .mo files, the same English texts as this game folder's res\text, except menu.mo's 'copy' (the login screen's copyright line): "(c) 2009-2018 Wargaming.net. All rights reserved." in place of "(c) 2026-2026 ProjectHillClimb. All rights reserved.". A pack that has its own copy of one of these merges the UI fix entries into it.
+  Checked 2026-12-10: after reinstalling the four packs the live res_mods holds all 130 files, 119 byte for byte the UI fix ones and 11 merged (tree-shared.xml with 11 nations in the UI fix order; menu.mo with 1755 strings, the Wargaming copyright and Tier XI; the other .mo files with the packs' added names). Not yet seen in the running game.
+
+res_mods_files.txt
+  Written by tools\ui_fix_files.py on every refresh: one line per UI Fixes file this payload carries, its SHA-1, its path and how it got there. In this bundle (2026-12-11) 126 are "copied" and 2 "merged" (china_vehicles.mo and usa_vehicles.mo, which this bundle has its own copies of); 128 in all, the two videos left out (res_mods_skip.txt below).
+
+res_mods_skip.txt (added 2026-12-11, user: "leaving out the UI Fixes videos in filler 2 rar")
+  One line, gui/flash/video/*.usm, the same file as _tier_xi_ports': tools\ui_fix_files.py leaves _login.usm (254 MB) and logo_all.usm (9.4 MB) out of the payload. This bundle needs _techtree_filler1_ports (requires.txt), which brings both, and the shared installer keeps the copy the other installed bundles list, so the game still has them; the archive is about 260 MB smaller.

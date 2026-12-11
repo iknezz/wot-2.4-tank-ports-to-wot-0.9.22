@@ -3,6 +3,7 @@ gui/maps/icons/vehicle/small/usa-A191_Ares_90_C.png
 gui/maps/icons/vehicle/usa-A191_Ares_90_C.png
 scripts/client/gui/mods/ported_vehicles/A191_Ares_90_C.json
 scripts/item_defs/vehicles/usa/A120_M48A5.xml
+scripts/item_defs/vehicles/usa/A189_Ares_90.xml
 scripts/item_defs/vehicles/usa/A191_Ares_90_C.xml
 scripts/item_defs/vehicles/usa/A69_T110E5.xml
 scripts/item_defs/vehicles/usa/A83_T110E4.xml

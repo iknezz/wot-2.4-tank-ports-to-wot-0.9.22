@@ -7,11 +7,12 @@ Every tier XI tank, converted for WoT 0.9.22 HD with the offline LAN mod (org.co
 
 This bundle needs "WOT 2.4 Tech Tree Ports to WOT 0.9.22" (folder _techtree_ports): the Italian and Polish tier XI tanks come from its Progetto M40 mod. 65 and CS-63, and Italy itself is in that bundle. Install that one first; this installer refuses to run without it (see Install). _techtree_ports works without this bundle and then has no tier XI.
 It also needs "WOT 2.4 Tech Tree Filler 1 Ports to WOT 0.9.22" (folder _techtree_filler1_ports): the Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 are researched from its Vz. 55, Ho-Ri 3, Type 71 and UDES 15/16, their tier X in 2.4 (since 2026-12-11; before, from the TVP T 50/51, the Type 5 Heavy for both Japanese tanks, and the Kranvagn). Install it before this bundle too; it works without this bundle.
+And it needs "WOT 2.4 Tech Tree Filler 2 Ports to WOT 0.9.22" (folder _techtree_filler2_ports): the Pz.Kpfw. Neu, the Ares 90 C and the BZ-79 are researched from its Kampfpanzer 67, Ares 90 and BZ-75, their tier X in 2.4 (since the end of 2026-12-11; before, from the E 100, the M48A5 Patton and the WZ-111 model 5A). Install it after Filler 1 and before this bundle; it works without this bundle.
 It also works together with "WOT 2.4 Tank Ports to WOT 0.9.22" (folder _tank_ports) and "WOT 0.9.1 Retro Ports to WoT 0.9.22" (folder _retro_ports), in any order.
 
 Tanks in this bundle
 --------------------
-Every tier XI tank costs 7,400,000 credits and is researched with 325,000 XP from its tier X (2.4's values; the Black Rock stays a premium at 25,000 gold). Where 2.4 researches a tank from a tank 0.9.22 does not have, and for every Lesta tank (Lesta researches none of them), a tier X of the same nation and kind was chosen; where that tier X already led to a tier XI, the new one sits in the cell beside it, so the tier X leads to both. The Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 have their 2.4 tier X again since 2026-12-11, the Vz. 55, the Ho-Ri 3, the Type 71 and the UDES 15/16 of _techtree_filler1_ports.
+Every tier XI tank costs 7,400,000 credits and is researched with 325,000 XP from its tier X (2.4's values; the Black Rock stays a premium at 25,000 gold). Where 2.4 researches a tank from a tank 0.9.22 does not have, and for every Lesta tank (Lesta researches none of them), a tier X of the same nation and kind was chosen; where that tier X already led to a tier XI, the new one sits in the cell beside it, so the tier X leads to both. The Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 have their 2.4 tier X again since 2026-12-11, the Vz. 55, the Ho-Ri 3, the Type 71 and the UDES 15/16 of _techtree_filler1_ports, and the Pz.Kpfw. Neu, the Ares 90 C and the BZ-79 since the end of that day, the Kampfpanzer 67, the Ares 90 and the BZ-75 of _techtree_filler2_ports.
 Mechanics 0.9.22 does not have are left out or turned into the nearest thing it has; each tank's note says what.
 
 USSR
@@ -35,24 +36,24 @@ USSR
 Germany
   Leopard 120 Verbessert       medium          7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Leopard 1
-      tree: row 9, column 13
+      tree: row 10, column 13
   Taschenratte                 heavy           7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Maus
       tree: row 6, column 13
       fires one of its guns (2.4's multi-gun turret left out)
   leKpz Borkenkafer            light           7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Rheinmetall Panzerwagen
-      tree: row 10, column 13
+      tree: row 11, column 13
   Hirschkafer                  tank destroyer  7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Grille 15
       tree: row 3, column 13
   Pz.Kpfw. Neu                 heavy           7,400,000 credits  sells for 3,700,000 credits
-      research: 325,000 XP from the E 100
+      research: 325,000 XP from the Kampfpanzer 67 (_techtree_filler2_ports)
       tree: row 7, column 13
       no siege mode, no shell switching (2.4 mechanics left out)
   Atomic Panzer                medium          7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the E 50 Ausf. M
-      tree: row 8, column 13
+      tree: row 9, column 13
       from the Lesta client (model, armour, values; texts translated into English)
   Eisbar                       heavy           7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Pz.Kpfw. VII
@@ -84,7 +85,7 @@ USA
       research: 325,000 XP from the M48A5 Patton
       tree: row 6, column 11
   Ares 90 C                    medium          7,400,000 credits  sells for 3,700,000 credits
-      research: 325,000 XP from the M48A5 Patton
+      research: 325,000 XP from the Ares 90 (_techtree_filler2_ports)
       tree: row 7, column 11
       autocannon: clip of 13 shells at 200 a minute, 20.3 s reload (2.4 fires until the gun overheats, which 0.9.22 cannot do; 13 shells is how many it fires before overheating, 20.3 s how long it takes to cool down)
   Gorilla                      tank destroyer  7,400,000 credits  sells for 3,700,000 credits
@@ -98,8 +99,8 @@ USA
 
 China
   BZ-79                        heavy           7,400,000 credits  sells for 3,700,000 credits
-      research: 325,000 XP from the WZ-111 model 5A
-      tree: row 5, column 11
+      research: 325,000 XP from the BZ-75 (_techtree_filler2_ports)
+      tree: row 7, column 11
   PTZ-78                       tank destroyer  7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the WZ-113G FT
       tree: row 1, column 11
@@ -111,8 +112,11 @@ France
   AS-XX 40 t                   medium          7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Bat.-Châtillon 25 t
       tree: row 5, column 11
-      clip 5 shells / 33 s; 2.4's faster reload while standing still and its controllable reload left out
-      the loader pod on the hull rear swings up while the clip reloads and folds down when it is full, painted like the hull (2.4's animation; on other players' and bots' tanks it opens after the last shell of the clip)
+      clip 5 shells / 33 s; 2.4's faster reload while standing still left out
+      your own AS-XX loads its clip one shell at a time (since 2026-12-11, seen working in the game): each shell takes a fifth of the reload time (6.33 s with a 100 % crew, the commander's bonus included; 6.6 s on paper), and the shell count in the clip goes up as each one is in; it cannot fire while loading, as with any clip reload
+      C while loading stops the loader and keeps the shells loaded so far, ready to fire (before the first shell is in, C does nothing); C with the loader stopped and the clip part-filled loads only the missing shells; an empty clip starts loading by itself
+      while loading, the turret turns straight ahead and the gun goes level at their normal speed, and they stay there until the loading stops or ends; then they go back to where you aim
+      the loader pod on the hull rear swings up while it loads and folds down when it stops or is full, painted like the hull (2.4's animation; on other players' and bots' tanks, which keep the plain clip reload, it opens after the last shell of the clip)
   AMX 67 Imbattable            heavy           7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the AMX 50 B
       tree: row 4, column 11
@@ -200,40 +204,40 @@ Tier XI
 Where they are in the tech tree
 -------------------------------
   The tier XI column is column 11 in most trees, 13 in the German tree and 14 in the Soviet one (their tier X tanks are in columns 12 and 13). Each tank's row is in the list above.
-  Two or three tier XI tanks from one tier X sit next to each other, with a straight line to one and a slanted line to the others: IS-7 (Object 279, KR-1), Maus (Taschenratte, Mausekonig), Grille 15 (Hirschkafer, JgPz VII WaldKatze), M48A5 Patton (XM69 Hacker, Ares 90 C, MBT Revised V E2), AMX M4 mle. 54 (Fauteur, ARL Projet F), Super Conqueror (FV4025 Contriver, Champion), FV217 Badger (AT-FV230 Breaker, Albion). The Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 sit right of their tier X, the Vz. 55, the Ho-Ri 3, the Type 71 and the UDES 15/16, at the ends of the Czech heavy, Japanese tank destroyer, second Japanese heavy and Swedish UDES lines of _techtree_filler1_ports (whose Japanese tree has the light tanks below the medium tanks, so no lines cross).
-  In the German tree the Grille 15 and the Jagdpanzer E 100 sit one row lower than in stock (rows 3 and 4), as "WOT 0.9.1 Retro Ports to WoT 0.9.22" places them, so the two bundles agree. The Object 432U's line runs behind the Object 140, because every row of the Soviet tier X column holds a tank.
+  Two or three tier XI tanks from one tier X sit next to each other, with a straight line to one and a slanted line to the others: IS-7 (Object 279, KR-1), Maus (Taschenratte, Mausekonig), Grille 15 (Hirschkafer, JgPz VII WaldKatze), M48A5 Patton (XM69 Hacker, MBT Revised V E2), AMX M4 mle. 54 (Fauteur, ARL Projet F), Super Conqueror (FV4025 Contriver, Champion), FV217 Badger (AT-FV230 Breaker, Albion). The Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 sit right of their tier X, the Vz. 55, the Ho-Ri 3, the Type 71 and the UDES 15/16, at the ends of the Czech heavy, Japanese tank destroyer, second Japanese heavy and Swedish UDES lines of _techtree_filler1_ports (whose Japanese tree has the light tanks below the medium tanks, so no lines cross). The Pz.Kpfw. Neu, the Ares 90 C and the BZ-79 sit right of the Kampfpanzer 67, the Ares 90 and the BZ-75, at the ends of the German Pz.Kpfw. 55, American Ares and Chinese BZ lines of _techtree_filler2_ports; the American, Chinese, Czechoslovak and German trees here start from that bundle's, so they hold all its tanks.
+  In the German tree the Grille 15 and the Jagdpanzer E 100 sit one row lower than in stock (rows 3 and 4), as "WOT 0.9.1 Retro Ports to WoT 0.9.22" places them, so the bundles agree; and since _techtree_filler2_ports every tank from row 7 down sits one row lower than in stock, to make room for its Pz.Kpfw. 55 line right under the Tiger I (row 7), so the tier XI tanks beside the E 50 Ausf. M, the Leopard 1 and the Rheinmetall Panzerwagen moved down with them. The Object 432U's line runs behind the Object 140, because every row of the Soviet tier X column holds a tank.
   The places are set in tools\tree_layout.json; to move a tank, change it there, run tools\refresh_payload.py and install again.
 
 Needs
 -----
   WoT 0.9.22 HD with the offline LAN mod 1.1.3 in mods\0.9.22.0.1.
-  _techtree_ports and _techtree_filler1_ports installed (the installer checks).
+  _techtree_ports, _techtree_filler1_ports and _techtree_filler2_ports installed (the installer checks).
   Without the offline mod the tanks still load, but they have no price and get no styles.
 
 Install
 -------
   1. Close the game and the offline launcher.
-  2. Extract this archive, "WOT 2.4 Tech Tree Ports to WOT 0.9.22" and "WOT 2.4 Tech Tree Filler 1 Ports to WOT 0.9.22" into the game folder, so that _techtree_ports, _techtree_filler1_ports and _tier_xi_ports sit next to WorldOfTanks.exe.
-  3. Install _techtree_ports and _techtree_filler1_ports first, if they are not installed yet: right-click _techtree_ports\install_techtree_ports.ps1 and choose "Run with PowerShell", then the same with _techtree_filler1_ports\install_techtree_filler1_ports.ps1.
+  2. Extract this archive, "WOT 2.4 Tech Tree Ports to WOT 0.9.22", "WOT 2.4 Tech Tree Filler 1 Ports to WOT 0.9.22" and "WOT 2.4 Tech Tree Filler 2 Ports to WOT 0.9.22" into the game folder, so that _techtree_ports, _techtree_filler1_ports, _techtree_filler2_ports and _tier_xi_ports sit next to WorldOfTanks.exe.
+  3. Install _techtree_ports, _techtree_filler1_ports and _techtree_filler2_ports first, if they are not installed yet: right-click _techtree_ports\install_techtree_ports.ps1 and choose "Run with PowerShell", then the same with _techtree_filler1_ports\install_techtree_filler1_ports.ps1 and _techtree_filler2_ports\install_techtree_filler2_ports.ps1.
   4. Then install this bundle the same way, or from a PowerShell window:
        powershell -ExecutionPolicy Bypass -File "_tier_xi_ports\install_tier_xi_ports.ps1"
      For a game in another folder, add -GameDir "D:\path\to\game".
-     Without _techtree_ports or _techtree_filler1_ports it stops with "tier_xi_ports needs techtree_ports installed first" (or techtree_filler1_ports) and changes nothing.
+     Without _techtree_ports, _techtree_filler1_ports or _techtree_filler2_ports it stops with "tier_xi_ports needs techtree_ports installed first" (or techtree_filler1_ports, techtree_filler2_ports) and changes nothing.
      It ends by naming the LAN server it set up for bots ("The LAN server in ... loads the bot rows of ported tanks"). If it says instead that it did not find one, start the offline launcher once, close it, and run the installer again.
   5. Start the game through the offline launcher as usual.
 
-  Reinstalling _techtree_ports later is fine: this bundle's files still win where both bring one (the Progetto M40 mod. 65 and CS-63 files, which here hold the research lines to the CAV mod. 71 and CS-67 Szakal). The same goes for reinstalling _techtree_filler1_ports: this bundle's Vz. 55, Ho-Ri 3, Type 71 and UDES 15/16 files, with the research lines to the Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111, still win.
+  Reinstalling _techtree_ports later is fine: this bundle's files still win where both bring one (the Progetto M40 mod. 65 and CS-63 files, which here hold the research lines to the CAV mod. 71 and CS-67 Szakal). The same goes for reinstalling _techtree_filler1_ports: this bundle's Vz. 55, Ho-Ri 3, Type 71 and UDES 15/16 files, with the research lines to the Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111, still win; and for reinstalling _techtree_filler2_ports, whose Kampfpanzer 67, Ares 90 and BZ-75 files here hold the research lines to the Pz.Kpfw. Neu, the Ares 90 C and the BZ-79.
   The installer keeps its bookkeeping in a folder _ported_mods next to WorldOfTanks.exe. Leave it alone; it goes away when the last bundle is removed.
   If another mod already put a file the bundle needs there, the installer keeps a copy in _ported_mods\stock and puts it back when the bundle is removed. The bundle's lobby.swf is a copy of the offline mod's file, made for offline mod 1.1.3. After updating the offline mod, run tools\refresh_payload.py and install this bundle again.
 
 Remove
 ------
   Close the game, then run _tier_xi_ports\remove_tier_xi_ports.ps1 the same way. Every file the bundle installed is deleted (or goes back to what the other installed bundles bring), files of other mods are put back, the tier X tanks lead to nothing new again and the tier XI is gone. Saves need no change: the offline mod drops vehicles the game no longer knows.
-  To remove _techtree_ports or _techtree_filler1_ports, remove this bundle first: while it is installed, their removers refuse and say so.
+  To remove _techtree_ports, _techtree_filler1_ports or _techtree_filler2_ports, remove this bundle first: while it is installed, their removers refuse and say so.
 
 With the other bundles
 ----------------------
-  All six bundles use the same installer, ported_mods_engine.ps1 (the same file in each). A file several bundles bring the same is put there once; a file each changes in its own way (list.xml, components and texts of a nation, the tech trees, the battle icon atlases, the menu and tooltip texts) is merged so it holds the entries of all of them. Where two bundles bring different versions of one file, the bundle that needs the other wins; otherwise the one installed last.
+  All seven bundles use the same installer, ported_mods_engine.ps1 (the same file in each). A file several bundles bring the same is put there once; a file each changes in its own way (list.xml, components and texts of a nation, the tech trees, the battle icon atlases, the menu and tooltip texts) is merged so it holds the entries of all of them. Where two bundles bring different versions of one file, the bundle that needs the other wins; otherwise the one installed last.
 
 In the game
 -----------
@@ -256,11 +260,11 @@ What else is in here
 --------------------
   PORTING_STEPS.txt   How the tanks were ported and how the tier XI was added, step by step: to build them again or to add another tier XI tank from 2.4 or Lesta.
   docstrings.txt      What the bundle's files do.
-  requires.txt        The bundles this one needs (techtree_ports, techtree_filler1_ports); the installer reads it.
+  requires.txt        The bundles this one needs (techtree_ports, techtree_filler1_ports, techtree_filler2_ports); the installer reads it.
   install_tier_xi_ports.ps1, remove_tier_xi_ports.ps1   Install and remove this bundle.
-  ported_mods_engine.ps1   The installer all six bundles share.
+  ported_mods_engine.ps1   The installer all seven bundles share.
   addon\              Source of the add-on (Python 2.7), the same as in the other bundles.
-  ui_fixes\           Source of the interface fixes (Python 2.7): the two shared with the other bundles, and this bundle's tier XI fix and its fix for the moving parts (AS XX 40 t loader pod, CAV mod. 71 crest).
+  ui_fixes\           Source of the interface fixes (Python 2.7): the two shared with the other bundles, and this bundle's tier XI fix, its fix for the moving parts (AS XX 40 t loader pod, CAV mod. 71 crest) and the AS XX 40 t's shell-by-shell loading.
   ui_fixes\res_mods_skip.txt   The UI Fixes files this pack leaves out (the two videos, which New Nations brings).
   ui_fixes\res_mods_files.txt  The 128 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos), and how each got there (copied, or merged with the pack's own .mo texts or nation list). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).

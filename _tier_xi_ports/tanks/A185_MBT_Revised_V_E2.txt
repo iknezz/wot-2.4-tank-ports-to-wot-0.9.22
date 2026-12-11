@@ -4,6 +4,7 @@ gui/maps/icons/vehicle/usa-A185_MBT_Revised_V_E2.png
 scripts/client/gui/mods/ported_vehicles/A185_MBT_Revised_V_E2.json
 scripts/item_defs/vehicles/usa/A120_M48A5.xml
 scripts/item_defs/vehicles/usa/A185_MBT_Revised_V_E2.xml
+scripts/item_defs/vehicles/usa/A189_Ares_90.xml
 scripts/item_defs/vehicles/usa/A69_T110E5.xml
 scripts/item_defs/vehicles/usa/A83_T110E4.xml
 scripts/item_defs/vehicles/usa/components/chassis.xml

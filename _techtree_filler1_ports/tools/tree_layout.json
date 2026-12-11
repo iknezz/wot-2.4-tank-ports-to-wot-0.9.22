@@ -4,7 +4,26 @@
       "Cz19_Vz_44_1": [4, 7],
       "Cz18_TNH_105_1000": [4, 8],
       "Cz16_TNH_T_vz51": [4, 9],
-      "Cz17_Vz_55": [4, 10]
+      "Cz17_Vz_55": [4, 10],
+      "Cz29_Pzw_39": [7, 3],
+      "Cz22_Skoda_T_15A": [7, 4],
+      "Cz15_Skoda_T-45_Prem": [7, 7],
+      "Cz14_Skoda_T-56": [7, 8],
+      "Cz14_Skoda_T-56_WT24_3Dst": [8, 8],
+      "Cz13_T_27": [9, 8],
+      "Cz33_Vz_68_Squall": [10, 8],
+      "Cz20_ShPTK_TVP_100_mm": [11, 8],
+      "Cz20_ShPTK_TVP_100_mm_CO": [12, 8],
+      "Cz38_SZDV_vz50": [13, 8],
+      "Cz35_T56_G": [7, 9],
+      "Cz30_TBT": [8, 9],
+      "Cz32_Vz_58_Koncept": [9, 9],
+      "Cz39_STMP_Vz_62_Jasan": [10, 9],
+      "Cz37_SDT_58_Vlkodav": [11, 9],
+      "Cz43_Ogar": [12, 9],
+      "Cz17_Vz_55_CN": [7, 10],
+      "Cz21_Vz_60S_Dravec": [8, 10],
+      "Cz40_DBV_152": [9, 10]
     },
     "lines": {
       "Cz08_T_25": {"Cz19_Vz_44_1": {}},
@@ -55,7 +74,17 @@
     "place": {
       "S29_UDES_14_5": [8, 8],
       "S27_UDES_16": [8, 9],
-      "S28_UDES_15_16": [8, 10]
+      "S28_UDES_15_16": [8, 10],
+      "S34_Lago_M38": [9, 3],
+      "S39_Strv_m31": [10, 3],
+      "S25_EMIL_51": [9, 8],
+      "S32_Bofors_Tornvagn": [10, 8],
+      "S26_Lansen_C": [11, 8],
+      "S35_Stridsyxa": [12, 8],
+      "S31_Strv_K": [9, 9],
+      "S37_Ambassador": [10, 9],
+      "S30_UDES_03_Alt_3": [11, 9],
+      "S33_Latt_Stridsfordon_120": [12, 9]
     },
     "lines": {
       "S13_Leo": {"S29_UDES_14_5": {"line": "H_Diag"}},

@@ -257,6 +257,7 @@ scripts/client/gui/mods/mod_offline_lan_0922_ported_tanks.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_store_layout.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_tier_xi.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_tier_xi_parts.pyc
+scripts/client/gui/mods/mod_offline_lan_0922_tier_xi_reload.pyc
 scripts/client/gui/mods/ported_vehicles/A179_Black_Rock.json
 scripts/client/gui/mods/ported_vehicles/A182_T803.json
 scripts/client/gui/mods/ported_vehicles/A183_XM69_Hacker.json
@@ -297,7 +298,7 @@ scripts/client/gui/mods/ported_vehicles/S41_BV_111.json
 scripts/common/items/vehicles.pyc
 scripts/item_defs/vehicles/china/Ch29_Type_62C_prot.xml
 scripts/item_defs/vehicles/china/Ch38_WZ113G_FT.xml
-scripts/item_defs/vehicles/china/Ch41_WZ_111_5A.xml
+scripts/item_defs/vehicles/china/Ch48_BZ_75.xml
 scripts/item_defs/vehicles/china/Ch67_BZ_79.xml
 scripts/item_defs/vehicles/china/Ch70_PTZ_78.xml
 scripts/item_defs/vehicles/china/Ch71_WZ_219.xml
@@ -352,9 +353,9 @@ scripts/item_defs/vehicles/germany/G188_LeKpz_Borkenkafer.xml
 scripts/item_defs/vehicles/germany/G189_Hirschkafer.xml
 scripts/item_defs/vehicles/germany/G195_Atomic_Panzer.xml
 scripts/item_defs/vehicles/germany/G197_Pz_Kpfw_Neu.xml
+scripts/item_defs/vehicles/germany/G198_Kampfpanzer_67.xml
 scripts/item_defs/vehicles/germany/G203_JgPz_VII_Waldkatze.xml
 scripts/item_defs/vehicles/germany/G42_Maus.xml
-scripts/item_defs/vehicles/germany/G56_E-100.xml
 scripts/item_defs/vehicles/germany/G73_E50_Ausf_M.xml
 scripts/item_defs/vehicles/germany/G89_Leopard1.xml
 scripts/item_defs/vehicles/germany/list.xml
@@ -421,6 +422,7 @@ scripts/item_defs/vehicles/usa/A179_Black_Rock.xml
 scripts/item_defs/vehicles/usa/A182_T803.xml
 scripts/item_defs/vehicles/usa/A183_XM69_Hacker.xml
 scripts/item_defs/vehicles/usa/A185_MBT_Revised_V_E2.xml
+scripts/item_defs/vehicles/usa/A189_Ares_90.xml
 scripts/item_defs/vehicles/usa/A191_Ares_90_C.xml
 scripts/item_defs/vehicles/usa/A195_Gorilla.xml
 scripts/item_defs/vehicles/usa/A69_T110E5.xml

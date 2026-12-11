@@ -4,6 +4,7 @@ gui/maps/icons/vehicle/usa-A183_XM69_Hacker.png
 scripts/client/gui/mods/ported_vehicles/A183_XM69_Hacker.json
 scripts/item_defs/vehicles/usa/A120_M48A5.xml
 scripts/item_defs/vehicles/usa/A183_XM69_Hacker.xml
+scripts/item_defs/vehicles/usa/A189_Ares_90.xml
 scripts/item_defs/vehicles/usa/A69_T110E5.xml
 scripts/item_defs/vehicles/usa/A83_T110E4.xml
 scripts/item_defs/vehicles/usa/components/chassis.xml

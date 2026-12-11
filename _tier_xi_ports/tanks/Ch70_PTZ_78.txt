@@ -4,7 +4,7 @@ gui/maps/icons/vehicle/small/china-Ch70_PTZ_78.png
 scripts/client/gui/mods/ported_vehicles/Ch70_PTZ_78.json
 scripts/item_defs/vehicles/china/Ch29_Type_62C_prot.xml
 scripts/item_defs/vehicles/china/Ch38_WZ113G_FT.xml
-scripts/item_defs/vehicles/china/Ch41_WZ_111_5A.xml
+scripts/item_defs/vehicles/china/Ch48_BZ_75.xml
 scripts/item_defs/vehicles/china/Ch70_PTZ_78.xml
 scripts/item_defs/vehicles/china/components/chassis.xml
 scripts/item_defs/vehicles/china/components/engines.xml

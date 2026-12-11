@@ -1,0 +1,75 @@
+Porting the US, Chinese, Czech Tesak and German Pz.Kpfw. 55 lines and the US and Chinese premium tanks into 0.9.22
+=====================================================================================================================
+
+Set up 2026-12-11 at the user's request: "lets port from "D:\World_of_Tanks_EU" the following lines: fully fill american tech tree lines and all premiums from 2.4 / fully fill chinese tech tree lines and all premiums from 2.4 / Tesak line / put all in "E:\WOT 0.9.22 HD\_techtree_filler2_ports"". The same day: "also add the Pz.Neu line to germans" (step 9), and, asked whether the tier XI Pz.Kpfw. Neu, Ares 90 C and BZ-79 should get their 2.4 parents from this bundle, "Yes, all three" (step 10). Built like _techtree_filler1_ports, with the same tools (tools\docstrings.txt says which are this bundle's own).
+
+What you need
+  Python 3.12 with numpy and Pillow for the tools, Python 2.7 at C:\Python27 for the add-on, the UI fixes and the load tests.
+  WinRAR (C:\Program Files\WinRAR\Rar.exe) for the bundle.
+  The 2.4 client at D:\World_of_Tanks_EU and the 0.9.22 client at E:\WOT 0.9.22 HD, with this folder in it.
+  _techtree_filler1_ports next to this folder (its Czech payload is the base of the Czech files, step 2), _techtree_ports for build\package_index.json (step 1) and the game folder's _ui_fixes\res_mods for the UI Fixes (step 7).
+  The game and the offline launcher closed while files are installed.
+
+Which tanks
+  What 2.4 has and 0.9.22 lacks, from a scratch comparison of 2.4's list.xml with stock 0.9.22 and with every bundle's tanks (no tank of another bundle is ported again here):
+  USA, research tanks: A129_T6_medium (IV) from A03_M3_Stuart; the Yoh heavy line A142_Pawlack_Tank (VI) from A09_T1_hvy, A147_M_II_Y (VII), A139_M_III_Y (VIII), A144_M_VI_Y (IX), A143_M_V_Y (X); the Ares medium line A187_Ares_75 (VIII) from A07_T20, A190_Ares_85 (IX), A189_Ares_90 (X). The parents are 2.4's, all stock 0.9.22 tanks.
+  USA, premium tanks: the 53 US tanks 2.4 prices in gold that neither 0.9.22 nor another bundle has. Left out: copies of stock tanks for 2.4's game modes (names ending _7x7, _FL, _SH, _MapsTraining_*, _NewOnBoarding, _StoryMode*, _cl), A12_T32_M (a 100-gold test copy) and A173_Sherman_Crab (no gold price, notInShop). The MBT-B and AHT-7 are in _tank_ports, the Black Rock, T803, XM69 Hacker, Gorilla and Ares 90 C (tier XI) in _tier_xi_ports.
+  China, research tanks: the BZ heavy line Ch51_BZ_58 (VII) from Ch20_Type58, Ch50_BZ_166 (VIII), Ch49_BZ_68 (IX), Ch48_BZ_75 (X).
+  China, premium tanks: 23, the same way. Left out: the _7x7, _FL and _SH copies, Ch53_T_26_China and Ch41_WZ_111_TEST (100-gold test copies). The 114 SP2, WZ-122-6 F3, BZT-70 and Yongshi are in _tank_ports, the BZ-79, PTZ-78 and WZ-219 (tier XI) in _tier_xi_ports.
+  Czechoslovakia: the Tesak light line Cz23_Skoda_T_17 (VII) from Cz08_T_25, Cz24_Vz_64_Blesk (VIII), Cz28_LPT_67_Selma (IX), Cz34_Vz_71_Tesak (X). The Czech premium tanks are in _techtree_filler1_ports.
+  Germany (step 9): the Pz.Kpfw. 55 line G193_Pz_Kpfw_55 (VIII) from G04_PzVI_Tiger_I, G196_Versuchspanzer_57 (IX), G198_Kampfpanzer_67 (X). Its tier XI, G197_Pz_Kpfw_Neu, is in _tier_xi_ports.
+  The tier XI of the lines (Ares 90 C, BZ-79, Pz.Kpfw. Neu) stays in _tier_xi_ports, which brings the tier XI support; a tier 11 entry here would stop the game at start.
+
+1. Definitions from 2.4 and stock
+   - python -I tools\ex.py build\src24 "D:\World_of_Tanks_EU\res\packages\scripts.pkg" "scripts/item_defs/vehicles" (1,557 files, every nation).
+   - python -I tools\ex.py build\stock "E:\WOT 0.9.22 HD\res\packages\scripts.pkg" "scripts/item_defs/vehicles" (790 files).
+   - python -I tools\ex.py build\tree24 "D:\World_of_Tanks_EU\res\packages\gui.pkg" "gui/flash/techtree" (2.4's tree layouts, read for the places in step 7).
+   - build\package_index.json: a copy of _techtree_ports\build\package_index.json, the index of the 2.4 packages.
+
+2. Settings: tools\defs\lines.json
+   - Per nation the tanks and their 2.4 research parents (null for a premium tank), "styles" for the premium tanks 2.4 sells as a 3D style of another tank, "prices" for the two premium tanks 2.4 does not sell, and for czech "base" (_techtree_filler1_ports' payload vehicle folder, so this bundle's Czech list.xml, components and Skoda T 25 hold that bundle's tanks and unlocks too). tools\docstrings.txt says why each entry is there.
+   - requires.txt names techtree_filler1_ports, because of that Czech base: the engine installs this bundle after it, and refuses without it.
+
+3. 3D style tanks: tools\lines_styles.py
+   - python -I tools\lines_styles.py usa, then china (printout build\styles_run.txt): the 15 "styles" tanks get their style's models as default models, 4 parts each. Run once before step 4; the untouched files stay in build\src24_orig.
+
+4. Port the definitions: tools\port_lines.py
+   - python -I -X utf8 tools\port_lines.py usa, china, czech (printouts build\port_usa_run.txt, build\port_china_run.txt, build\port_czech_run.txt). Each must end with "0 check line(s)".
+   - What to read in the printout: per tank its id, price, template, tags and notes; "unlock left out" (the Ares 90's to the Ares 90 C, the BZ-75's to the BZ-79); "unlock kept" (the T6 Medium's to the T1 Heavy Tank and the M4 Sherman, stock tanks); "shared id" (a module another bundle has under the same name gets that bundle's id: the Chinese radio A_220A); one "research" line per tank.
+   - The runs of 2026-12-11: the T6 Medium from the M3 Stuart's turret D39273 (6,950 XP), the Pawlack Tank from the T1 Heavy Tank's Wright G2X engine (28,550 XP), the Ares 75 from the T20's Ford GAN engine (100,000 XP), the BZ-58 from the Type 58's second turret (56,000 XP), the Skoda T 17 from the Skoda T 25's second turret (50,750 XP, beside _techtree_filler1_ports' Vz. 44-1 on the same turret). The rest of each line from the tank before, as in 2.4.
+   - The first run stopped on premium tanks whose 2.4 list entry has no shortUserString or description; port_lines.py now fills those from the userString (vehicle_list, tools\docstrings.txt).
+
+5. Models: tools\lines_models.py
+   - python -I tools\lines_models.py czech, china and usa, one nation a run (printouts build\models_<nation>_run.txt). Check that no MISSING line is printed (none on 2026-12-11) and look at the BC7 conversions (40 textures, US and Chinese premium tanks) and the track material renames (the 14 tanks with two track loops per side).
+   - Check the nodes the game needs: every gun visual HP_gunFire (the twin-barrel guns get it from HP_gunFire_L), every chassis HP_Track_*, every hull HP_Fire_1, HP_TrackUp_*, HP_Track_Exhaus_1 and HP_turretJoint, every turret HP_gunJoint.
+
+6. Texts and payload: tools\lines_texts.py, tools\lines_assemble.py
+   - python -I -X utf8 tools\lines_texts.py czech usa china (printout build\texts_run.txt; later with germany too). The missing keys (6 US, 11 German) are stock modules without stock text.
+   - python -I tools\lines_assemble.py (printout build\assemble_run.txt): per nation list.xml, components, the .mo and the stock parents' files, per tank its file, models, registry (prices, bot rows, interior map) and tanks\<Name>.txt. Every tank must show "0 missing price(s)". The one NOTE: _techtree_filler1_ports ships czech/Cz08_T_25.xml, a required bundle, so this copy (built on it) wins.
+   - The PGZ-70 got no interior map at first ("no stock mediumTank with the crew stations commander, gunner1, gunner2, driver, loader1, loader2"): lines_assemble.py now falls back to a template with fewer numbered stations, the second gunner and loader sharing the first ones' zones (tools\docstrings.txt), and python -I tools\lines_assemble.py china Ch68_PGZ_70 gave it the WZ-120's map. make_layout.py stays the shared file; its PROFILES and CONSOLE_LAYOUTS_0922 get no entry.
+
+7. Tech tree, refresh, check
+   - tools\tree_layout.json: each tank's cell and line, "move" for the stock premium tanks in the way, "base" for Czechoslovakia (_techtree_filler1_ports' czech-tree.xml). The premium tanks fill the column of their tier below the research lines; the US tree grows to 34 rows. Check that no other bundle's tree uses the cell and that no bundle moves the same stock node elsewhere (a scratch copy of MergeTree, run for every install set, showed no node displaced).
+   - python -I tools\refresh_payload.py (printout build\refresh_run.txt): 20,142 payload files and 96 registries with all four nations; the UI Fixes 130 files. Since ui_fixes\res_mods_skip.txt leaves out the two videos (build\refresh_novideo_run.txt): 20,140 files, the UI Fixes 128 (Filler 1 brings the videos; the RAR is about 260 MB smaller).
+   - C:\Python27\python.exe -E -s -B tools\loadtest\check_load.py "<game>" "<game>\_techtree_filler2_ports\payload\res_mods\0.9.22.0.1", and tools\loadtest\check_textures.py the same way (build\check_load_payload.txt, build\check_textures_payload.txt). On the payload alone check_load reports the Czech tanks of _techtree_filler1_ports as unreadable (their files are not in this payload, but this bundle's Czech list.xml names them) and items.init failing for the same reason, 25 problems in all; that is expected, and the check on the installed game (step 8) is the one that counts. check_textures: every texture there and readable (4,757 visuals).
+
+8. Install and archive
+   - Close the game, check that neither the game nor the offline launcher runs, run install_techtree_filler2_ports.ps1 (after install_techtree_filler1_ports.ps1), then the two checks again without the payload argument (what is installed). Then reinstall _tier_xi_ports (step 10).
+   - The shared files (ported_mods_engine.ps1, addon, the two ui_fixes, server\ported_bot_plans.py, tools\loadtest and the tools named in tools\docstrings.txt) must stay byte-identical with the other bundles; compare the compiled .pyc files too.
+   - The archive, without build\ and __pycache__: "C:\Program Files\WinRAR\Rar.exe" a -r -m5 -ma5 -idq "WOT 2.4 Tech Tree Filler 2 Ports to WOT 0.9.22.rar" "_techtree_filler2_ports" "-x_techtree_filler2_ports\build" "-x_techtree_filler2_ports\build\*" "-x*\__pycache__", run from the game folder; then Rar.exe t on it.
+
+9. The Pz.Kpfw. 55 line (2026-12-11, "also add the Pz.Neu line to germans")
+   - lines.json got a "germany" nation with the three tanks; python -I -X utf8 tools\port_lines.py germany (build\port_germany_run.txt, 0 check lines): the Pz.Kpfw. 55 from the Tiger I's 8,8 cm Kw.K. 43 L/71 (95,000 XP; the gun now unlocks the Tiger II and the Pz.Kpfw. 55), the Versuchspanzer 57 for 160,000 XP, the Kampfpanzer 67 for 230,000 XP; ids 126, 150, 125; templates G115_Typ_205B, G110_Typ_205, G134_PzKpfw_VII; siege_mode and each gun's mechanics (2.4's extra-chamber mode) left out; the Kampfpanzer 67's unlock of the Pz.Kpfw. Neu left out.
+   - python -I tools\lines_models.py germany (build\models_germany_run.txt, 198 to 338 files a tank, no MISSING), python -I -X utf8 tools\lines_texts.py czech usa china germany, python -I tools\lines_assemble.py.
+   - The tree: asked where the line should go, the user chose "a row right under the Tiger I", as in 2.4. tree_layout.json's germany "move" puts every stock German node of row 7 and below one row lower (43 nodes), plus the Grille 15 and Jagdpanzer E 100 at [3, 12] and [4, 12] as _retro_ports and _tier_xi_ports put them; the line goes into row 7, columns 9, 11 and 12. Two stock lines (Panther to Tiger II, Tiger II to E 75) now pass row 7. Then refresh_payload.py and the checks of step 7 again (German tree 12 rows, 99 nodes).
+
+10. The tier XI parents (_tier_xi_ports, 2026-12-11)
+   - Before, _tier_xi_ports researched the Pz.Kpfw. Neu from the E 100, the Ares 90 C from the M48A5 Patton and the BZ-79 from the WZ-111 model 5A, because 0.9.22 had none of their 2.4 parents. Now it uses this bundle's Kampfpanzer 67, Ares 90 and BZ-75, as 2.4 does.
+   - In _tier_xi_ports: requires.txt names techtree_filler2_ports too; tools\defs\tier_xi.json gives usa, china and germany "parents_from" (this bundle's payload vehicle folders) and the new parents; OTHER_BUNDLES in port_tier_xi.py and xi_assemble.py names this bundle (port_tier_xi.py is shared, so the same file went into _techtree_filler1_ports and here); its tree_layout.json starts the US, Chinese, Czech and German trees from this bundle's ("base") and puts the Ares 90 C, the BZ-79 and the Pz.Kpfw. Neu right of their tier X, the German tier XI tanks one row lower with their tier X. Then port_tier_xi.py usa china germany, port_tier_xi.py --lesta germany usa, xi_texts.py (and --lesta), xi_assemble.py usa china germany and refresh_payload.py there; its PROBLEM lines for A189_Ares_90.xml, Ch48_BZ_75.xml and G198_Kampfpanzer_67.xml became NOTE lines (a required bundle).
+   - Order: this bundle's payload first (steps 1 to 9), then those _tier_xi_ports steps, then install _techtree_filler1_ports, this bundle and _tier_xi_ports, in that order. The engine installs _tier_xi_ports after this bundle, so its copies of A189_Ares_90.xml, Ch48_BZ_75.xml and G198_Kampfpanzer_67.xml (with the tier XI unlocks) are the ones in use.
+   - When this bundle's Ares 90, BZ-75 or Kampfpanzer 67 file changes, or its US, Chinese, Czech or German tree, run those _tier_xi_ports steps again: its copies are this bundle's files plus the unlock.
+
+Porting another line
+  - Add a nation (or a second line of a nation) to tools\defs\lines.json with its tanks and 2.4 parents, and run steps 3 to 8 for it. port_lines.py rebuilds a whole nation, so a new line of a nation goes into that nation's "vehicles". A line whose first tank 2.4 researches from a tank no bundle has needs a parent chosen for 0.9.22; port_lines.py only takes 2.4's parents as they are.
+  - A tier XI tank goes into _tier_xi_ports, never here.
+  - A parent another bundle ships a file of (lines_assemble.py prints PROBLEM) loses one of the two research lines unless one bundle requires the other (requires.txt; the Czech base on _techtree_filler1_ports is the example here).

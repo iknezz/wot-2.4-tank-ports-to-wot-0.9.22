@@ -1,0 +1,259 @@
+{
+  "replace": {
+    "reloadEffect": {
+      "autoloader_reload20_45": "reload_automat_reloading_20_45",
+      "autoloader_reload50_75": "reload_automat_reloading_50_75",
+      "autoloader_reload85_107": "reload_automat_reloading_85_107",
+      "autoloader_reload115_152": "reload_automat_reloading_115_152",
+      "autoloader_reload155_170": "reload_automat_reloading_155_170",
+      "dualgun_reload115_152": "reload115_152",
+      "stationary_reloading_85_107": "reload_automat_reloading_85_107",
+      "extra_shell_automat_reloading_115_152": "reload_automat_reloading_115_152",
+      "twingun_reload115_152": "reload115_152",
+      "chargeable_burst_reload115_152": "reload115_152",
+      "reload_autoshoot_reloading_85_107": "reload_automat_reloading_85_107",
+      "dualgun_reload85_107": "reload85_107",
+      "reload_autoshoot_reloading_50_75": "reload_automat_reloading_50_75",
+      "reload_autoshoot_reloading_20_45": "reload_automat_reloading_20_45"
+    },
+    "wwsoundPC": {
+      "eng_mtu_mb_838_PC": "eng_v55_pc",
+      "eng_v2k_pc": "eng_v55_pc",
+      "trds_chf_pc": "treads_type_pc",
+      "trds_yoh_pc": "treads_type_pc"
+    },
+    "effects": {
+      "shot_small_auto": "shot_auto",
+      "mainAPCR1": "mainAPCR",
+      "mainArmorPiercing1": "mainArmorPiercing",
+      "mainHighExplosive1": "mainHighExplosive",
+      "mediumAPCR1": "mediumAPCR",
+      "mediumArmorPiercing1": "mediumArmorPiercing",
+      "mediumHighExplosive1": "mediumHighExplosive",
+      "smallAPCR1": "smallAPCR",
+      "smallArmorPiercing1": "smallArmorPiercing",
+      "smallHighExplosive1": "smallHighExplosive"
+    },
+    "wwsoundNPC": {
+      "eng_mtu_mb_838_NPC": "eng_v55_npc",
+      "eng_v2k_npc": "eng_v55_npc",
+      "trds_yoh_npc": "trds_chf_npc"
+    },
+    "textureSet": {
+      "uk_gb147": "gb_24"
+    }
+  },
+  "unlock_sample": "ussr/R151_Object_257_2",
+  "nations": {
+    "usa": {
+      "line": "heavy tanks (Yoh), medium tanks (Ares), T6 Medium and premium tanks",
+      "vehicles": {
+        "A129_T6_medium": "A03_M3_Stuart",
+        "A142_Pawlack_Tank": "A09_T1_hvy",
+        "A147_M_II_Y": "A142_Pawlack_Tank",
+        "A139_M_III_Y": "A147_M_II_Y",
+        "A144_M_VI_Y": "A139_M_III_Y",
+        "A143_M_V_Y": "A144_M_VI_Y",
+        "A187_Ares_75": "A07_T20",
+        "A190_Ares_85": "A187_Ares_75",
+        "A189_Ares_90": "A190_Ares_85",
+        "A198_Christie_M1921": null,
+        "A148_Convertible_Medium_Tank_T3": null,
+        "A154_Convertible_Medium_Tank_T3E2": null,
+        "A76_M3_A3": null,
+        "A160_M24_594": null,
+        "A161_ARMT": null,
+        "A34_M24_Chaffee_CFE_V": null,
+        "A123_T78": null,
+        "A134_M24E2_SuperChaffee": null,
+        "A172_M4A3E8_Sherman_BPXIV": null,
+        "A192_M4A4_Firefly_CFE_A": null,
+        "A121_M26_Cologne": null,
+        "A126_PzVI_Tiger_II_capt": null,
+        "A130_Super_Hellcat": null,
+        "A115_Chrysler_K_GF": null,
+        "A122_TS-5": null,
+        "A124_T54E2": null,
+        "A127_TL_1_LPC": null,
+        "A132_T77": null,
+        "A136_T42": null,
+        "A140_ASTRON_REX_105mm": null,
+        "A140_ASTRON_REX_105mm_SPD": null,
+        "A141_M_IV_Y": null,
+        "A145_TS_54": null,
+        "A149_AMBT": null,
+        "A152_M_Project": null,
+        "A152_M_Project_2": null,
+        "A153_XM66F": null,
+        "A155_AAT60": null,
+        "A158_T832": null,
+        "A159_Chrysler_MTC_2": null,
+        "A168_XM_57": null,
+        "A168_XM_57_CFE_I": null,
+        "A171_IMT": null,
+        "A186_XM94_Shadow": null,
+        "A125_AEP_1": null,
+        "A128_concept_1b": null,
+        "A144_M_VI_Y_CFE_R": null,
+        "A144_M_VI_Y_CFE_RC": null,
+        "A146_TL_7_120": null,
+        "A151_TS_60": null,
+        "A156_T54_2022": null,
+        "A166_H_3": null,
+        "A167_TS_6": null,
+        "A169_PattonIII_120": null,
+        "A170_M_VII_Y": null,
+        "A175_LTC_II": null,
+        "A176_M103_110": null,
+        "A176_M103_110_CFE_R": null,
+        "A178_SPHT": null,
+        "A188_Ares_MTB": null,
+        "A197_Jezevec": null,
+        "A174_T57_58_Rush_Ep1": null
+      },
+      "styles": {
+        "A34_M24_Chaffee_CFE_V": "A34_M24_Chaffee_SMV_3Dst",
+        "A172_M4A3E8_Sherman_BPXIV": "A172_M4A3E8_Sherman_BPXIV_3Dst",
+        "A192_M4A4_Firefly_CFE_A": "M4A4_Firefly_CFE_A_3Dst",
+        "A140_ASTRON_REX_105mm_SPD": "A140_ASTRON_REX_105mm_SPD_3DSt",
+        "A158_T832": "A158_T832_BX_T_3DSt",
+        "A168_XM_57_CFE_I": "A168_XM_57_K_3Dst",
+        "A144_M_VI_Y_CFE_RC": "A144_M_VI_Y_CFE_R_3Dst",
+        "A176_M103_110_CFE_R": "A176_M103_110_HBP_3Dst"
+      },
+      "prices": {
+        "A169_PattonIII_120": 11050
+      },
+      "layouts": {},
+      "template_nations": [
+        "usa",
+        "uk",
+        "germany",
+        "france",
+        "ussr",
+        "china",
+        "japan",
+        "czech",
+        "sweden",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "china": {
+      "line": "heavy tanks (BZ) and premium tanks",
+      "vehicles": {
+        "Ch51_BZ_58": "Ch20_Type58",
+        "Ch50_BZ_166": "Ch51_BZ_58",
+        "Ch49_BZ_68": "Ch50_BZ_166",
+        "Ch48_BZ_75": "Ch49_BZ_68",
+        "Ch60_Vickers_TypeB": null,
+        "Ch42_WalkerBulldog_M41D": null,
+        "Ch43_WZ_122_2": null,
+        "Ch46_113_140": null,
+        "Ch47_BZ_176": null,
+        "Ch47_BZ_176_CFE_B": null,
+        "Ch56_BZ_74_1": null,
+        "Ch58_111_Vz51": null,
+        "Ch65_Type59_IC4_3DSt": null,
+        "Ch45_WZ_114": null,
+        "Ch45_WZ_114_CFE_D": null,
+        "Ch59_BZ58_2": null,
+        "Ch61_DZT_159": null,
+        "Ch61_DZT_159_CFE_A": null,
+        "Ch63_Yong_Bing": null,
+        "Ch66_121_2_Ziqiang": null,
+        "Ch68_PGZ_70": null,
+        "Ch25_121_mod_1971B_MK": null,
+        "Ch41_WZ_111_QL": null,
+        "Ch48_BZ_75_CFE_F": null,
+        "Ch54_BZ_72_1": null,
+        "Ch62_BZ_75_M": null,
+        "Ch74_Waffentrager_15": null
+      },
+      "styles": {
+        "Ch47_BZ_176_CFE_B": "Ch47_BZ_176_KS_3Dst",
+        "Ch65_Type59_IC4_3DSt": "Ch65_Type59_IC4_3DSt",
+        "Ch45_WZ_114_CFE_D": "Ch45_WZ_114_KS_3Dst",
+        "Ch61_DZT_159_CFE_A": "Ch61_DZT_159_WCI_3Dst",
+        "Ch25_121_mod_1971B_MK": "Ch25_121_mod_1971B_MC_3DSt",
+        "Ch62_BZ_75_M": "Ch62_BZ_75_M",
+        "Ch74_Waffentrager_15": "Ch74_Waffentrager_15_3Dst"
+      },
+      "prices": {
+        "Ch41_WZ_111_QL": 22500
+      },
+      "layouts": {},
+      "template_nations": [
+        "china",
+        "ussr",
+        "usa",
+        "japan",
+        "germany",
+        "uk",
+        "france",
+        "czech",
+        "sweden",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {
+        "effects": {
+          "shot_ch41": "shot_largeext_mb"
+        }
+      }
+    },
+    "czech": {
+      "line": "light tanks (Tesak)",
+      "vehicles": {
+        "Cz23_Skoda_T_17": "Cz08_T_25",
+        "Cz24_Vz_64_Blesk": "Cz23_Skoda_T_17",
+        "Cz28_LPT_67_Selma": "Cz24_Vz_64_Blesk",
+        "Cz34_Vz_71_Tesak": "Cz28_LPT_67_Selma"
+      },
+      "base": "../_techtree_filler1_ports/payload/res_mods/0.9.22.0.1/scripts/item_defs/vehicles/czech",
+      "layouts": {},
+      "template_nations": [
+        "czech",
+        "germany",
+        "ussr",
+        "poland",
+        "uk",
+        "usa",
+        "france",
+        "sweden",
+        "china",
+        "japan"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    },
+    "germany": {
+      "line": "heavy tanks (Pz.Kpfw. 55 line)",
+      "vehicles": {
+        "G193_Pz_Kpfw_55": "G04_PzVI_Tiger_I",
+        "G196_Versuchspanzer_57": "G193_Pz_Kpfw_55",
+        "G198_Kampfpanzer_67": "G196_Versuchspanzer_57"
+      },
+      "layouts": {},
+      "template_nations": [
+        "germany",
+        "ussr",
+        "uk",
+        "usa",
+        "france",
+        "czech",
+        "sweden",
+        "poland",
+        "china",
+        "japan"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {}
+    }
+  }
+}

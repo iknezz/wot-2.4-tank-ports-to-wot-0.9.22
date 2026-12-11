@@ -13,8 +13,8 @@ scripts/item_defs/vehicles/germany/G121_Grille_15_L63.xml
 scripts/item_defs/vehicles/germany/G125_Spz_57_Rh.xml
 scripts/item_defs/vehicles/germany/G134_PzKpfw_VII.xml
 scripts/item_defs/vehicles/germany/G185_Leopard_120_Verbessert.xml
+scripts/item_defs/vehicles/germany/G198_Kampfpanzer_67.xml
 scripts/item_defs/vehicles/germany/G42_Maus.xml
-scripts/item_defs/vehicles/germany/G56_E-100.xml
 scripts/item_defs/vehicles/germany/G73_E50_Ausf_M.xml
 scripts/item_defs/vehicles/germany/G89_Leopard1.xml
 scripts/item_defs/vehicles/germany/list.xml

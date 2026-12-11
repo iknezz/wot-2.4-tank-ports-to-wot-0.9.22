@@ -22,7 +22,7 @@ TANKS = os.path.join(PORTS, 'tanks')
 NATIONS = ('ussr', 'china', 'czech', 'france', 'germany', 'japan', 'sweden', 'uk', 'usa')
 SECTIONS = {'uk': 'gb_vehicles'}
 LESTA = {'ussr': ['R124_Object_279']}
-OTHER_BUNDLES = ('_tank_ports', '_techtree_ports', '_retro_ports', '_techtree_filler1_ports')
+OTHER_BUNDLES = ('_tank_ports', '_techtree_ports', '_retro_ports', '_techtree_filler1_ports', '_techtree_filler2_ports')
 REQUIRES = os.path.join(PORTS, 'requires.txt')
 REGISTRY = assemble_payload.REGISTRY
 
