@@ -58,8 +58,11 @@
     },
     "czech": {
       "vehicles": {
-        "Cz46_Vz_63P": "Cz04_T50_51"
+        "Cz46_Vz_63P": "Cz17_Vz_55"
       },
+      "parents_from": [
+        "_techtree_filler1_ports/payload/res_mods/0.9.22.0.1/scripts/item_defs/vehicles/czech"
+      ],
       "template_nations": [
         "czech",
         "germany",
@@ -124,9 +127,12 @@
     },
     "japan": {
       "vehicles": {
-        "J52_STK_2": "J20_Type_2605",
-        "J53_Ho_Ri_Shugo": "J20_Type_2605"
+        "J52_STK_2": "J40_Type_71",
+        "J53_Ho_Ri_Shugo": "J35_Ho_Ri_3"
       },
+      "parents_from": [
+        "_techtree_filler1_ports/payload/res_mods/0.9.22.0.1/scripts/item_defs/vehicles/japan"
+      ],
       "template_nations": [
         "japan",
         "usa",
@@ -146,8 +152,11 @@
     "sweden": {
       "vehicles": {
         "S36_Strv_107_12": "S11_Strv_103B",
-        "S41_BV_111": "S16_Kranvagn"
+        "S41_BV_111": "S28_UDES_15_16"
       },
+      "parents_from": [
+        "_techtree_filler1_ports/payload/res_mods/0.9.22.0.1/scripts/item_defs/vehicles/sweden"
+      ],
       "template_nations": [
         "sweden",
         "germany",
@@ -207,7 +216,22 @@
       ],
       "templates": {},
       "vehids": {},
-      "replace": {}
+      "replace": {},
+      "guns": {
+        "A179_Black_Rock": {
+          "_114mm_Gun_M73": {
+            "drop": [
+              "burst"
+            ],
+            "clip": {
+              "count": 2,
+              "rate": 60
+            },
+            "reloadTime": 10,
+            "maxAmmo": 60
+          }
+        }
+      }
     },
     "ussr": {
       "vehicles": {

@@ -11,7 +11,7 @@ scripts/item_defs/vehicles/sweden/components/shells.xml
 scripts/item_defs/vehicles/sweden/components/turrets.xml
 scripts/item_defs/vehicles/sweden/list.xml
 scripts/item_defs/vehicles/sweden/S11_Strv_103B.xml
-scripts/item_defs/vehicles/sweden/S16_Kranvagn.xml
+scripts/item_defs/vehicles/sweden/S28_UDES_15_16.xml
 scripts/item_defs/vehicles/sweden/S41_BV_111.xml
 text/lc_messages/sweden_vehicles.mo
 vehicles/russian/common/common_ID.dds

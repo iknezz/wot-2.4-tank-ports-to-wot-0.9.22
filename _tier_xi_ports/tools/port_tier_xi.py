@@ -34,7 +34,7 @@ SOURCE_NAME = '2.4'
 PACKAGE_INDEX = os.path.join(BUILD, 'package_index.json')
 LESTA_INDEX = os.path.join(PORTS, 'build', 'package_index.json')
 ARMOR_LIMIT = 32
-OTHER_BUNDLES = ('_tank_ports', '_techtree_ports', '_retro_ports')
+OTHER_BUNDLES = ('_tank_ports', '_techtree_ports', '_retro_ports', '_techtree_filler1_ports')
 COMPONENT_KINDS = port_nation.COMPONENT_KINDS
 LEVEL = 11
 DEFAULT_XP = 325000
@@ -434,9 +434,37 @@ def sample_entry(sample):
     return vehicle, unlocks
 
 
+def add_unlock_text(source, target, vehicle, wanted, cost):
+    root = port_defs.load(source)
+    turret = gun = None
+    if wanted is not None:
+        turret = root.get('turrets0/' + wanted[0])
+        gun = turret.get('guns/' + wanted[1]) if turret is not None else None
+    if gun is None:
+        turret = root.get('turrets0').children[-1]
+        gun = turret.get('guns').children[-1]
+    unlocks = gun.get('unlocks')
+    if unlocks is None:
+        unlocks = bwxml.Node('unlocks')
+        after = [index for index, child in enumerate(gun.children) if child.name in ('reloadTime', 'maxAmmo')]
+        gun.children.insert(after[-1] + 1 if after else 0, unlocks)
+    if any(child.name == 'vehicle' and child.text.strip() == vehicle for child in unlocks.children):
+        raise SystemExit('%s already unlocks %s' % (source, vehicle))
+    unlocks.children.append(bwxml.Node('vehicle', vehicle, [bwxml.Node('cost', str(int(cost)))]))
+    bwxml.save(target, root, os.path.basename(target))
+    listed = port_defs.load(target).get('turrets0/%s/guns/%s/unlocks' % (turret.name, gun.name)).children
+    got = [(child.text.strip(), int(float(child.get('cost').text))) for child in listed if child.name == 'vehicle']
+    if (vehicle, int(cost)) not in got:
+        raise SystemExit('%s reads back without the unlock of %s' % (target, vehicle))
+    return turret.name, gun.name, got
+
+
 def add_unlock(source, target, vehicle, wanted, cost, sample):
     with open(source, 'rb') as handle:
-        head, names, root = strip_props.parse(handle.read())
+        data = handle.read()
+    if data[:4] != strip_props.MAGIC:
+        return add_unlock_text(source, target, vehicle, wanted, cost)
+    head, names, root = strip_props.parse(data)
     turrets = elements(kid(root, 'turrets0'))
     turret = gun = None
     if wanted is not None:
@@ -469,6 +497,18 @@ def add_unlock(source, target, vehicle, wanted, cost, sample):
     return turret.name, gun.name, got
 
 
+def parent_source(config, parent, target, base):
+    if os.path.isfile(target):
+        return target, None
+    if os.path.isfile(os.path.join(base, parent + '.xml')):
+        return os.path.join(base, parent + '.xml'), None
+    for folder in config.get('parents_from', []):
+        path = os.path.join(GAME, *folder.split('/'))
+        if os.path.isfile(os.path.join(path, parent + '.xml')):
+            return os.path.join(path, parent + '.xml'), folder.split('/')[0]
+    return None, None
+
+
 def parent_unlocks(nation, config, out, base, sample):
     lines, files = [], []
     for vehicle, parent in config['vehicles'].items():
@@ -476,13 +516,15 @@ def parent_unlocks(nation, config, out, base, sample):
             lines.append('%s: no research parent (premium)' % vehicle)
             continue
         target = os.path.join(out, parent + '.xml')
-        source = target if os.path.isfile(target) else os.path.join(base, parent + '.xml')
-        if not os.path.isfile(source):
+        source, bundle = parent_source(config, parent, target, base)
+        if source is None:
             raise SystemExit('%s: parent %s is not in 0.9.22' % (vehicle, parent))
         hint = source_unlock(nation, parent, vehicle)
         cost = hint[2] if hint else DEFAULT_XP
         turret, gun, got = add_unlock(source, target, vehicle, hint[:2] if hint else None, cost, sample)
         how = (SOURCE_NAME + ' parent') if hint else 'parent chosen for 0.9.22, top gun'
+        if bundle:
+            how += ', its file from ' + bundle
         lines.append('%s: %s/%s/%s unlocks it for %d XP (%s); that gun now unlocks %s' % (
             vehicle, parent, turret, gun, cost, how, ', '.join('%s %d' % item for item in got)))
         if parent + '.xml' not in files:
@@ -534,6 +576,7 @@ def port(nation, config, every, signature, stock, need, sample):
         result.run()
         lift_track_pairs(nation, name, result.notes)
         heat_to_clip(state, nation, name, result.notes)
+        gun_settings(config, nation, name, result.notes)
         root = port_defs.load(os.path.join(out, name + '.xml'))
         rammer_tags(state, name, root, result.notes)
         clip_rates(state, nation, name, result.notes)
@@ -600,6 +643,50 @@ def port(nation, config, every, signature, stock, need, sample):
     with open(os.path.join(BUILD, 'defs', nation + '_parents.json'), 'w', encoding='utf-8') as handle:
         json.dump(parents, handle, indent=2)
     return plan
+
+
+GUN_SETTING_KEYS = ('drop', 'clip', 'reloadTime', 'maxAmmo')
+
+
+def gun_settings(config, nation, name, notes):
+    wanted = config.get('guns', {}).get(name)
+    if not wanted:
+        return
+    path = os.path.join(BUILD, 'defs', nation, name + '.xml')
+    root = port_defs.load(path)
+    found = set()
+    for _, gun in gun_names(root):
+        values = wanted.get(gun.name)
+        if values is None:
+            continue
+        unknown = sorted(set(values) - set(GUN_SETTING_KEYS))
+        if unknown:
+            raise SystemExit('%s: gun %s has unknown settings %s' % (name, gun.name, ', '.join(unknown)))
+        found.add(gun.name)
+        done = []
+        at = None
+        for part in values.get('drop', []) + (['clip'] if 'clip' in values else []):
+            node = gun.get(part)
+            if node is not None:
+                index = gun.children.index(node)
+                at = index if at is None else min(at, index)
+                gun.remove(part)
+                if part in values.get('drop', []):
+                    done.append('%s left out' % part)
+        if 'clip' in values:
+            clip = bwxml.Node('clip', children=[bwxml.Node('count', str(int(values['clip']['count']))),
+                                                bwxml.Node('rate', port_defs.num(values['clip']['rate']))])
+            gun.children.insert(len(gun.children) if at is None else at, clip)
+            done.append('clip of %d at %s a minute' % (int(values['clip']['count']), port_defs.num(values['clip']['rate'])))
+        for key in ('reloadTime', 'maxAmmo'):
+            if key in values:
+                gun.set(key, port_defs.num(values[key]))
+                done.append('%s %s' % (key, port_defs.num(values[key])))
+        notes.append('gun %s: %s (gun settings in tier_xi.json)' % (gun.name, ', '.join(done)))
+    missing = sorted(set(wanted) - found)
+    if missing:
+        raise SystemExit('%s: tier_xi.json has gun settings for %s, which the tank does not have' % (name, ', '.join(missing)))
+    bwxml.save(path, root, name + '.xml')
 
 
 def main(argv):

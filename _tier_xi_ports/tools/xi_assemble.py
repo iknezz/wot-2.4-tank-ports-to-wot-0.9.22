@@ -22,7 +22,8 @@ TANKS = os.path.join(PORTS, 'tanks')
 NATIONS = ('ussr', 'china', 'czech', 'france', 'germany', 'japan', 'sweden', 'uk', 'usa')
 SECTIONS = {'uk': 'gb_vehicles'}
 LESTA = {'ussr': ['R124_Object_279']}
-OTHER_BUNDLES = ('_tank_ports', '_techtree_ports', '_retro_ports')
+OTHER_BUNDLES = ('_tank_ports', '_techtree_ports', '_retro_ports', '_techtree_filler1_ports')
+REQUIRES = os.path.join(PORTS, 'requires.txt')
 REGISTRY = assemble_payload.REGISTRY
 
 assemble_payload.PAYLOAD = PAYLOAD
@@ -70,6 +71,13 @@ def shipped_elsewhere(nation, names):
     return found
 
 
+def required():
+    if not os.path.isfile(REQUIRES):
+        return set()
+    with open(REQUIRES, encoding='utf-8-sig') as handle:
+        return set(line.strip() for line in handle if line.strip())
+
+
 def port_tank(nation, name, vehicle_file, models, model_root, shared):
     files = []
     copy(vehicle_file, 'scripts/item_defs/vehicles/%s/%s.xml' % (nation, name), files)
@@ -102,7 +110,10 @@ def port(nation):
     parents = [(name, BUILD) for name in load(os.path.join(BUILD, 'defs', nation + '_parents.json')) if name not in lesta_parents]
     parents += [(name, LESTA_XI) for name in lesta_parents]
     for line in shipped_elsewhere(nation, [name for name, folder in parents]):
-        print('PROBLEM %s: the last installed bundle wins and one research line is lost' % line)
+        if line.split(' ', 1)[0].lstrip('_') in required():
+            print('NOTE %s: this bundle needs that one and installs after it, so its copy with the tier XI unlock wins' % line)
+        else:
+            print('PROBLEM %s: the last installed bundle wins and one research line is lost' % line)
     shared = shared_files(nation, parents)
     os.makedirs(TANKS, exist_ok=True)
     print('%s: shared %s' % (nation, ', '.join(os.path.basename(rel) for rel in shared)))

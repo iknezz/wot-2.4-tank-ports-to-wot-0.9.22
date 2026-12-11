@@ -27,14 +27,15 @@
     }
   },
   "czech": {
+    "base": "_techtree_filler1_ports/payload/res_mods/0.9.22.0.1/gui/flash/techtree/czech-tree.xml",
     "lines": {
-      "Cz04_T50_51": {
+      "Cz17_Vz_55": {
         "Cz46_Vz_63P": {}
       }
     },
     "place": {
       "Cz46_Vz_63P": [
-        6,
+        4,
         11
       ]
     }
@@ -173,21 +174,22 @@
     }
   },
   "japan": {
+    "base": "_techtree_filler1_ports/payload/res_mods/0.9.22.0.1/gui/flash/techtree/japan-tree.xml",
     "lines": {
-      "J20_Type_2605": {
-        "J52_STK_2": {},
-        "J53_Ho_Ri_Shugo": {
-          "line": "H_Diag"
-        }
+      "J35_Ho_Ri_3": {
+        "J53_Ho_Ri_Shugo": {}
+      },
+      "J40_Type_71": {
+        "J52_STK_2": {}
       }
     },
     "place": {
       "J52_STK_2": [
-        8,
+        5,
         11
       ],
       "J53_Ho_Ri_Shugo": [
-        9,
+        4,
         11
       ]
     }
@@ -207,11 +209,12 @@
     }
   },
   "sweden": {
+    "base": "_techtree_filler1_ports/payload/res_mods/0.9.22.0.1/gui/flash/techtree/sweden-tree.xml",
     "lines": {
       "S11_Strv_103B": {
         "S36_Strv_107_12": {}
       },
-      "S16_Kranvagn": {
+      "S28_UDES_15_16": {
         "S41_BV_111": {}
       }
     },
@@ -221,7 +224,7 @@
         11
       ],
       "S41_BV_111": [
-        6,
+        8,
         11
       ]
     }

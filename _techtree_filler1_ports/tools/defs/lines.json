@@ -1,0 +1,127 @@
+{
+  "replace": {
+    "reloadEffect": {
+      "autoloader_reload20_45": "reload_automat_reloading_20_45",
+      "autoloader_reload50_75": "reload_automat_reloading_50_75",
+      "autoloader_reload85_107": "reload_automat_reloading_85_107",
+      "autoloader_reload115_152": "reload_automat_reloading_115_152",
+      "autoloader_reload155_170": "reload_automat_reloading_155_170",
+      "dualgun_reload115_152": "reload115_152",
+      "stationary_reloading_85_107": "reload_automat_reloading_85_107",
+      "extra_shell_automat_reloading_115_152": "reload_automat_reloading_115_152",
+      "twingun_reload115_152": "reload115_152",
+      "chargeable_burst_reload115_152": "reload115_152",
+      "reload_autoshoot_reloading_85_107": "reload_automat_reloading_85_107"
+    },
+    "wwsoundPC": {
+      "eng_mtu_mb_838_PC": "eng_v55_pc",
+      "eng_v2k_pc": "eng_v55_pc",
+      "trds_chf_pc": "treads_type_pc"
+    },
+    "effects": {
+      "shot_small_auto": "shot_auto",
+      "mainAPCR1": "mainAPCR",
+      "mainArmorPiercing1": "mainArmorPiercing",
+      "mainHighExplosive1": "mainHighExplosive"
+    },
+    "wwsoundNPC": {
+      "eng_mtu_mb_838_NPC": "eng_v55_npc",
+      "eng_v2k_npc": "eng_v55_npc"
+    },
+    "textureSet": {
+      "uk_gb147": "gb_24"
+    }
+  },
+  "unlock_sample": "ussr/R151_Object_257_2",
+  "nations": {
+    "czech": {
+      "line": "heavy tanks",
+      "vehicles": {
+        "Cz19_Vz_44_1": "Cz08_T_25",
+        "Cz18_TNH_105_1000": "Cz19_Vz_44_1",
+        "Cz16_TNH_T_vz51": "Cz18_TNH_105_1000",
+        "Cz17_Vz_55": "Cz16_TNH_T_vz51"
+      },
+      "template_nations": [
+        "czech",
+        "germany",
+        "ussr",
+        "poland",
+        "uk",
+        "usa",
+        "france",
+        "sweden",
+        "china",
+        "japan"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {},
+      "layouts": {}
+    },
+    "japan": {
+      "line": "tank destroyers and heavy tanks line 2",
+      "vehicles": {
+        "J37_Type_3_Ho_Ni_III": "J09_Chi_He",
+        "J38_Type_95_Ji_Ro": "J37_Type_3_Ho_Ni_III",
+        "J32_Chi_To_SPG": "J38_Type_95_Ji_Ro",
+        "J33_Ho_Ri_2": "J32_Chi_To_SPG",
+        "J34_Ho_Ri_1": "J33_Ho_Ri_2",
+        "J35_Ho_Ri_3": "J34_Ho_Ri_1",
+        "J45_Mitsu_108": "J09_Chi_He",
+        "J44_Type_3_Ju_Nu": "J45_Mitsu_108",
+        "J43_Type_4_Ju-To": "J44_Type_3_Ju_Nu",
+        "J39_Type_57": "J43_Type_4_Ju-To",
+        "J41_Type_68": "J39_Type_57",
+        "J40_Type_71": "J41_Type_68"
+      },
+      "template_nations": [
+        "japan",
+        "usa",
+        "germany",
+        "uk",
+        "china",
+        "ussr",
+        "france",
+        "czech",
+        "sweden",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "layouts": {
+        "J37_Type_3_Ho_Ni_III": "uk:GB71_AT_15A",
+        "J38_Type_95_Ji_Ro": "uk:GB71_AT_15A",
+        "J32_Chi_To_SPG": "uk:GB71_AT_15A",
+        "J33_Ho_Ri_2": "uk:GB71_AT_15A",
+        "J34_Ho_Ri_1": "uk:GB71_AT_15A",
+        "J35_Ho_Ri_3": "uk:GB71_AT_15A"
+      },
+      "replace": {}
+    },
+    "sweden": {
+      "line": "medium tanks (UDES)",
+      "vehicles": {
+        "S29_UDES_14_5": "S13_Leo",
+        "S27_UDES_16": "S29_UDES_14_5",
+        "S28_UDES_15_16": "S27_UDES_16"
+      },
+      "template_nations": [
+        "sweden",
+        "germany",
+        "usa",
+        "uk",
+        "france",
+        "ussr",
+        "china",
+        "japan",
+        "czech",
+        "poland"
+      ],
+      "templates": {},
+      "vehids": {},
+      "replace": {},
+      "layouts": {}
+    }
+  }
+}

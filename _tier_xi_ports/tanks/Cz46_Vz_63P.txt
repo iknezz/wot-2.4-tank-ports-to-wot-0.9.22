@@ -9,7 +9,7 @@ scripts/item_defs/vehicles/czech/components/guns.xml
 scripts/item_defs/vehicles/czech/components/radios.xml
 scripts/item_defs/vehicles/czech/components/shells.xml
 scripts/item_defs/vehicles/czech/components/turrets.xml
-scripts/item_defs/vehicles/czech/Cz04_T50_51.xml
+scripts/item_defs/vehicles/czech/Cz17_Vz_55.xml
 scripts/item_defs/vehicles/czech/Cz46_Vz_63P.xml
 scripts/item_defs/vehicles/czech/list.xml
 text/lc_messages/czech_vehicles.mo

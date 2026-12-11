@@ -316,7 +316,7 @@ scripts/item_defs/vehicles/czech/components/guns.xml
 scripts/item_defs/vehicles/czech/components/radios.xml
 scripts/item_defs/vehicles/czech/components/shells.xml
 scripts/item_defs/vehicles/czech/components/turrets.xml
-scripts/item_defs/vehicles/czech/Cz04_T50_51.xml
+scripts/item_defs/vehicles/czech/Cz17_Vz_55.xml
 scripts/item_defs/vehicles/czech/Cz46_Vz_63P.xml
 scripts/item_defs/vehicles/czech/list.xml
 scripts/item_defs/vehicles/france/components/chassis.xml
@@ -375,7 +375,8 @@ scripts/item_defs/vehicles/japan/components/guns.xml
 scripts/item_defs/vehicles/japan/components/radios.xml
 scripts/item_defs/vehicles/japan/components/shells.xml
 scripts/item_defs/vehicles/japan/components/turrets.xml
-scripts/item_defs/vehicles/japan/J20_Type_2605.xml
+scripts/item_defs/vehicles/japan/J35_Ho_Ri_3.xml
+scripts/item_defs/vehicles/japan/J40_Type_71.xml
 scripts/item_defs/vehicles/japan/J52_STK_2.xml
 scripts/item_defs/vehicles/japan/J53_Ho_Ri_Shugo.xml
 scripts/item_defs/vehicles/japan/list.xml
@@ -398,7 +399,7 @@ scripts/item_defs/vehicles/sweden/components/shells.xml
 scripts/item_defs/vehicles/sweden/components/turrets.xml
 scripts/item_defs/vehicles/sweden/list.xml
 scripts/item_defs/vehicles/sweden/S11_Strv_103B.xml
-scripts/item_defs/vehicles/sweden/S16_Kranvagn.xml
+scripts/item_defs/vehicles/sweden/S28_UDES_15_16.xml
 scripts/item_defs/vehicles/sweden/S36_Strv_107_12.xml
 scripts/item_defs/vehicles/sweden/S41_BV_111.xml
 scripts/item_defs/vehicles/uk/components/chassis.xml

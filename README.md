@@ -17,13 +17,18 @@ with a handful of UI fixes so they look and behave like they were always there.*
 [![Download Handpicked 2.4](https://img.shields.io/badge/download-Handpicked%202.4-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4)
 [![Download New Nations v1.2](https://img.shields.io/badge/download-New%20Nations%20v1.2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2)
 [![Download Retro Pack v1.1](https://img.shields.io/badge/download-Retro%20Pack%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1)
-[![Download Tier XI Pack v1.1](https://img.shields.io/badge/download-Tier%20XI%20Pack%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1)
+[![Download Tier XI Pack v1.2](https://img.shields.io/badge/download-Tier%20XI%20Pack%20v1.2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.2)
+[![Download Tech Tree Fillers v1](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%20v1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.0)
 
 <br>
 
-### 👑 [Tier XI Pack v1.1 is out: all 37 tier XI tanks, and a tier XI for 0.9.22](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1)
+### 🇨🇿 🇯🇵 🇸🇪 [Tech Tree Fillers v1 is out: four research lines from WoT 2.4 that 0.9.22 never got](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.0)
 
-<sub>27 from WoT 2.4 and 10 from the Lesta client, from the Object 279 and KR-1 to the Mäusekönig and the CAV mod. 71, in a new XI column of every tech tree. Needs New Nations v1.2.</sub>
+<sub>19 tanks: the Czechoslovak heavy tanks up to the Vz. 55, the Japanese tank destroyers up to the Ho-Ri 3, the second Japanese heavy line up to the Type 71 and the Swedish UDES medium tanks up to the UDES 15/16.</sub>
+
+### 👑 [Tier XI Pack v1.2: all 37 tier XI tanks, and a tier XI for 0.9.22](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.2)
+
+<sub>27 from WoT 2.4 and 10 from the Lesta client, in a new XI column of every tech tree. v1.2 researches the Vz. 63P, Ho-Ri Shugo, STK-2 and BV-111 from their 2.4 tier X in Tech Tree Fillers. Needs New Nations v1.2 and Tech Tree Fillers v1.</sub>
 
 ### 🕰️ [Retro Pack v1.1: four tanks as they were in 0.9.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1)
 
@@ -42,6 +47,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 [What you get](#-what-you-get) •
 [Tanks](#-ported-tanks) •
 [Tech trees](#-ported-tech-trees) •
+[Fillers](#-tech-tree-fillers) •
 [Tier XI](#-tier-xi-pack) •
 [Retro](#️-retro-pack) •
 [Roadmap](#️-roadmap) •
@@ -70,6 +76,7 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** (a
 |---|---|
 | 🚜 **Real ports, not reskins** | Each tank keeps its own model, armour, guns, modules, shells and stats from 2.4. |
 | 🌳 **Whole tech trees** | Italy arrives as an eleventh nation and Poland gets a full tree, both with their own tab in the research screen. |
+| 🧩 **Missing lines filled** | Four research lines of 2.4 that the Czech, Japanese and Swedish trees of 0.9.22 never got, each starting from a stock tank. |
 | 👑 **Tier XI** | A new XI column in every tech tree, XI filters and numerals, and tier IX to XI battles, for all 37 tier XI tanks. |
 | 🕰️ **Retro tanks** | Four tanks as they were in 0.9.1, next to their stock versions. |
 | 🔬 **Research as in 2.4** | Research tanks unlock with experience from the tank before them, starting from a free tier I tank in a new career save. |
@@ -242,9 +249,37 @@ Italian tanks get the six Italian camouflages of 2.4, and both nations get a nat
 
 </details>
 
+## 🧩 Tech Tree Fillers
+
+**Four research lines that 2.4 has and 0.9.22 never got**, 19 tanks in the Czechoslovak, Japanese and Swedish trees. **Available now in [Tech Tree Fillers v1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.0).** It works on its own, next to any other pack. Tier XI Pack v1.2 needs it.
+
+| Line | Tiers | Tanks | Starts from |
+|---|:---:|---|---|
+| 🇨🇿 **Czechoslovak heavy tanks** | VII to X | Vz. 44-1, TNH 105/1000, TNH T Vz. 51, Vz. 55 | Škoda T 25, 56,600 XP |
+| 🇯🇵 **Japanese tank destroyers** | V to X | Type 3 Ho-Ni III, Type 95 Ji-Ro, Chi-To SP, Ho-Ri 2, Ho-Ri 1, Ho-Ri 3 | Chi-He, 13,550 XP |
+| 🇯🇵 **Japanese heavy tanks, second line** | V to X | Mitsu 108, Type 3 Ju-Nu, Type 4 Ju-To, Type 57, Type 68, Type 71 | Chi-He, 12,700 XP |
+| 🇸🇪 **Swedish medium tanks (UDES)** | VIII to X | UDES 14 Alt 5, UDES 16, UDES 15/16 | Leo, 92,550 XP |
+
+Research costs and prices are those of 2.4, and every tank is researched from the one before it. Each line sits in its nation's tree where 2.4 has it. In the Japanese tree the stock light tanks move below the medium tanks, so the lines from the Chi-He and the Ke-Ho don't cross. With Tier XI Pack installed, the Vz. 55, Ho-Ri 3, Type 71 and UDES 15/16 lead on to the tier XI Vz. 63P, Ho-Ri Shugo, STK-2 and BV-111, as in 2.4.
+
+<details>
+<summary><b>What differs from 2.4</b></summary>
+
+<br>
+
+- **No siege mode.** The Type 68, Type 71 and the three UDES tanks drive without their hydropneumatic mode.
+- **One accuracy.** The Type 57, Type 68 and Type 71 guns keep 2.4's first-shot accuracy for every shot, since 0.9.22 has no second accuracy after a shot.
+- **No rammer** on the TNH 105/1000, TNH T Vz. 51 and Vz. 55, which each have a 2-shell clip gun.
+- **No 3D styles** for the Vz. 55, Type 71, UDES 14 Alt 5 and UDES 15/16.
+- **Not ported:** the premium tanks of these lines.
+
+The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.0) and in `_techtree_filler1_ports/README.txt`.
+
+</details>
+
 ## 👑 Tier XI Pack
 
-**All 37 tier XI tanks** from 11 nations, 27 from WoT 2.4 and 10 from the Lesta client, with a tier XI that 0.9.22 never had. **Available now in [Tier XI Pack v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1).** It needs [New Nations v1.2](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2), which has to be installed first.
+**All 37 tier XI tanks** from 11 nations, 27 from WoT 2.4 and 10 from the Lesta client, with a tier XI that 0.9.22 never had. **Available now in [Tier XI Pack v1.2](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.2).** It needs [New Nations v1.2](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2) and [Tech Tree Fillers v1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.0), which have to be installed first.
 
 | Nation | Tier XI tanks |
 |---|---|
@@ -262,7 +297,7 @@ Italian tanks get the six Italian camouflages of 2.4, and both nations get a nat
 
 <sub>ᴸ from the Lesta client, with its texts translated into English.</sub>
 
-Every tier XI tank is researched with 325,000 XP from a tier X of its nation and costs 7,400,000 credits, as in 2.4. The Black Rock is a premium for 25,000 gold. With the pack installed:
+Every tier XI tank is researched with 325,000 XP from a tier X of its nation and costs 7,400,000 credits, as in 2.4. The Black Rock is a premium for 25,000 gold. The Vz. 63P, Ho-Ri Shugo, STK-2 and BV-111 come after the tier X tanks of [Tech Tree Fillers](#-tech-tree-fillers), as in 2.4. With the pack installed:
 
 - **Tech tree.** Every tree gets an XI column right of tier X. Where one tier X leads to two or three tier XI tanks, they sit side by side, so you can go either way.
 - **Filters and numerals.** The Store, Depot and garage filters get an XI button, and XI shows on carousel cards, tree nodes, tooltips, the Tab screen, the players panel and the markers above tanks.
@@ -280,7 +315,7 @@ Every tier XI tank is researched with 325,000 XP from a tier X of its nation and
 - **Left out:** shell switching, low-charge shots, gun heating, the propellant afterburner and the Lesta tanks' special abilities.
 - **Not ported:** the wheeled GB158 Executor (0.9.22 has no wheeled tanks) and 2.4's 7x7 clan copies.
 
-The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1) and in `_tier_xi_ports/README.txt`.
+The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.2) and in `_tier_xi_ports/README.txt`.
 
 </details>
 
@@ -299,14 +334,15 @@ Each sits in its nation's tree next to the tank its research gun also leads to. 
 
 ## 🗺️ Roadmap
 
-Four packs, all out:
+Five packs, all out:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
 | 🇵🇱 🇮🇹 | **New Nations v1.2** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2) |
 | ⭐ | **Handpicked 2.4 Premiums/Collectors** | 17 standout premium and collector tanks from WoT 2.4, ported one by one to 0.9.22, see [Ported tanks](#-ported-tanks). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4) |
 | 🕰️ | **Retro Pack v1.1** | Four tier X tanks as they were in WoT 0.9.1, see [Retro Pack](#️-retro-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1) |
-| 👑 | **Tier XI Pack v1.1** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1) |
+| 👑 | **Tier XI Pack v1.2** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.2) |
+| 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers v1** | Four research lines from WoT 2.4 that 0.9.22 never got, 19 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.0) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -356,14 +392,15 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 ## 📦 Install
 
-**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and free space in the game folder for the extracted pack and its installed copy: about 6 GB for New Nations, 2 GB for Handpicked 2.4, 1.5 GB for Retro Pack and 7 GB for Tier XI Pack.
+**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and free space in the game folder for the extracted pack and its installed copy: about 6 GB for New Nations, 2 GB for Handpicked 2.4, 1.5 GB for Retro Pack, 2.5 GB for Tech Tree Fillers and 7 GB for Tier XI Pack.
 
 | Release | Download | Folder | Install script |
 |---|---|---|---|
 | 🇮🇹 🇵🇱 New Nations v1.2 | [**WOT 2.4 Tech Tree Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-1.2) (RAR, 1.6 GB) | `_techtree_ports` | `install_techtree_ports.ps1` |
 | ⭐ Handpicked 2.4 | [**WOT 2.4 Tank Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4) (RAR, 644 MB) | `_tank_ports` | `install_tank_ports.ps1` |
 | 🕰️ Retro Pack v1.1 | [**WOT Retro Pack to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-1.1) (RAR, 472 MB) | `_retro_ports` | `install_retro_ports.ps1` |
-| 👑 Tier XI Pack v1.1 | [**WOT Tier XI Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.1) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations) |
+| 🇨🇿 🇯🇵 🇸🇪 Tech Tree Fillers v1 | [**WOT 2.4 Tech Tree Filler 1 Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.0) (RAR, 668 MB) | `_techtree_filler1_ports` | `install_techtree_filler1_ports.ps1` |
+| 👑 Tier XI Pack v1.2 | [**WOT Tier XI Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.2) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and Tech Tree Fillers) |
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
@@ -382,11 +419,15 @@ A tank the client has never heard of breaks its interface in small ways. The por
    ```
 
    ```powershell
+   powershell -ExecutionPolicy Bypass -File "_techtree_filler1_ports\install_techtree_filler1_ports.ps1"
+   ```
+
+   ```powershell
    powershell -ExecutionPolicy Bypass -File "_tier_xi_ports\install_tier_xi_ports.ps1"
    ```
 
    For a game in another folder, add `-GameDir "D:\path\to\game"`. Each takes a minute or a few.
-4. Start the game through the offline launcher as usual. Poland and Italy are the last two tabs of the tech tree, the handpicked tanks are in the Store and at the bottom of their tier columns, the restored tanks sit next to the stock tanks their research gun also leads to, and the tier XI tanks are in the new XI column.
+4. Start the game through the offline launcher as usual. Poland and Italy are the last two tabs of the tech tree, the handpicked tanks are in the Store and at the bottom of their tier columns, the restored tanks sit next to the stock tanks their research gun also leads to, the filler lines start from the Škoda T 25, the Chi-He and the Leo, and the tier XI tanks are in the new XI column.
 
 > [!TIP]
 > After the offline launcher is updated or reinstalled, run the install script again. The update replaces the server files, and until the script has run bots will not drive ported tanks. Battles keep working either way.
@@ -394,13 +435,13 @@ A tank the client has never heard of breaks its interface in small ways. The por
 > The script ends by naming the LAN server it set up for bots. If it says it did not find the LAN server, start the offline launcher once, close it, and run the script again.
 
 > [!NOTE]
-> All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The one exception is Tier XI Pack, which needs New Nations: install New Nations first, and remove Tier XI Pack before New Nations. The installer checks both.
+> All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The one exception is Tier XI Pack, which needs New Nations and Tech Tree Fillers: install both first, and remove Tier XI Pack before either of them. The installer checks this.
 >
 > A Handpicked 2.4 archive downloaded before 10 December carries an older copy of the shared installer, `ported_mods_engine.ps1`, that does not know packs can depend on each other. Download it again, or copy `ported_mods_engine.ps1` from any other pack over `_tank_ports\ported_mods_engine.ps1`. It is the same file in every pack.
 
 ## 🗑️ Remove
 
-Close the game and run the pack's remove script the same way: `_techtree_ports\remove_techtree_ports.ps1`, `_tank_ports\remove_tank_ports.ps1`, `_retro_ports\remove_retro_ports.ps1` or `_tier_xi_ports\remove_tier_xi_ports.ps1`.
+Close the game and run the pack's remove script the same way: `_techtree_ports\remove_techtree_ports.ps1`, `_tank_ports\remove_tank_ports.ps1`, `_retro_ports\remove_retro_ports.ps1`, `_techtree_filler1_ports\remove_techtree_filler1_ports.ps1` or `_tier_xi_ports\remove_tier_xi_ports.ps1`.
 
 Every installed file is deleted, files of other mods are put back, empty folders are cleaned up, and once no bundle is left the LAN server file returns to exactly what it was. Saves need no change: the offline mod skips vehicles the game no longer knows.
 
@@ -430,7 +471,7 @@ Every installed file is deleted, files of other mods are put back, empty folders
 - **Tier XI.** 0.9.22 refuses any tank above tier X in several places: the vehicle reader, the tech tree code, the filters, the tier numerals, customization and the client-side matchmaker. The Tier XI Pack patches each of them and draws the XI numerals.
 - **0.9.1 models.** The Retro Pack converts the older 0.9.1 model formats and projects the 0.9.22 textures of each stock twin onto the 0.9.1 model.
 
-**Sources.** Each pack's sources are in its own folder: [`_techtree_ports/`](_techtree_ports) for New Nations, [`_tank_ports/`](_tank_ports) for Handpicked 2.4, [`_retro_ports/`](_retro_ports) for Retro Pack and [`_tier_xi_ports/`](_tier_xi_ports) for Tier XI Pack. Each has the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. Each folder's `PORTING_STEPS.txt` explains how its tanks were built and how to port another one. The installed files themselves ship in the release archives.
+**Sources.** Each pack's sources are in its own folder: [`_techtree_ports/`](_techtree_ports) for New Nations, [`_tank_ports/`](_tank_ports) for Handpicked 2.4, [`_retro_ports/`](_retro_ports) for Retro Pack, [`_techtree_filler1_ports/`](_techtree_filler1_ports) for Tech Tree Fillers and [`_tier_xi_ports/`](_tier_xi_ports) for Tier XI Pack. Each has the converters in `tools/`, the add-on, the UI fixes, the server hook and the installer. Each folder's `PORTING_STEPS.txt` explains how its tanks were built and how to port another one. The installed files themselves ship in the release archives.
 
 </details>
 

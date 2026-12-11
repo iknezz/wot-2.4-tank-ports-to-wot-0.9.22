@@ -9,7 +9,8 @@ scripts/item_defs/vehicles/japan/components/guns.xml
 scripts/item_defs/vehicles/japan/components/radios.xml
 scripts/item_defs/vehicles/japan/components/shells.xml
 scripts/item_defs/vehicles/japan/components/turrets.xml
-scripts/item_defs/vehicles/japan/J20_Type_2605.xml
+scripts/item_defs/vehicles/japan/J35_Ho_Ri_3.xml
+scripts/item_defs/vehicles/japan/J40_Type_71.xml
 scripts/item_defs/vehicles/japan/J53_Ho_Ri_Shugo.xml
 scripts/item_defs/vehicles/japan/list.xml
 text/lc_messages/japan_vehicles.mo
