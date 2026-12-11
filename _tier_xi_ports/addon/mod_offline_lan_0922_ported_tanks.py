@@ -749,15 +749,27 @@ def ported_compact_descrs(vehicles, registries):
     return found
 
 
+def collector_compact_descrs(vehicles, registries):
+    found = set()
+    for key in section_entries(registries, 'collectors'):
+        try:
+            nation_id, type_id = vehicles.g_list.getIDsByName(str(key))
+            found.add(int(vehicles.makeIntCompactDescrByID('vehicle', nation_id, type_id)))
+        except Exception:
+            continue
+    return found
+
+
 def research_grants(vehicles, economy, registries, career):
     ported = ported_compact_descrs(vehicles, registries)
     sources = vehicles.getUnlocksSources() if career else {}
+    collectors = collector_compact_descrs(vehicles, registries) if career else set()
     grants = set()
     starters = []
     for compact_descr in sorted(ported):
         if career:
             price = ported[compact_descr]
-            if compact_descr in sources or any(price[:3]):
+            if compact_descr in sources or (any(price[:3]) and compact_descr not in collectors):
                 continue
             grants.add(compact_descr)
             starters.append(compact_descr)

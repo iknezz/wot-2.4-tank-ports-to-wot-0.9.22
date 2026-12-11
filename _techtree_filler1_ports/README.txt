@@ -143,7 +143,7 @@ Needs
 -----
   WoT 0.9.22 HD with the offline LAN mod 1.1.3 in mods\0.9.22.0.1.
   Without that mod the tanks still load, but they have no price, no research and no styles.
-  About 5 GB of free space in the game folder: 2.3 GB for the extracted _techtree_filler1_ports folder and 2.3 GB for the installed copy (10,693 files).
+  About 4 GB of free space in the game folder: 2 GB for the extracted _techtree_filler1_ports folder and 2 GB for the installed copy (10,691 files).
 
 Install
 -------
@@ -191,11 +191,12 @@ What differs from 2.4
 WoT 0.9.22 UI Fixes
 -------------------
 Like the other packs, this one also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 client the Wargaming look:
-  - login screen video, start logos and the 13 login backgrounds of the Wargaming client, and no Chinese health announcement video at start
+  - the 13 login backgrounds and the logo pictures of the Wargaming client, and no Chinese health announcement video at start
   - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
   - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
   - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
 They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the other packs' texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the packs' tanks' names and nations).
+No pack carries the two UI Fixes videos, the login video and the start logos (gui\flash\video\_login.usm and logo_all.usm, about 263 MB), since 11 December 2026: the game plays its own login video and start logos (res\gui\flash\video) instead, and every archive is about 260 MB smaller. A game that got them from an earlier version of a pack keeps them until the last pack that still lists them is installed again or removed. The full UI Fixes, both videos included, are a pack of their own, "WoT 0.9.22 UI Fixes" (folder _wot_ui_fixes): it installs with the same installer, alone or next to any pack, and keeps the videos whatever happens to the tank packs.
 
 What else is in here
 --------------------
@@ -205,8 +206,9 @@ What else is in here
   ported_mods_engine.ps1   The installer all seven bundles share.
   addon\              Source of the add-on (Python 2.7), the same as in the other bundles.
   ui_fixes\           Source of the two interface fixes (Python 2.7), the same as in the other bundles and in _ui_fixes.
-  ui_fixes\res_mods_files.txt  The 130 files of the WoT 0.9.22 UI Fixes this pack's payload carries. tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
+  ui_fixes\res_mods_skip.txt   The UI Fixes files this pack leaves out (the two videos).
+  ui_fixes\res_mods_files.txt  The 128 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters used for the port (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank and tree layout (check_load.py) and that every texture is there in a format it reads (check_textures.py).
   tanks\              One file list per tank.
-  payload\            The files that get installed (10,693 files, 2.3 GB).
+  payload\            The files that get installed (10,691 files, 2.0 GB).

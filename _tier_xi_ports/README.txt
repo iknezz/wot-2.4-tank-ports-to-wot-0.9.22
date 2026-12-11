@@ -26,7 +26,7 @@ USSR
   Object 432U                  medium          7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Object 430U
       tree: row 5, column 14
-      its line in the tree runs behind the Object 140 (column 13 is full: every row there holds a tank)
+      its line in the tree runs behind the Object 140 (column 13 is full: every row there holds a tank); with "WOT 2.4 Tech Tree Filler 3 Ports to WOT 0.9.22" installed the Object 140 sits one row lower and the line runs free
   Object 430IT Scalpel         tank destroyer  7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Object 268 Version 4
       tree: row 2, column 14
@@ -249,12 +249,12 @@ In the game
 WoT 0.9.22 UI Fixes
 -------------------
 Since 10 December 2026 every one of the four packs (Handpicked 2.4, New Nations, Retro Pack, Tier XI) also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 client the Wargaming look:
-  - login screen video, start logos and the 13 login backgrounds of the Wargaming client, and no Chinese health announcement video at start
+  - the 13 login backgrounds and the logo pictures of the Wargaming client, and no Chinese health announcement video at start
   - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
   - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
   - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
 They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the pack's own texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the pack's tanks' names and nations).
-Tier XI leaves out the two UI Fixes videos, the login video and the start logos (gui\flash\video\_login.usm and logo_all.usm, about 263 MB): New Nations, which Tier XI needs, brings them, so a game with Tier XI still has them, and this pack's archive stays smaller.
+No pack carries the two UI Fixes videos, the login video and the start logos (gui\flash\video\_login.usm and logo_all.usm, about 263 MB), since 11 December 2026: the game plays its own login video and start logos (res\gui\flash\video) instead, and every archive is about 260 MB smaller. A game that got them from an earlier version of a pack keeps them until the last pack that still lists them is installed again or removed. The full UI Fixes, both videos included, are a pack of their own, "WoT 0.9.22 UI Fixes" (folder _wot_ui_fixes): it installs with the same installer, alone or next to any pack, and keeps the videos whatever happens to the tank packs.
 
 What else is in here
 --------------------
@@ -265,7 +265,7 @@ What else is in here
   ported_mods_engine.ps1   The installer all seven bundles share.
   addon\              Source of the add-on (Python 2.7), the same as in the other bundles.
   ui_fixes\           Source of the interface fixes (Python 2.7): the two shared with the other bundles, and this bundle's tier XI fix, its fix for the moving parts (AS XX 40 t loader pod, CAV mod. 71 crest) and the AS XX 40 t's shell-by-shell loading.
-  ui_fixes\res_mods_skip.txt   The UI Fixes files this pack leaves out (the two videos, which New Nations brings).
+  ui_fixes\res_mods_skip.txt   The UI Fixes files this pack leaves out (the two videos).
   ui_fixes\res_mods_files.txt  The 128 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos), and how each got there (copied, or merged with the pack's own .mo texts or nation list). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters and helpers used for the port (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank.

@@ -11,8 +11,6 @@ gui/flash/logos.swf
 gui/flash/techtree/italy-tree.xml
 gui/flash/techtree/poland-tree.xml
 gui/flash/techtree/tree-shared.xml
-gui/flash/video/_login.usm
-gui/flash/video/logo_all.usm
 gui/gui_settings.xml
 gui/maps/icons/artefact/ration_italy.png
 gui/maps/icons/filters/nations/china.png

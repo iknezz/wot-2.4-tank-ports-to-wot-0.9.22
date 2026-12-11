@@ -1,4 +1,4 @@
-58643cf09423d6da042a56bc0ecd9372671765fb	gui/flash/FlagsLib.swf	copied
+21b81f40d608bc539020e7c74aea7538157dbafd	gui/flash/FlagsLib.swf	copied
 6f9982c9395741b15e0827891635a1ec4f698dbc	gui/flash/fontconfig.xml	copied
 d7b6d90df8114d0688b839e8208da851deee2cae	gui/flash/logos.swf	copied
 33112dfa4155f0ab921d7152982fcf5bf09f0140	gui/flash/techtree/tree-shared.xml	copied

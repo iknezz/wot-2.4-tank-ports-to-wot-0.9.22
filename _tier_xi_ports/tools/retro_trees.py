@@ -42,6 +42,17 @@ def layout(package, nation, plan):
     grid = root.get('grid')
     known = listed(nation)
     report = []
+    for name in plan.get('remove', []):
+        if nodes.get(name) is None:
+            raise SystemExit('%s-tree.xml has no %s to remove' % (nation, name))
+        nodes.remove(name)
+        for node in nodes.children:
+            lines = node.get('lines')
+            if lines is not None and lines.get(name) is not None:
+                lines.remove(name)
+                if not lines.children:
+                    node.remove('lines')
+        report.append('%s removed' % name)
     for name, (row, column) in sorted(plan.get('move', {}).items()):
         node = nodes.get(name)
         if node is None:

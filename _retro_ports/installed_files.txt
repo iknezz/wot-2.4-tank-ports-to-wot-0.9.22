@@ -9,8 +9,6 @@ gui/flash/techtree/france-tree.xml
 gui/flash/techtree/germany-tree.xml
 gui/flash/techtree/tree-shared.xml
 gui/flash/techtree/uk-tree.xml
-gui/flash/video/_login.usm
-gui/flash/video/logo_all.usm
 gui/gui_settings.xml
 gui/maps/icons/filters/nations/china.png
 gui/maps/icons/filters/nations/czech.png

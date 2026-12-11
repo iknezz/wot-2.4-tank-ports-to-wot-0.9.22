@@ -20,6 +20,7 @@ GUI_PACKAGE = os.path.join(GAME, 'res', 'packages', 'gui.pkg')
 TREE = 'gui/flash/techtree/%s-tree.xml'
 SHARED = 'gui/flash/techtree/tree-shared.xml'
 LAYOUT_TEMPLATE = 'sweden'
+REMOVED = ('Announcement_MT', 'Announcement_HT')
 
 
 def ported_by_nation():
@@ -79,6 +80,13 @@ def build(package, nation, names):
     grid = root.get('grid')
     rows = grid.get('rows')
     nodes = root.get('nodes')
+    nodes.remove(*REMOVED)
+    for node in nodes.children:
+        lines = node.get('lines')
+        if lines is not None:
+            lines.remove(*REMOVED)
+            if not lines.children:
+                node.remove('lines')
     known = levels(nation)
     placed = []
     for name in names:

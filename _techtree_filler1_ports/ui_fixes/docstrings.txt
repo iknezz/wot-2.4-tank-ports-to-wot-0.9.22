@@ -49,4 +49,7 @@ WoT 0.9.22 UI Fixes (res_mods files, added 2026-12-10)
   Checked 2026-12-10: after reinstalling the four packs the live res_mods holds all 130 files, 119 byte for byte the UI fix ones and 11 merged (tree-shared.xml with 11 nations in the UI fix order; menu.mo with 1755 strings, the Wargaming copyright and Tier XI; the other .mo files with the packs' added names). Not yet seen in the running game.
 
 res_mods_files.txt
-  Written by tools\ui_fix_files.py on every refresh: one line per UI Fixes file this payload carries, its SHA-1, its path and how it got there. In this bundle all 130 are "copied" (2026-12-11): it has no .mo file or tree-shared.xml of its own for them to merge with, and no res_mods_skip.txt, so it carries the two videos too (_techtree_filler1_ports works without New Nations, which would bring them).
+  Written by tools\ui_fix_files.py on every refresh: one line per UI Fixes file this payload carries, its SHA-1, its path and how it got there. In this bundle all 128 are "copied" (2026-12-11): it has no .mo file or tree-shared.xml of its own for them to merge with; the two videos are left out (res_mods_skip.txt below).
+
+res_mods_skip.txt (added 2026-12-11, user: "Dont include the videos in the packs")
+  One line, gui/flash/video/*.usm, the same file as in every other bundle: tools\ui_fix_files.py leaves _login.usm (254 MB) and logo_all.usm (9.4 MB) out of the payload, so res_mods_files.txt lists 128 files. No bundle brings the two videos any more, and the game plays its own (res\gui\flash\video\_login.usm and logo_all.usm). Checked 2026-12-11: refresh_payload.py "2 left out, 2 no longer wanted removed", payload 10,693 -> 10,691 files, every other line of the printout as in the run before (build\refresh_1211_novideo_run.txt).

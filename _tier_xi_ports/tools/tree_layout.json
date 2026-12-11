@@ -303,6 +303,10 @@
     }
   },
   "ussr": {
+    "remove": [
+      "Announcement_MT",
+      "Announcement_HT"
+    ],
     "lines": {
       "R148_Object_430_U": {
         "R230_Object_432U": {}
