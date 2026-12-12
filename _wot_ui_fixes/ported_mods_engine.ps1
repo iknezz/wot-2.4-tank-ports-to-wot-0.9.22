@@ -129,6 +129,29 @@ public static class PortedMerge
         }
     }
 
+    static HashSet<string> Fed(BwNode nodes)
+    {
+        HashSet<string> fed = new HashSet<string>();
+        foreach (BwNode node in nodes.Children)
+        {
+            BwNode lines = node.Get("lines");
+            if (lines == null) { continue; }
+            foreach (BwNode line in lines.Children) { fed.Add(line.Name); }
+        }
+        return fed;
+    }
+
+    static void AddMissing(BwNode owner, BwNode from, HashSet<string> fed)
+    {
+        BwNode into = owner.Get("lines");
+        foreach (BwNode child in from.Children)
+        {
+            if (fed.Contains(child.Name)) { continue; }
+            if (into == null) { into = new BwNode("lines"); owner.Children.Add(into); }
+            if (into.IndexOf(child.Name) < 0) { into.Children.Add(child.Clone()); }
+        }
+    }
+
     static void CheckIds(IEnumerable<BwNode> items, Func<BwNode, string> id, string label)
     {
         Dictionary<string, string> seen = new Dictionary<string, string>();
@@ -242,6 +265,7 @@ public static class PortedMerge
         }
         BwNode result = trees[best].Clone();
         BwNode nodes = result.Get("nodes");
+        HashSet<string> fed = Fed(nodes);
         BwNode grid = result.Get("grid");
         int rows = Number(grid, "rows");
         int columns = Number(grid, "columns");
@@ -256,7 +280,7 @@ public static class PortedMerge
                 {
                     if (theirLines == null) { continue; }
                     BwNode myLines = mine.Get("lines");
-                    if (myLines == null) { mine.Children.Add(theirLines.Clone()); } else { Union(myLines, theirLines); }
+                    if (i < best) { AddMissing(mine, theirLines, fed); } else if (myLines == null) { mine.Children.Add(theirLines.Clone()); } else { Union(myLines, theirLines); }
                     continue;
                 }
                 HashSet<long> cells = Blocked(nodes);
@@ -942,6 +966,14 @@ $mine = $mods | Where-Object { $_.Id -eq $ModId }
 $oldFiles = if ($mine) { Read-Table (Join-Path $FilesDir "$ModId.txt") } else { @{} }
 
 if ($Action -eq 'install') {
+    $whole = 'allinone_tank_ports'
+    $apart = @($mods | Where-Object { $_.Id -ne $ModId } | ForEach-Object { $_.Id })
+    if ($ModId -eq $whole -and $apart.Count) {
+        throw "The All-in-One pack already holds every ported pack. Remove $($apart -join ', ') first (each with its remove_*.ps1; the engine says which goes first), then run this installer again."
+    }
+    if ($ModId -ne $whole -and $apart -contains $whole) {
+        throw "The All-in-One pack is installed and already holds $ModId. To install the packs one by one, run _AllinOne_Tank_ports\remove_$whole.ps1 first."
+    }
     $requires = @(Read-Requires $ModRoot)
     $missing = @($requires | Where-Object { $_ -ne $ModId -and -not ($mods | Where-Object -Property Id -EQ $_) })
     if ($missing.Count) {

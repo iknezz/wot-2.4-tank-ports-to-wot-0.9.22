@@ -20,13 +20,13 @@ with a handful of UI fixes so they look and behave like they were always there.*
 [![Download Tier XI Pack v1.4](https://img.shields.io/badge/download-Tier%20XI%20Pack%20v1.4-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.4)
 [![Download Tech Tree Fillers v1.2](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%20v1.2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.2)
 [![Download Tech Tree Fillers 2 v1.1](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%202%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-1.1)
-[![Download UI Fixes v1](https://img.shields.io/badge/download-UI%20Fixes%20v1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.0)
+[![Download UI Fixes v1.1](https://img.shields.io/badge/download-UI%20Fixes%20v1.1-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.1)
 
 <br>
 
-### 🎨 [UI Fixes v1: the Wargaming look, login video included, as a pack of its own](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.0)
+### 🎨 [UI Fixes v1.1: the Wargaming look, login video included, as a pack of its own](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.1)
 
-<sub>All 130 files of the WoT 0.9.22 UI Fixes, with the Wargaming login video and start logos. Works alone or next to any pack, installed with the same installer, no offline mod needed.</sub>
+<sub>All 143 files of the WoT 0.9.22 UI Fixes 1.1, with the Wargaming login video and start logos and, new in v1.1, the personal missions pictures. Works alone or next to any pack, installed with the same installer, no offline mod needed.</sub>
 
 ### 🇺🇸 🇨🇳 🇨🇿 🇩🇪 [Tech Tree Fillers 2 v1.1 is out: the US and Chinese trees as full as in 2.4, 96 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-1.1)
 
@@ -387,7 +387,7 @@ Six packs and the UI Fixes, all out:
 | 👑 | **Tier XI Pack v1.4** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.4) |
 | 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers v1.2** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.2) |
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 v1.1** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-1.1) |
-| 🎨 | **UI Fixes v1** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.0) |
+| 🎨 | **UI Fixes v1.1** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.1) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -422,10 +422,11 @@ Every pack also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 
 - The nations in the Wargaming order in the garage filter and the tech tree, with Poland and Italy after Sweden.
 - National flags, filter icons, decals and mark of excellence pictures without the Chinese client's censoring.
 - The Wargaming copyright line under the login screen.
+- New in UI Fixes v1.1 (12 December): the Campaign screen's operation photos and reward tank pictures with their own labels and national emblems. They come with UI Fixes v1.1; the tank pack releases on GitHub don't carry them yet.
 
 The packs merge these files with their own texts and nation lists, so any mix of packs gives the same result. Since 11 December no tank pack carries the two videos of the UI Fixes, the Wargaming login video and start logos (263 MB).
 
-All 130 files, both videos included, are a release of their own: [**UI Fixes v1**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.0). It installs with the same installer, on its own or next to any pack, and needs neither the offline LAN mod nor another pack. Without it the game plays its own login video and start logos.
+All 143 files, both videos included, are a release of their own: [**UI Fixes v1.1**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.1). It installs with the same installer, on its own or next to any pack, and needs neither the offline LAN mod nor another pack. Without it the game plays its own login video and start logos.
 
 Don't copy the UI Fixes zip into `res_mods` by hand on top of a pack: a hand-copied text file would hide the ported tanks' names.
 
@@ -451,7 +452,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🇨🇿 🇯🇵 🇸🇪 Tech Tree Fillers v1.2 | [**WOT 2.4 Tech Tree Filler 1 Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-1.2) (RAR, 980 MB) | `_techtree_filler1_ports` | `install_techtree_filler1_ports.ps1` |
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 Tech Tree Fillers 2 v1.1 | [**WOT 2.4 Tech Tree Filler 2 Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-1.1) (RAR, 2.0 GB) | `_techtree_filler2_ports` | `install_techtree_filler2_ports.ps1` (after Tech Tree Fillers) |
 | 👑 Tier XI Pack v1.4 | [**WOT Tier XI Ports to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-1.4) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
-| 🎨 UI Fixes v1 | [**WoT 0.9.22 UI Fixes**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.0) (RAR, 292 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
+| 🎨 UI Fixes v1.1 | [**WoT 0.9.22 UI Fixes**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.1) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
@@ -493,7 +494,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 >
 > The script ends by naming the LAN server it set up for bots. If it says it did not find the LAN server, start the offline launcher once, close it, and run the script again.
 >
-> Since 11 December the tank packs no longer carry the Wargaming login video and start logos. To keep them when you update a pack, install [UI Fixes v1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.0) as well.
+> Since 11 December the tank packs no longer carry the Wargaming login video and start logos. To keep them when you update a pack, install [UI Fixes v1.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-1.1) as well.
 
 > [!NOTE]
 > All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The exceptions are Tech Tree Fillers 2, which needs Tech Tree Fillers v1.2, and Tier XI Pack, which needs New Nations and both Tech Tree Fillers: install New Nations, then Tech Tree Fillers, then Tech Tree Fillers 2, then Tier XI Pack, and remove them in the opposite order. The installer checks this.

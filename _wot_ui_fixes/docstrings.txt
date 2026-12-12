@@ -1,7 +1,7 @@
 WoT 0.9.22 UI Fixes as a pack of their own (set up 2026-12-11)
 
 The user's request: "make the ui fixes with videos in full its own rar so lets upload the ui fixes seperatly to github". Since the same day (user: "Dont include the videos in the packs") no tank pack carries the two UI Fixes videos, so this pack is where they come from. It holds all 130 files of the user's "WoT 0.9.22 UI Fixes.zip" (the master copy in the game folder's _ui_fixes\res_mods\0.9.22.0.1, see _ui_fixes\docstrings.txt) and installs them through the shared installer, like the tank packs.
-Why a pack with the installer and not a res_mods folder to copy by hand: the tank packs bring 128 of the files themselves, and some of them merged with their own texts and nation lists (menu.mo, the vehicle .mo files, tree-shared.xml); a hand-copied file would replace the merged one and hide the packs' tanks' names and their nations. Through the installer the files this pack shares with a tank pack are shared or merged in any install order, and the two videos stay listed by this pack, so installing, refreshing or removing a tank pack does not take them away.
+Why a pack with the installer and not a res_mods folder to copy by hand: the tank packs bring 141 of the files themselves (128 before UI Fixes 1.1), and some of them merged with their own texts and nation lists (menu.mo, the vehicle .mo files, tree-shared.xml); a hand-copied file would replace the merged one and hide the packs' tanks' names and their nations. Through the installer the files this pack shares with a tank pack are shared or merged in any install order, and the two videos stay listed by this pack, so installing, refreshing or removing a tank pack does not take them away.
 Id wot_ui_fixes and folder _wot_ui_fixes, because _ui_fixes is already the master folder that every tank pack's tools\ui_fix_files.py reads.
 
 What the files do (the same list as in _ui_fixes\docstrings.txt):
@@ -15,10 +15,10 @@ What the files do (the same list as in _ui_fixes\docstrings.txt):
   - text\lc_messages: artefacts, dialogs, menu, nations, tooltips and the china, france, gb, usa and ussr vehicle .mo files, the same English texts as this game folder's res\text, except menu.mo's 'copy' (the login screen's copyright line): "(c) 2009-2018 Wargaming.net. All rights reserved." in place of "(c) 2026-2026 ProjectHillClimb. All rights reserved.". A pack that has its own copy of one of these merges the UI fix entries into it.
 
 installed_files.txt
-  Every file under payload\res_mods\0.9.22.0.1, one path per line, relative to that folder, CRLF like the tank packs' (130 on 2026-12-11). tools\refresh_payload.py rewrites it; never edit it by hand.
+  Every file under payload\res_mods\0.9.22.0.1, one path per line, relative to that folder, CRLF like the tank packs' (130 on 2026-12-11, 143 since UI Fixes 1.1 on 2026-12-12). tools\refresh_payload.py rewrites it; never edit it by hand.
 
 payload\res_mods\0.9.22.0.1\
-  The files that get installed: byte for byte the 130 files of _ui_fixes\res_mods\0.9.22.0.1. FlagsLib.swf there is the UI Fixes file with the Italy frames of _techtree_ports and the United Nations frames of _lesta_unitednation_ports, the same file as in every tank pack; the extra frames do nothing in a game without those nations.
+  The files that get installed: byte for byte the 143 files (130 before UI Fixes 1.1) of _ui_fixes\res_mods\0.9.22.0.1. FlagsLib.swf there is the UI Fixes file with the Italy frames of _techtree_ports and the United Nations frames of _lesta_unitednation_ports, the same file as in every tank pack; the extra frames do nothing in a game without those nations.
 
 install_wot_ui_fixes.ps1, remove_wot_ui_fixes.ps1
   Line 1: the game folder defaults to the folder that holds _wot_ui_fixes; -GameDir picks another.
@@ -29,6 +29,7 @@ ported_mods_engine.ps1
   - Files several packs bring the same (the 120 UI Fixes files no tank pack changes) are put there once and stay while any pack that lists them is installed.
   - MergeMo: a .mo file several packs bring is the union of their entries. No tank pack changes an entry of the UI Fixes .mo files (checked 2026-12-11 for all eight payloads: 0 entries with another text), so the union is the same in every install order.
   - MergeShared: tree-shared.xml is the last pack's file with every nation of every pack's list, the longest list first, so the UI Fixes' nine-nation list never drops Poland, Italy or the United Nations. The UI Fixes file and every tank pack's differ only in that list (and in whitespace and the XML declaration for _techtree_ports' and _lesta_unitednation_ports').
+  - The All-in-One guard (since 2026-12-11, at the start of the install branch): this pack does not install while the All-in-One pack (_AllinOne_Tank_ports) is installed, which holds the UI Fixes whole, login videos included; nor does the All-in-One install beside this pack.
   - The installer always puts server\ported_bot_plans.py into the offline launcher's LAN server and prints its lines about the LAN server and the offline LAN mod; for this pack alone they change nothing (README.txt says to ignore them).
 
 server\ported_bot_plans.py, server\docstrings.txt
@@ -53,4 +54,7 @@ Checked 2026-12-11
   - this pack alone: exactly its 130 files, each byte for byte the master file or with the same .mo entries, both videos; removed: res_mods and _ported_mods gone.
   - _retro_ports, then this pack: the union, 561 files; france_vehicles.mo and gb_vehicles.mo keep every Retro entry and are the only files that differ from Retro alone; this pack removed: byte for byte Retro alone (559 files).
   - this pack installed again, then _retro_ports removed: exactly this pack's 130 files again, as in the master; this pack removed: nothing left, and nothing written to the scratch LOCALAPPDATA.
-  Not installed on the live game (the user's game still has the two videos from the tank packs' earlier versions) and not seen in the running game.
+  Installed on the live game the same day (user: "Yes, install it"; game and launcher checked closed), after the eight tank packs (build\install_run.txt): 130 files, 0 copied, 119 already in place, 11 merged, nothing removed. No byte of the 130 live files changed (SHA-1 before and after), the two videos are the master files and are now listed by this pack too (_ported_mods\files\wot_ui_fixes.txt), so reinstalling or removing the tank packs no longer takes them away; tree-shared.xml keeps its 12 nations. check_load.py on the installed game: 1,160 vehicles, 0 failed, every definition loads (build\check_load_installed.txt). Not seen in the running game.
+
+UI Fixes 1.1 (2026-12-12)
+  The user sent "WoT 0.9.22 UI Fixes 1.1.zip": 1.0 plus 13 personal missions pictures (gui\maps\icons\personalMissions, the operation photos and the reward tanks with their national emblems and labels), nothing removed or changed; its FlagsLib.swf is the 1.0 file, so the master keeps its own. tools\refresh_payload.py: 143 files (13 copied, 130 already in place), installed_files.txt 143 lines. Installed live the same day with all eleven packs reinstalled in their order: 143 files, 0 copied (retro_ports, installed just before, had copied the 13), 132 already in place, 11 merged. Seen in game: see _ui_fixes\docstrings.txt, "UI Fixes 1.1".
