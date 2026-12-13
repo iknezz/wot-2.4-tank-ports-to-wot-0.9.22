@@ -1,1 +1,2 @@
 gui/flash/video/*.usm
+gui/maps/icons/personalmissions/*

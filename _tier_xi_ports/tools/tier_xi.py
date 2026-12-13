@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import build_atlases
 import build_flags
+import campaign_tiers
 import mo
 import port_text
 
@@ -48,6 +49,7 @@ STORE_TILE_HEIGHT = 30
 LEVEL = 11
 SOURCE_LEVEL = 9
 ALPHA = 60
+TINT = ((1.0, 0.80, 0.30), (10, 4, 0))
 SWF_CLIPS = (('gui/flash/techtree.swf', 'techtree_fla.levels_11'),
              ('gui/flash/nodesLib.swf', 'nodesLib_fla.LevelIcon_15'),
              ('gui/flash/IconLibrary.swf', 'VehicleLevelIconUI'))
@@ -56,6 +58,8 @@ ICONS = ('gui/maps/icons/filters/levels/level_%d.png',
          'gui/maps/icons/levels/tank_level_big_%d.png',
          'gui/maps/icons/levels/tank_level_small_%d.png')
 ATLAS_SPRITES = (('battleAtlas', 'level%d'), ('vehicleMarkerAtlas', 'vehicleLevel_%d'))
+CAROUSEL_SWF = 'gui/flash/guiControlsLobby.swf'
+CAROUSEL_LEVELS = 'TankLevels'
 TEXTS = (('menu', {'levels/roman/11': 'Tier XI', 'levels/11': 'Tier XI', 'header/level/11': 'XI'}),
          ('tooltips', {'level/11': 'XI'}))
 SHAPE_TAGS = (2, 22, 32, 83)
@@ -132,6 +136,27 @@ def write_matrix(scale_x, scale_y, translate_x, translate_y):
     writer.signed(translate_x, count)
     writer.signed(translate_y, count)
     return writer.data()
+
+
+def write_cxform(tint):
+    mult = [int(round(value * 256)) for value in tint[0]] + [256]
+    add = [int(value) for value in tint[1]] + [0]
+    count = signed_bits(*(mult + add))
+    writer = BitWriter()
+    writer.unsigned(1, 1)
+    writer.unsigned(1, 1)
+    writer.unsigned(count, 4)
+    for value in mult + add:
+        writer.signed(value, count)
+    return writer.data()
+
+
+def tinted(image, tint):
+    mult, add = tint
+    red, green, blue, alpha = image.convert('RGBA').split()
+    bands = [band.point(lambda value, m=m, k=k: max(0, min(255, int(round(value * m + k)))))
+             for band, m, k in zip((red, green, blue), mult, add)]
+    return Image.merge('RGBA', bands + [alpha])
 
 
 def rect_end(data, position):
@@ -317,11 +342,12 @@ def patch_sprite(tag_data, sprite_id, table):
         mirror = place_x // 20 + 2 * offset + left + right
         new_depth = max(depths) + 1
         extra = (tag(28, struct.pack('<H', numeral)) +
-                 tag(26, struct.pack('<BHH', 0x06, new_depth, character) + write_matrix(-1.0, 1.0, mirror * 20, place_y)) +
+                 tag(26, struct.pack('<BHH', 0x0e, new_depth, character) + write_matrix(-1.0, 1.0, mirror * 20, place_y) +
+                     write_cxform(TINT)) +
                  tag(1, b''))
         body = inner[:-2] if inner[-2:] == b'\0\0' else inner
         output += tag(39, struct.pack('<HH', sprite_id, LEVEL) + body + extra + tag(0, b''), True)
-        report = ('frame %d shows shape %d (the tier %d numeral) mirrored about x=%d at depth %d'
+        report = ('frame %d shows shape %d (the tier %d numeral) mirrored about x=%d at depth %d, gold'
                   % (LEVEL, character, SOURCE_LEVEL, mirror, new_depth))
     if report is None:
         raise SystemExit('sprite %d not found' % sprite_id)
@@ -526,6 +552,66 @@ def build_store(package):
             raise SystemExit('%s reads back with %s in %s' % (target, placed, linkage))
     return lines
 
+def recoloured_bitmap(code, payload, tint):
+    identifier, kind, width, height = struct.unpack_from('<HBHH', payload, 0)
+    if code != 36 or kind != 5:
+        raise SystemExit('bitmap %d is not a 32-bit lossless bitmap' % identifier)
+    raw = bytearray(zlib.decompress(payload[7:]))
+    peak = max((0.299 * raw[i + 1] + 0.587 * raw[i + 2] + 0.114 * raw[i + 3]) / raw[i]
+               for i in range(0, len(raw), 4) if raw[i])
+    for i in range(0, len(raw), 4):
+        alpha = raw[i]
+        if not alpha:
+            continue
+        grey = (0.299 * raw[i + 1] + 0.587 * raw[i + 2] + 0.114 * raw[i + 3]) / peak
+        for channel in range(3):
+            value = grey * tint[0][channel] + tint[1][channel] * alpha / 255.0
+            raw[i + 1 + channel] = max(0, min(alpha, int(round(value))))
+    return payload[:7] + zlib.compress(bytes(raw), 9)
+
+
+def build_carousel_levels(package, tints):
+    head, frame_header, tag_data = unpack_swf(package.read(CAROUSEL_SWF))
+    sprite_id = symbols(tag_data).get(CAROUSEL_LEVELS)
+    if sprite_id is None:
+        raise SystemExit('%s exports no %s' % (CAROUSEL_SWF, CAROUSEL_LEVELS))
+    table = characters(tag_data)
+    timeline = frames(table[sprite_id][1][4:])
+    shown = {}
+    current = None
+    for index, items in enumerate(timeline):
+        for item_code, item in items:
+            if item_code in PLACE_TAGS:
+                character = placement(item_code, item)[1]
+                current = character if character is not None else current
+        shown[index + 1] = current
+    bitmaps = {}
+    for level, (tint, name) in sorted(tints.items()):
+        if level not in shown:
+            raise SystemExit('%s %s has no frame %d' % (CAROUSEL_SWF, CAROUSEL_LEVELS, level))
+        bitmaps[bitmap_fill(*table[shown[level]])[0]] = (level, tint, name)
+    output = b''
+    for code, payload, start in tags(tag_data):
+        raw_end = start + (6 if struct.unpack_from('<H', tag_data, start)[0] & 0x3f == 0x3f else 2) + len(payload)
+        identifier = struct.unpack_from('<H', payload, 0)[0] if len(payload) >= 2 else None
+        if code == 36 and identifier in bitmaps:
+            output += tag(36, recoloured_bitmap(code, payload, bitmaps[identifier][1]), True)
+        else:
+            output += tag_data[start:raw_end]
+    target = os.path.join(PAYLOAD, *CAROUSEL_SWF.split('/'))
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, 'wb') as handle:
+        handle.write(pack_swf(head, frame_header, output))
+    check = characters(unpack_swf(open(target, 'rb').read())[2])
+    lines = []
+    for identifier, (level, tint, name) in sorted(bitmaps.items(), key=lambda item: item[1][0]):
+        image = bitmap_image(*check[identifier])
+        lines.append('%s %s (sprite %d): frame %d picture (bitmap %d, %dx%d) recoloured %s'
+                     % (CAROUSEL_SWF, CAROUSEL_LEVELS, sprite_id, level, identifier, image.size[0], image.size[1],
+                        name))
+    return lines
+
+
 def mirrored(image):
     image = image.convert('RGBA')
     left, right = content_columns(image)
@@ -540,7 +626,7 @@ def build_icons(package):
         source = Image.open(io.BytesIO(package.read(pattern % SOURCE_LEVEL)))
         target = os.path.join(PAYLOAD, *(pattern % LEVEL).split('/'))
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        mirrored(source).save(target, optimize=True)
+        tinted(mirrored(source), TINT).save(target, optimize=True)
         lines.append('%s from %s (%dx%d)' % (pattern % LEVEL, pattern % SOURCE_LEVEL, source.size[0], source.size[1]))
     return lines
 
@@ -566,7 +652,7 @@ def build_atlas_sprites(package):
         if pattern % SOURCE_LEVEL not in names:
             raise SystemExit('%s has no %s' % (atlas_name, pattern % SOURCE_LEVEL))
         x, y, width, height = names[pattern % SOURCE_LEVEL]
-        sprite = mirrored(atlas.crop((x, y, x + width, y + height)))
+        sprite = tinted(mirrored(atlas.crop((x, y, x + width, y + height))), TINT)
         atlas, rect = build_atlases.place(atlas, [entry[1:] for entry in known], sprite.size)
         atlas.paste(sprite, rect[:2])
         newline = '\r\n' if '\r\n' in xml else '\n'
@@ -609,9 +695,11 @@ def build_loader(python27):
 def main(argv):
     python27 = argv[1] if len(argv) > 1 else r'C:\Python27\python.exe'
     lines = build_loader(python27)
+    lines += campaign_tiers.build(python27, SCRIPTS_PACKAGE, PAYLOAD, LEVEL)
     with zipfile.ZipFile(GUI_PACKAGE) as package:
         lines += build_swfs(package)
         lines += build_store(package)
+        lines += build_carousel_levels(package, {LEVEL: (TINT, 'gold')})
         lines += build_icons(package)
         lines += build_atlas_sprites(package)
         lines += build_battle(package)

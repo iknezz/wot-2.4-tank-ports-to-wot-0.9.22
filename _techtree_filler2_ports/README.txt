@@ -211,7 +211,7 @@ USA: premium tanks, sold in the Store for gold (no research)
           tree: row 15, column 9
   X     Stinger                      heavy           22,500 gold        sells for 4,500,000 credits
           tree: row 14, column 10
-          2.4's 3D styles for it left out
+          2.4's dark blue 3D style (the one on its icon) is its model here; its other 3D styles left out
 
 China: heavy line, from the Type 58
   VII   BZ-58                        heavy           1,500,000 credits  sells for 750,000 credits
@@ -299,7 +299,7 @@ China: premium tanks, sold in the Store for gold (no research)
   X     Fireborn                     heavy           22,500 gold        sells for 4,500,000 credits
           tree: row 15, column 10
           2.4's rocket boosters left out
-          2.4's 3D styles for it left out
+          2.4's dark blue 3D style (the one on its icon) is its model here; its other 3D styles left out
   X     Monkey King                  medium          22,500 gold        sells for 4,500,000 credits
           tree: row 13, column 10
           2.4 shows it only in a 3D style; here that style's models are its own (0.9.22 has no 3D styles)
@@ -411,7 +411,7 @@ What differs from 2.4
   Auto-reloaders: 0.9.22 has none, so the premium AMBT, Jezevec and Erlang Shen get a plain clip of the same number of shells with 2.4's reload times added up as the reload.
   Rammer: 0.9.22 does not let a rammer go on a tank that has a clip gun, so the tanks with a clip gun among their guns take no rammer (the Škoda T 17 and several premium tanks, each named in the list).
   M-II-Y, M-III-Y, M-VI-Y and M-V-Y, Ares 75, Ares 85 and Ares 90, and the premium M-IV-Y, AE Phase I, M-VI-Y (120), OCP Peacekeeper, M-VII-Y, LTC II and Ares MTB: 2.4 gives them two track loops per side; 0.9.22 runs one 3D track loop per side, which would leave the second loops standing still, so these tanks use the flat scrolling tracks 0.9.22 draws for tanks without 3D tracks: both loops run, but show the track texture instead of separate links.
-  3D styles: 2.4's 3D styles for many tanks are left out; 0.9.22 has none. 15 premium tanks are ones 2.4 shows only in a 3D style of another tank (for example the Chaffee Camouflaged, the M4A3(76)W Sherman and the Monkey King); here that style's models are their only models.
+  3D styles: 2.4's 3D styles for many tanks are left out; 0.9.22 has none. 15 premium tanks are ones 2.4 shows only in a 3D style of another tank (for example the Chaffee Camouflaged, the M4A3(76)W Sherman and the Monkey King); here that style's models are their only models. Since 12 December 2026 the Stinger and the Fireborn also wear a 2.4 3D style as their model: of their four styles the dark blue one, as on their icons.
   PGZ-70: it has a crew of six with two gunners and two loaders, which no stock medium tank has, so its interior map is the WZ-120's with the second gunner sharing the first gunner's place and the second loader the first loader's.
   Patton the Tank and WZ-111 Qilin: 2.4 lists them at 5 gold and does not sell them; here they cost what 2.4's other premium tanks of their tier cost (11,050 and 22,500 gold).
   Shells: 2.4 gives some shells their own ricochet and normalisation angles; 0.9.22 has none per shell, so these shells use the game's own.
@@ -424,6 +424,7 @@ Like the other packs, this one also installs the WoT 0.9.22 UI Fixes, which give
   - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
   - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
   - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
+  - the personal missions pictures of the Wargaming client: the operations page art and the reward tanks (Object 260, StuG IV, T28 Concept, T-55A), since 12 December 2026 (UI Fixes 1.1); this pack leaves those 13 pictures to Tech Tree Fillers, which it needs, to stay under GitHub's 2 GiB file limit
 They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the other packs' texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the packs' tanks' names and nations).
 No pack carries the two UI Fixes videos, the login video and the start logos (gui\flash\video\_login.usm and logo_all.usm, about 263 MB), since 11 December 2026: the game plays its own login video and start logos (res\gui\flash\video) instead, and every archive is about 260 MB smaller. A game that got them from an earlier version of a pack keeps them until the last pack that still lists them is installed again or removed. The full UI Fixes, both videos included, are a pack of their own, "WoT 0.9.22 UI Fixes" (folder _wot_ui_fixes): it installs with the same installer, alone or next to any pack, and keeps the videos whatever happens to the tank packs.
 
@@ -437,8 +438,13 @@ What else is in here
   addon\              Source of the add-on (Python 2.7), the same as in the other bundles.
   ui_fixes\           Source of the two interface fixes (Python 2.7), the same as in the other bundles and in _ui_fixes.
   ui_fixes\res_mods_skip.txt   The UI Fixes files this pack leaves out (the two videos).
-  ui_fixes\res_mods_files.txt  The 128 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos), and how each got there (copied, or merged with the pack's own .mo texts). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
+  ui_fixes\res_mods_files.txt  The 128 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos and the 13 personal missions pictures), and how each got there (copied, or merged with the pack's own .mo texts). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters used for the port (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank and tree layout (check_load.py) and that every texture is there in a format it reads (check_textures.py).
   tanks\              One file list per tank.
   payload\            The files that get installed (20,140 files, 4.0 GB).
+
+
+Auto-reloaders and dual guns (since 12 December 2026)
+------------------------------------------------------
+This pack has 3 auto-reloader tanks (AMBT, Jezevec, Waffentrager 15) and 2 dual-gun tanks (TS 54, Yong Bing). Auto-reloaders now fill their magazine one shell at a time, with each tank's own time per shell (and the boost of the tanks that have one), so they can fire single shots or empty the magazine; a shot restarts the shell being loaded. Dual guns fire one barrel per tap of the fire key, the other barrel after its switch time; hold fire to charge a salvo of both barrels, release early to cancel it; after a salvo the loader waits a moment before it loads again. The reticle sits on the barrel that fires next. A small timer beside the reticle shows the magazine or both barrels. Bots drive these tanks as before. The numbers come from the 2.4 and Lesta files: scripts\client\gui\mods\ported_guns\techtree_filler2_ports.json, written by tools\gun_systems.py.

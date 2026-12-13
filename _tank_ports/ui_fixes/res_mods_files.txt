@@ -90,6 +90,19 @@ ed47c67a4b3fe451c9e01f5de7bca5df97fd62a1	gui/maps/icons/nations/france_131x31.pn
 22e7d79047a2375a054a948df69e9f9a7c359788	gui/maps/icons/nations/uk_131x31.png	copied
 ce546ee267c0bd6bbc4d814d16c16781d7253f1e	gui/maps/icons/nations/usa_131x31.png	copied
 15bcf3d0986bc4b8d9e73ccc31c7224d05d9d1ca	gui/maps/icons/nations/ussr_131x31.png	copied
+89a282508b6fad97b0055786d4412fd05df5dc3a	gui/maps/icons/personalMissions/operationsPage/Concept_02.png	copied
+d0a2a8b03783f043d2f7bd6325a5ceb12b9694ea	gui/maps/icons/personalMissions/operationsPage/Object_04.png	copied
+c84c64f69cb81896f4fcafcfce8f5436f4a8a0a2	gui/maps/icons/personalMissions/operationsPage/stug_01.png	copied
+233bd949acbb9294fee3c7a6cc13edf1dc197b8e	gui/maps/icons/personalMissions/operationsPage/T55A_03.png	copied
+da1373a377d6ec27eb8d592afe294bd80b47ed2d	gui/maps/icons/personalMissions/operationsPage/Welcome_art.png	copied
+3d1dcd75b90838eb777f7b3fd9ade3bc0ac78ad2	gui/maps/icons/personalMissions/vehicles/obj260.png	copied
+a29d51f8a25be50e7c185710a3d2b1efbfb6249b	gui/maps/icons/personalMissions/vehicles/small/obj260.png	copied
+3bc6bf07dc96fd01ce3a97a7d3a2ccba0af35593	gui/maps/icons/personalMissions/vehicles/small/stugiv.png	copied
+25aad20cd4295f3c40bb4bbed0d345d8673574fd	gui/maps/icons/personalMissions/vehicles/small/t28concept.png	copied
+dd96ff2b1804555cd208197056550f8701779c4a	gui/maps/icons/personalMissions/vehicles/small/t55.png	copied
+1e5493f6d564e37647070e4c41ba45dbd8c2ebae	gui/maps/icons/personalMissions/vehicles/stugiv.png	copied
+5447d588a11c733159dcf3400d129cba79bafb21	gui/maps/icons/personalMissions/vehicles/t28concept.png	copied
+de35352255e155f7cec3e26eb77cb26463879bb3	gui/maps/icons/personalMissions/vehicles/t55.png	copied
 34b6a4c8717a91e3d3beb8178d47dafd233f5f75	gui/maps/loading_award.png	copied
 2f046d42513a10ddcc66a45af0743d79649eac80	gui/maps/login/back_14_without_sparks.png	copied
 0d77873b1622d14d05c04bb072444f2c77694b01	gui/maps/login/back_15_without_sparks.png	copied
@@ -124,5 +137,5 @@ dd093c7a3e2ed07562f836eb814fca489302648c	text/lc_messages/gb_vehicles.mo	merged
 379a1baf3e5c616318dc4ae331fae50efc26c4c1	text/lc_messages/menu.mo	copied
 bd2638de419c1f0690bb586a866f5442726e76a6	text/lc_messages/nations.mo	copied
 b03bb5d15238d6c644f1722d81ca82ee3243e5c8	text/lc_messages/tooltips.mo	copied
-3114a5197cf34c70384ab8845f34d69f8d751e3f	text/lc_messages/usa_vehicles.mo	merged
+a44de9220f981e85d0ea09202167a64b04e466b0	text/lc_messages/usa_vehicles.mo	merged
 0770397e2785b26b4666cd30bd5c970667c480fa	text/lc_messages/ussr_vehicles.mo	merged

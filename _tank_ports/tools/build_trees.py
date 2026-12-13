@@ -20,7 +20,7 @@ GUI_PACKAGE = os.path.join(GAME, 'res', 'packages', 'gui.pkg')
 TREE = 'gui/flash/techtree/%s-tree.xml'
 SHARED = 'gui/flash/techtree/tree-shared.xml'
 LAYOUT_TEMPLATE = 'sweden'
-REMOVED = ('Announcement_MT', 'Announcement_HT')
+REMOVED = ('Announcement_MT', 'Announcement_HT', 'Ch25_121_mod_1971B', 'G119_Pz58_Mutz')
 
 
 def ported_by_nation():

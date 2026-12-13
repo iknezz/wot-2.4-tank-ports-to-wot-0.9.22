@@ -3,7 +3,8 @@ Tier XI Ports to WoT 0.9.22
 
 Every tier XI tank, converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.3), and the tier XI that 0.9.22 lacks: 37 tanks in 11 nations.
   27 from the World of Tanks EU 2.4.2.1 client (D:\World_of_Tanks_EU): every real tier XI tank there except the wheeled Executor (0.9.22 has no wheeled tanks) and the 7x7 clan copies.
-  10 from the Lesta client ("Мир танков", D:\Tanki): the Object 279, and the Atomic Panzer, Eisbar, Mausekonig, JgPz VII WaldKatze, MBT Revised V E2, ARL Projet F, Champion, Albion and Object 430IT (added 2026-12-09).
+  10 from the Lesta client ("Мир танков", D:\Tanki): the Object 279, and the Atomic Panzer, Eisbar, JgPz VII WaldKatze, MBT Revised V E2, ARL Projet F, Champion, Albion and Object 430IT (added 2026-12-09), and the BZT-71 (added 2026-12-11: Lesta's tier XI BZT-70, renamed so that it does not clash with the tier X BZT-70 of _tank_ports).
+  The Mausekönig moved on 2026-12-11 to "WOT Tier XII Ports to WOT 0.9.22" (folder _tier_xii_ports), as a tier XII researched from the Taschenratte; this pack no longer has it, so a Mausekonig bought before stays in a save only with the tier XII pack installed.
 
 This bundle needs "WOT 2.4 Tech Tree Ports to WOT 0.9.22" (folder _techtree_ports): the Italian and Polish tier XI tanks come from its Progetto M40 mod. 65 and CS-63, and Italy itself is in that bundle. Install that one first; this installer refuses to run without it (see Install). _techtree_ports works without this bundle and then has no tier XI.
 It also needs "WOT 2.4 Tech Tree Filler 1 Ports to WOT 0.9.22" (folder _techtree_filler1_ports): the Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 are researched from its Vz. 55, Ho-Ri 3, Type 71 and UDES 15/16, their tier X in 2.4 (since 2026-12-11; before, from the TVP T 50/51, the Type 5 Heavy for both Japanese tanks, and the Kranvagn). Install it before this bundle too; it works without this bundle.
@@ -12,14 +13,15 @@ It also works together with "WOT 2.4 Tank Ports to WOT 0.9.22" (folder _tank_por
 
 Tanks in this bundle
 --------------------
-Every tier XI tank costs 7,400,000 credits and is researched with 325,000 XP from its tier X (2.4's values; the Black Rock stays a premium at 25,000 gold). Where 2.4 researches a tank from a tank 0.9.22 does not have, and for every Lesta tank (Lesta researches none of them), a tier X of the same nation and kind was chosen; where that tier X already led to a tier XI, the new one sits in the cell beside it, so the tier X leads to both. The Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 have their 2.4 tier X again since 2026-12-11, the Vz. 55, the Ho-Ri 3, the Type 71 and the UDES 15/16 of _techtree_filler1_ports, and the Pz.Kpfw. Neu, the Ares 90 C and the BZ-79 since the end of that day, the Kampfpanzer 67, the Ares 90 and the BZ-75 of _techtree_filler2_ports.
+Every tier XI tank costs 7,400,000 credits and is researched with 325,000 XP from its tier X (2.4's values; the Black Rock and the BZT-71 are premiums at 25,000 gold). Where 2.4 researches a tank from a tank 0.9.22 does not have, and for every Lesta tank (Lesta researches none of them), a tier X of the same nation and kind was chosen; where that tier X already led to a tier XI, the new one sits in the cell beside it, so the tier X leads to both. The Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 have their 2.4 tier X again since 2026-12-11, the Vz. 55, the Ho-Ri 3, the Type 71 and the UDES 15/16 of _techtree_filler1_ports, and the Pz.Kpfw. Neu, the Ares 90 C and the BZ-79 since the end of that day, the Kampfpanzer 67, the Ares 90 and the BZ-75 of _techtree_filler2_ports.
 Mechanics 0.9.22 does not have are left out or turned into the nearest thing it has; each tank's note says what.
+The XI sign is gold everywhere it is drawn (tech tree, nodes, vehicle cards, garage carousel, garage filter, store, players panel, markers above tanks; since 2026-12-11).
 
 USSR
   Object 279                   heavy           7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the IS-7
       tree: row 8, column 14
-      from the Lesta client (model, armour, values; texts translated): four tracks, both pairs run together (0.9.22 drives one track per side) and both leave track marks; Lesta's breakthrough ability left out
+      from the Lesta client (model, armour, values; texts translated): four tracks, both pairs run together (0.9.22 drives one track per side) and both leave track marks; Lesta's breakthrough ability left out; its commander's cupola, which Lesta builds from a separate model turned with the camera, is part of the turret since 2026-12-11 and stays still (the wreck already had it)
   KR-1                         heavy           7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the IS-7
       tree: row 9, column 14
@@ -60,13 +62,6 @@ Germany
       tree: row 4, column 13
       from the Lesta client (model, armour, values; texts translated into English)
       no siege mode (Lesta's hydropneumatic siege mode left out), Lesta's special ability left out
-  Mausekonig                   heavy           7,400,000 credits  sells for 3,700,000 credits
-      research: 325,000 XP from the Maus
-      tree: row 5, column 13
-      from the Lesta client (model, armour, values; texts translated into English)
-      fires one gun: Lesta's twin gun with auto-reloader became a clip of 6 shells, one every 8 s, reloaded in 66 s (its six reload times added up)
-      four tracks: both pairs run together (0.9.22 drives one track per side) and both leave track marks; no siege mode, Lesta's special ability left out
-      the shell and the muzzle flash come from the left barrel (0.9.22 has one muzzle point per gun)
   JgPz VII WaldKatze           tank destroyer  7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the Grille 15
       tree: row 2, column 13
@@ -98,6 +93,10 @@ USA
       from the Lesta client (model, armour, values; texts translated into English)
 
 China
+  BZT-71                       heavy           25,000 gold        sells for 5,000,000 credits
+      premium tank, sold in the Store (no research); shown below the Chinese research tanks
+      from the Lesta client (model, armour, values; texts translated into English): four tracks, both pairs run together (0.9.22 drives one track per side) and both leave track marks, as on the Lesta BZT-70 (the outer pair's marks added 2026-12-11); Lesta's special ability left out
+      commander's cupola: Lesta builds it from a separate model turned with the camera, which 0.9.22 cannot load, so its ring stood open (see-through from above); since 2026-12-11 it is part of the turret and the wreck and stays still
   BZ-79                        heavy           7,400,000 credits  sells for 3,700,000 credits
       research: 325,000 XP from the BZ-75 (_techtree_filler2_ports)
       tree: row 7, column 11
@@ -149,6 +148,7 @@ UK
       tree: row 5, column 11
       from the Lesta client (model, armour, values; texts translated into English)
       a part of the gun mount that Lesta turns with the gun stays still (0.9.22 cannot drive it)
+      the commander's turret on the hull, which Lesta builds from a separate model turned with the camera, is part of the hull since 2026-12-11 and stays still (the wreck already had it)
 
 Japan
   STK-2                        heavy           7,400,000 credits  sells for 3,700,000 credits
@@ -204,8 +204,9 @@ Tier XI
 Where they are in the tech tree
 -------------------------------
   The tier XI column is column 11 in most trees, 13 in the German tree and 14 in the Soviet one (their tier X tanks are in columns 12 and 13). Each tank's row is in the list above.
-  Two or three tier XI tanks from one tier X sit next to each other, with a straight line to one and a slanted line to the others: IS-7 (Object 279, KR-1), Maus (Taschenratte, Mausekonig), Grille 15 (Hirschkafer, JgPz VII WaldKatze), M48A5 Patton (XM69 Hacker, MBT Revised V E2), AMX M4 mle. 54 (Fauteur, ARL Projet F), Super Conqueror (FV4025 Contriver, Champion), FV217 Badger (AT-FV230 Breaker, Albion). The Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 sit right of their tier X, the Vz. 55, the Ho-Ri 3, the Type 71 and the UDES 15/16, at the ends of the Czech heavy, Japanese tank destroyer, second Japanese heavy and Swedish UDES lines of _techtree_filler1_ports (whose Japanese tree has the light tanks below the medium tanks, so no lines cross). The Pz.Kpfw. Neu, the Ares 90 C and the BZ-79 sit right of the Kampfpanzer 67, the Ares 90 and the BZ-75, at the ends of the German Pz.Kpfw. 55, American Ares and Chinese BZ lines of _techtree_filler2_ports; the American, Chinese, Czechoslovak and German trees here start from that bundle's, so they hold all its tanks.
+  Two or three tier XI tanks from one tier X sit next to each other, with a straight line to one and a slanted line to the others: IS-7 (Object 279, KR-1), Grille 15 (Hirschkafer, JgPz VII WaldKatze), M48A5 Patton (XM69 Hacker, MBT Revised V E2), AMX M4 mle. 54 (Fauteur, ARL Projet F), Super Conqueror (FV4025 Contriver, Champion), FV217 Badger (AT-FV230 Breaker, Albion). The Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111 sit right of their tier X, the Vz. 55, the Ho-Ri 3, the Type 71 and the UDES 15/16, at the ends of the Czech heavy, Japanese tank destroyer, second Japanese heavy and Swedish UDES lines of _techtree_filler1_ports (whose Japanese tree has the light tanks below the medium tanks, so no lines cross). The Pz.Kpfw. Neu, the Ares 90 C and the BZ-79 sit right of the Kampfpanzer 67, the Ares 90 and the BZ-75, at the ends of the German Pz.Kpfw. 55, American Ares and Chinese BZ lines of _techtree_filler2_ports; the American, Chinese, Czechoslovak and German trees here start from that bundle's, so they hold all its tanks.
   In the German tree the Grille 15 and the Jagdpanzer E 100 sit one row lower than in stock (rows 3 and 4), as "WOT 0.9.1 Retro Ports to WoT 0.9.22" places them, so the bundles agree; and since _techtree_filler2_ports every tank from row 7 down sits one row lower than in stock, to make room for its Pz.Kpfw. 55 line right under the Tiger I (row 7), so the tier XI tanks beside the E 50 Ausf. M, the Leopard 1 and the Rheinmetall Panzerwagen moved down with them. The Object 432U's line runs behind the Object 140, because every row of the Soviet tier X column holds a tank.
+  With "WOT 2.4 Tech Tree Filler 3 Ports" or "WOT Lesta Tech Tree Filler Ports" installed, their layouts place every tank of every pack instead (research tanks on top, premiums such as the Black Rock and the BZT-71 below), so the rows and columns above are this pack's own layout only.
   The places are set in tools\tree_layout.json; to move a tank, change it there, run tools\refresh_payload.py and install again.
 
 Needs
@@ -253,6 +254,7 @@ Since 10 December 2026 every one of the four packs (Handpicked 2.4, New Nations,
   - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
   - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
   - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
+  - the personal missions pictures of the Wargaming client: the operations page art and the reward tanks (Object 260, StuG IV, T28 Concept, T-55A), since 12 December 2026 (UI Fixes 1.1)
 They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the pack's own texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the pack's tanks' names and nations).
 No pack carries the two UI Fixes videos, the login video and the start logos (gui\flash\video\_login.usm and logo_all.usm, about 263 MB), since 11 December 2026: the game plays its own login video and start logos (res\gui\flash\video) instead, and every archive is about 260 MB smaller. A game that got them from an earlier version of a pack keeps them until the last pack that still lists them is installed again or removed. The full UI Fixes, both videos included, are a pack of their own, "WoT 0.9.22 UI Fixes" (folder _wot_ui_fixes): it installs with the same installer, alone or next to any pack, and keeps the videos whatever happens to the tank packs.
 
@@ -266,9 +268,18 @@ What else is in here
   addon\              Source of the add-on (Python 2.7), the same as in the other bundles.
   ui_fixes\           Source of the interface fixes (Python 2.7): the two shared with the other bundles, and this bundle's tier XI fix, its fix for the moving parts (AS XX 40 t loader pod, CAV mod. 71 crest) and the AS XX 40 t's shell-by-shell loading.
   ui_fixes\res_mods_skip.txt   The UI Fixes files this pack leaves out (the two videos).
-  ui_fixes\res_mods_files.txt  The 128 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos), and how each got there (copied, or merged with the pack's own .mo texts or nation list). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
+  ui_fixes\res_mods_files.txt  The 141 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos), and how each got there (copied, or merged with the pack's own .mo texts or nation list). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters and helpers used for the port (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank.
   tanks\              One file list per tank.
   tiers\              The file list of the tier XI support.
   payload\            The files that get installed (7,295 files, 3.5 GB).
+
+
+Personal missions (since 12 December 2026)
+------------------------------------------
+Tier XI tanks can take the personal missions (the campaign of the Missions screen: the four operations, 300 missions). In 0.9.22 every mission ended at tier X, so a tier XI or XII tank was shown the missions but its battles never counted for them. Now each mission runs from its own lowest tier (IV, V or VI) up to tier XI (XII with the tier XII pack): the tank shows in the mission's tank list, the selected missions go into the battle with it, and the battle is scored for them. Mission conditions and rewards are unchanged. The pack brings scripts\item_defs\potapov_quests\list.xml and scripts\common\potapov_quests.pyc for this, written by tools\campaign_tiers.py.
+
+Auto-reloaders and dual guns (since 12 December 2026)
+------------------------------------------------------
+This pack has 2 auto-reloader tanks (CAV mod 71, Progetto M40 mod 65). Auto-reloaders now fill their magazine one shell at a time, with each tank's own time per shell (and the boost of the tanks that have one), so they can fire single shots or empty the magazine; a shot restarts the shell being loaded. Dual guns fire one barrel per tap of the fire key, the other barrel after its switch time; hold fire to charge a salvo of both barrels, release early to cancel it; after a salvo the loader waits a moment before it loads again. The reticle sits on the barrel that fires next. A small timer beside the reticle shows the magazine or both barrels. Bots drive these tanks as before. The numbers come from the 2.4 and Lesta files: scripts\client\gui\mods\ported_guns\tier_xi_ports.json, written by tools\gun_systems.py.

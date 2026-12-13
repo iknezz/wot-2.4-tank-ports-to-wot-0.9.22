@@ -1,0 +1,36 @@
+{
+  "vehicles": {
+    "usa:A115_Chrysler_K": {
+      "folder": "vehicles/american/A115_Chrysler_K",
+      "source_packages": "D:/World_of_Tanks_EU/res/packages/vehicles_level_08*.pkg",
+      "stock_packages": "res/packages/vehicles_level_08*.pkg",
+      "textures": [
+        "Chrysler_K_chassis_01",
+        "Chrysler_K_guns",
+        "Chrysler_K_hull_01",
+        "Chrysler_K_proxy",
+        "Chrysler_K_turret_01",
+        "Chrysler_K_turret_01_2"
+      ],
+      "kinds": [
+        "AM",
+        "ANM",
+        "GMM",
+        "AO"
+      ],
+      "drop_groups": {
+        "material": "tank_hull_01_2",
+        "visuals": [
+          "normal/lod0/Hull",
+          "normal/lod1/Hull",
+          "normal/lod2/Hull",
+          "normal/lod3/Hull",
+          "crash/lod0/Hull",
+          "crash/lod1/Hull",
+          "crash/lod2/Hull",
+          "crash/lod3/Hull"
+        ]
+      }
+    }
+  }
+}

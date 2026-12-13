@@ -63,7 +63,7 @@ def lesta_settings(every):
     for nation, config in lesta['nations'].items():
         config.setdefault('template_nations', every['nations'][nation]['template_nations'])
         config.setdefault('base', ['build/xi/defs/' + nation])
-        for key in ('templates', 'vehids', 'replace'):
+        for key in ('templates', 'vehids', 'replace', 'module_ids'):
             config.setdefault(key, {})
     return lesta
 
@@ -565,6 +565,9 @@ def port(nation, config, every, signature, stock, need, sample):
     for name, row in chosen:
         if 'price' in every:
             row = dict(row, price=every['price'], gold=every.get('gold', False))
+        if name in config.get('prices', {}):
+            price, gold = config['prices'][name]
+            row = dict(row, price=price, gold=gold)
         template = port_nation.template_for(nation, dict(row, name=name), stock, order, overrides)
         vehid = config.get('vehids', {}).get(name)
         if vehid is None:
@@ -613,6 +616,10 @@ def port(nation, config, every, signature, stock, need, sample):
         problems += ['%s: %s' % (name, line[line.index('ARMOR CHANGED'):]) for line in entry['notes'] if 'ARMOR CHANGED' in line]
     collisions.close()
     unlock_lines, parents = parent_unlocks(nation, config, out, base, sample)
+    pinned = pin_ids(out, config)
+    for rel in list(state.files):
+        if rel.startswith('components/') and os.path.isfile(os.path.join(out, *rel.split('/'))):
+            state.files[rel] = port_defs.load(os.path.join(out, *rel.split('/')))
     for entry in plan:
         entry['parent_file'] = (entry['parent'] + '.xml') if entry['parent'] else None
     print('%s: %d tier XI vehicle(s) ported' % (nation, len(plan)))
@@ -628,6 +635,8 @@ def port(nation, config, every, signature, stock, need, sample):
         print('  unlock left out ' + line)
     for line in unlock_lines:
         print('  research ' + line)
+    for line in pinned:
+        print('  ids ' + line)
     checks = port_nation.report(state, vehicles, signature, need)
     count = 0
     for name, lines in checks.items():
@@ -643,6 +652,30 @@ def port(nation, config, every, signature, stock, need, sample):
     with open(os.path.join(BUILD, 'defs', nation + '_parents.json'), 'w', encoding='utf-8') as handle:
         json.dump(parents, handle, indent=2)
     return plan
+
+
+def pin_ids(out, config):
+    lines = []
+    for kind, wanted in sorted(config.get('module_ids', {}).items()):
+        path = os.path.join(out, 'components', kind + '.xml')
+        root = port_defs.load(path)
+        if kind == 'shells':
+            nodes = dict((child.name, child.get('id')) for child in root.children if child.get('id') is not None)
+        else:
+            nodes = dict((child.name, child) for child in root.get('ids').children)
+        taken = dict((int(node.text), name) for name, node in nodes.items())
+        for name, value in sorted(wanted.items()):
+            if name not in nodes:
+                raise SystemExit('module_ids: %s.xml has no %s' % (kind, name))
+            other = taken.get(int(value))
+            if other not in (None, name):
+                raise SystemExit('module_ids: %s id %d for %s is %s already' % (kind, int(value), name, other))
+            del taken[int(nodes[name].text)]
+            lines.append('%s %s: id %s to %d (module_ids)' % (kind, name, nodes[name].text, int(value)))
+            nodes[name].text = str(int(value))
+            taken[int(value)] = name
+        bwxml.save(path, root, kind + '.xml')
+    return lines
 
 
 GUN_SETTING_KEYS = ('drop', 'clip', 'reloadTime', 'maxAmmo')

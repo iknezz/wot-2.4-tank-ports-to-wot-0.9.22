@@ -49,9 +49,11 @@ def patch(code, found):
 
 
 def main(argv):
+    global NEW
     if len(argv) < 3:
-        raise SystemExit('usage: tier_xi_loader.py <scripts.pkg> <out vehicles.pyc>')
+        raise SystemExit('usage: tier_xi_loader.py <scripts.pkg> <out vehicles.pyc> [top tier]')
     package, target = argv[1:3]
+    NEW = int(argv[3]) if len(argv) > 3 else NEW
     with zipfile.ZipFile(package) as archive:
         data = archive.read(MEMBER)
     found = []

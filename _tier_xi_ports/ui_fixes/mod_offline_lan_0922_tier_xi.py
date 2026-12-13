@@ -12,7 +12,8 @@ RUNTIME_MODULE = 'gui.mods.offline_lan_0922.battle_runtime'
 STORE_LAYOUT_MODULE = 'gui.mods.mod_offline_lan_0922_store_layout'
 ADDON_MODULE = 'gui.mods.mod_offline_lan_0922_ported_tanks'
 GRANTS_FILE = 'tier_xi_grants.json'
-EXTRA_TRACES = {'Chassis_G182_Mausekonig': 1.307, 'Chassis_R124_Object_279': 1.396}
+TOP_MODULE = 'gui.mods.offline_lan_0922_tier_top'
+EXTRA_TRACES = {'Chassis_Ch57_BZT_71': 1.864, 'Chassis_G182_Mausekonig': 1.307, 'Chassis_R124_Object_279': 1.396}
 EXTRA_TRACES_FIELD = '_tierXiExtraTraces'
 TERRAIN_UPDATE = '_CompoundAppearance__updateCurrTerrainMatKinds'
 TERRAIN_KINDS = '_CompoundAppearance__currTerrainMatKind'
@@ -25,6 +26,7 @@ ENUMS = (('gui.Scaleform.locale.MENU', 'MENU', 'LEVELS_ROMAN_ENUM', '#menu:level
          ('gui.Scaleform.locale.TOOLTIPS', 'TOOLTIPS', 'LEVEL_ENUM', '#tooltips:level/%d'),
          ('gui.Scaleform.locale.RES_ICONS', 'RES_ICONS', 'MAPS_ICONS_FILTERS_LEVELS_LEVEL_ENUM',
           '../maps/icons/filters/levels/level_%d.png'))
+CAMPAIGN_HELPER = 'gui.Scaleform.daapi.view.lobby.missions.missions_helper'
 STORE_TIERS_PER_ROW = 5
 STORE_TILE_HEIGHT = 30.0
 _state = {'installed': False, 'grown': set(), 'reported': set(), 'catalog_logged': False,
@@ -55,6 +57,27 @@ def _mark(function):
 
 def all_levels():
     return range(1, MAX_LEVEL + 1)
+
+
+def extra_levels():
+    return range(STOCK_MAX_LEVEL + 1, MAX_LEVEL + 1)
+
+
+def top_band():
+    return set(range(STOCK_MAX_LEVEL, MAX_LEVEL + 1))
+
+
+def band_window(window):
+    window = set(window)
+    return not window.intersection(extra_levels()) or window == top_band()
+
+
+def top_level():
+    import importlib
+    try:
+        return max(MAX_LEVEL, int(importlib.import_module(TOP_MODULE).MAX_LEVEL))
+    except Exception:
+        return MAX_LEVEL
 
 
 def clamp_level(value):
@@ -104,9 +127,9 @@ def patch_enums():
         values = getattr(owner, attribute, None)
         if values is None:
             continue
-        entry = pattern % MAX_LEVEL
-        if entry not in values:
-            setattr(owner, attribute, tuple(values) + (entry,))
+        entries = [pattern % level for level in extra_levels() if pattern % level not in values]
+        if entries:
+            setattr(owner, attribute, tuple(values) + tuple(entries))
             added.append('%s.%s' % (owner_name, attribute))
     return added
 
@@ -123,9 +146,11 @@ def pad_filter(section):
     if isinstance(section, dict):
         if pad_levels(section.get('selectedLevels')):
             changed += 1
-        if 'level_%d' % STOCK_MAX_LEVEL in section and 'level_%d' % MAX_LEVEL not in section:
-            section['level_%d' % MAX_LEVEL] = False
-            changed += 1
+        if 'level_%d' % STOCK_MAX_LEVEL in section:
+            for level in extra_levels():
+                if 'level_%d' % level not in section:
+                    section['level_%d' % level] = False
+                    changed += 1
     return changed
 
 
@@ -163,21 +188,22 @@ def _used_bits(section):
 
 def patch_server_sections():
     from account_helpers.settings_core.ServerSettingsManager import ServerSettingsManager
-    key = 'level_%d' % MAX_LEVEL
     assigned = []
     for name in sorted(ServerSettingsManager.SECTIONS):
         section = ServerSettingsManager.SECTIONS[name]
         masks = getattr(section, 'masks', None)
         if not isinstance(masks, dict) or 'level_%d' % STOCK_MAX_LEVEL not in masks:
             continue
-        if key not in masks:
-            used = _used_bits(section)
-            free = [bit for bit in [PREFERRED_BIT] + range(PREFERRED_BIT - 1, -1, -1) if bit not in used]
-            if not free:
-                log('%s has no free bit for %s' % (name, key))
-                continue
-            masks[key] = free[0]
-        assigned.append('%s=%s' % (name, masks[key]))
+        for level in extra_levels():
+            key = 'level_%d' % level
+            if key not in masks:
+                used = _used_bits(section)
+                free = [bit for bit in [PREFERRED_BIT] + range(PREFERRED_BIT - 1, -1, -1) if bit not in used]
+                if not free:
+                    log('%s has no free bit for %s' % (name, key))
+                    continue
+                masks[key] = free[0]
+            assigned.append('%s %s=%s' % (name, key, masks[key]))
     return assigned
 
 
@@ -224,6 +250,8 @@ def matchmaker_functions(planner):
         available.update(required)
         if max(required) - min(required) > 2:
             return tuple(sorted(required))
+        if required.issubset(top_band()):
+            return tuple(sorted(required.union(top_band().intersection(available))))
         preferred = 1 if number(mode_roll) < 0.28 else (2 if number(mode_roll) < 0.72 else 3)
         minimum = max(required) - min(required) + 1
         preferred = max(preferred, minimum)
@@ -231,7 +259,7 @@ def matchmaker_functions(planner):
             windows = []
             for low in range(max(1, player_tier - width + 1), min(player_tier, MAX_LEVEL + 1 - width) + 1):
                 window = tuple(range(low, low + width))
-                if required.issubset(window) and set(window).issubset(available):
+                if required.issubset(window) and set(window).issubset(available) and band_window(window):
                     windows.append(window)
             if windows:
                 index = min(len(windows) - 1, int(max(0.0, min(1.0, number(side_roll))) * len(windows)))
@@ -299,10 +327,13 @@ def class_window_function():
             return None
         humans = set(humans)
         windows = []
+        if humans and humans.issubset(top_band()):
+            band = tuple(sorted(top_band()))
+            return band if covered(band) else None
         for low in range(1, MAX_LEVEL + 1):
             for width in (1, 2, 3):
                 window = tuple(range(low, min(MAX_LEVEL + 1, low + width)))
-                if len(window) != width or not humans.issubset(window):
+                if len(window) != width or not humans.issubset(window) or not band_window(window):
                     continue
                 if covered(window):
                     windows.append(window)
@@ -339,8 +370,8 @@ def hook_runtime(runtime):
     if problems:
         log('battle line-ups stay at tiers 1-%d where: %s' % (STOCK_MAX_LEVEL, '; '.join(problems)))
     else:
-        log('battle line-ups cover tiers 1-%d, %d tiers apart at most' % (
-            MAX_LEVEL, int(getattr(planner, 'BATTLE_TIER_RADIUS', 2))))
+        log('battle line-ups cover tiers 1-%d, %d tiers apart at most, tiers %d-%d always together' % (
+            MAX_LEVEL, int(getattr(planner, 'BATTLE_TIER_RADIUS', 2)), STOCK_MAX_LEVEL, MAX_LEVEL))
 
 
 class RuntimeWatch(object):
@@ -384,10 +415,12 @@ def hook_dossier_cache():
     def widen(data):
         if not isinstance(data, dict):
             return
-        extra = (data.get('vehiclesByLevel') or {}).get(MAX_LEVEL)
         current = data.get('vehicles8p')
-        if extra and isinstance(current, (set, frozenset)) and not extra <= current:
-            data['vehicles8p'] = current | extra
+        for level in extra_levels():
+            extra = (data.get('vehiclesByLevel') or {}).get(level)
+            if extra and isinstance(current, (set, frozenset)) and not extra <= current:
+                current = current | extra
+                data['vehicles8p'] = current
 
     original = cache.buildCache
     if not _hooked(original):
@@ -667,15 +700,42 @@ def install_store_layout():
     _wrap_store(StoreComponentMeta, 'as_setFilterOptionsS')
 
 
+class TopConstants(object):
+    __slots__ = ('_constants', 'MAX_VEHICLE_LEVEL')
+
+    def __init__(self, constants, top):
+        self._constants = constants
+        self.MAX_VEHICLE_LEVEL = top
+
+    def __getattr__(self, name):
+        return getattr(self._constants, name)
+
+
+def patch_campaign_helper():
+    import importlib
+    module = importlib.import_module(CAMPAIGN_HELPER)
+    shared = getattr(module, 'constants', None)
+    old = getattr(shared, 'MAX_VEHICLE_LEVEL', None)
+    if not isinstance(old, int):
+        return 'no tier limit in %s' % CAMPAIGN_HELPER
+    top = top_level()
+    if old < top:
+        module.constants = TopConstants(getattr(shared, '_constants', shared), top)
+    return 'mission tank lists up to tier %d' % module.constants.MAX_VEHICLE_LEVEL
+
+
 def install():
+    global MAX_LEVEL
     if _state['installed']:
         return
     _state['installed'] = True
+    MAX_LEVEL = top_level()
     steps = (('tier lists', lambda: '%d module(s)' % patch_level_lists()),
              ('lookup tables', lambda: ', '.join(patch_enums()) or 'already set'),
              ('filter defaults', lambda: '%d entr(ies)' % patch_account_settings()),
              ('server filter bits', lambda: ', '.join(patch_server_sections()) or 'none'),
              ('store tier row', install_store_layout),
+             ('personal missions', patch_campaign_helper),
              ('dossier cache', hook_dossier_cache),
              ('battle loading tips', hook_tips),
              ('customization', hook_customization),

@@ -288,8 +288,27 @@
         "vehicles": {
           "G195_Atomic_Panzer": "G73_E50_Ausf_M",
           "G184_EisBaer": "G134_PzKpfw_VII",
-          "G182_Mausekonig": "G42_Maus",
           "G203_JgPz_VII_Waldkatze": "G121_Grille_15_L63"
+        },
+        "vehids": {
+          "G203_JgPz_VII_Waldkatze": 86
+        },
+        "module_ids": {
+          "chassis": {
+            "Chassis_G203_JgPz_VII_Waldkatze": 903
+          },
+          "turrets": {
+            "Turret_1_G203_JgPz_VII_Waldkatze": 903
+          },
+          "guns": {
+            "_120mm_Rh_2A_G203": 903
+          },
+          "engines": {
+            "MB_838_CAM_500_G203": 903
+          },
+          "radios": {
+            "SEM_25A_G203": 903
+          }
         }
       },
       "usa": {
@@ -316,6 +335,37 @@
           "build/defs/ussr",
           "build/xi/defs/ussr"
         ]
+      },
+      "china": {
+        "vehicles": {
+          "Ch57_BZT_71": null
+        },
+        "prices": {
+          "Ch57_BZT_71": [
+            25000,
+            true
+          ]
+        },
+        "vehids": {
+          "Ch57_BZT_71": 60
+        },
+        "module_ids": {
+          "chassis": {
+            "Chassis_Ch57_BZT_71": 910
+          },
+          "turrets": {
+            "Turret_1_Ch57_BZT_71": 910
+          },
+          "guns": {
+            "_180_mm_S-23CH_70": 910
+          },
+          "engines": {
+            "_2x_V-12_70": 910
+          },
+          "radios": {
+            "A-220B-2_70": 910
+          }
+        }
       }
     },
     "text": {
@@ -351,6 +401,18 @@
         "_125mm_3BK21B_R252": "3BK21B",
         "_125mm_3OF26_R252": "3OF26",
         "R252_Object_430_IT_descr": "From the mid-1950s the Kharkiv design bureau KB-60 under A. A. Morozov worked on a whole series of prospective vehicles in the program for a new medium tank. One of them was a variant with a fixed turret, named Object 430IT 'Scalpel'. The key idea was to strengthen the armor and raise the firepower by giving up the rotating turret. The vehicle was to carry the powerful 130 mm M-65 rifled gun with a loading mechanism, and an adjustable hydropneumatic suspension to soften the recoil and make up for the gun's fairly small elevation angles. When work on the M-65 stopped, a prospective 125 mm smoothbore gun from OKB-9 was considered as the main armament. Even so, the Object 430IT was never built: in the end it lost out to the more advanced Object 432."
+      },
+      "china_vehicles": {
+        "Ch57_BZT_71": "BZT-71",
+        "Ch57_BZT_71_short": "BZT-71",
+        "Ch57_BZT_71_descr": "The tank project offered armour protection and firepower at the limit of what was possible at the time, paid for with an enormous vehicle mass. The idea of a running gear with four tracks was borrowed from the American T28 self-propelled gun. Chinese engineers tried to create a heavily protected tank with a relatively small frontal silhouette that would outdo most of its contemporaries in protection. However, the project proved very expensive and remained on paper.",
+        "Chassis_Ch57_BZT_71": "BZT-71",
+        "Turret_1_Ch57_BZT_71": "BZT-71"
+      }
+    },
+    "renames": {
+      "china": {
+        "Ch57_BZT_70": "Ch57_BZT_71"
       }
     }
   }

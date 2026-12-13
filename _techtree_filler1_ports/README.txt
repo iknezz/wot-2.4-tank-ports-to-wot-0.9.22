@@ -195,6 +195,7 @@ Like the other packs, this one also installs the WoT 0.9.22 UI Fixes, which give
   - the nations in the Wargaming order in the garage filter and the tech tree (USA, Germany, USSR, UK, France, Japan, China, Czechoslovakia, Sweden, then Poland and Italy)
   - national flags, filter icons, decals and the mark of excellence pictures without the Chinese client's censoring
   - "(c) 2009-2018 Wargaming.net. All rights reserved." under the login screen
+  - the personal missions pictures of the Wargaming client: the operations page art and the reward tanks (Object 260, StuG IV, T28 Concept, T-55A), since 12 December 2026 (UI Fixes 1.1)
 They are installed and removed with the pack like its other files; with several packs installed they are shared, so nothing is doubled. Do not install the UI Fixes zip by hand on top of a pack: the pack already has its files, merged with the other packs' texts and nation list (a hand-copied menu.mo or tree-shared.xml would hide the packs' tanks' names and nations).
 No pack carries the two UI Fixes videos, the login video and the start logos (gui\flash\video\_login.usm and logo_all.usm, about 263 MB), since 11 December 2026: the game plays its own login video and start logos (res\gui\flash\video) instead, and every archive is about 260 MB smaller. A game that got them from an earlier version of a pack keeps them until the last pack that still lists them is installed again or removed. The full UI Fixes, both videos included, are a pack of their own, "WoT 0.9.22 UI Fixes" (folder _wot_ui_fixes): it installs with the same installer, alone or next to any pack, and keeps the videos whatever happens to the tank packs.
 
@@ -207,8 +208,13 @@ What else is in here
   addon\              Source of the add-on (Python 2.7), the same as in the other bundles.
   ui_fixes\           Source of the two interface fixes (Python 2.7), the same as in the other bundles and in _ui_fixes.
   ui_fixes\res_mods_skip.txt   The UI Fixes files this pack leaves out (the two videos).
-  ui_fixes\res_mods_files.txt  The 128 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
+  ui_fixes\res_mods_files.txt  The 141 files of the WoT 0.9.22 UI Fixes this pack's payload carries (all but the two videos). tools\ui_fix_files.py puts them there from the game folder's _ui_fixes\res_mods.
   server\             The hook module the installer puts into the offline launcher's LAN server (Python 3).
   tools\              The converters used for the port (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank and tree layout (check_load.py) and that every texture is there in a format it reads (check_textures.py).
   tanks\              One file list per tank.
   payload\            The files that get installed (10,691 files, 2.0 GB).
+
+
+Auto-reloaders and dual guns (since 12 December 2026)
+------------------------------------------------------
+This pack has 1 dual-gun tank (SDT 58 Vlkodav). Auto-reloaders now fill their magazine one shell at a time, with each tank's own time per shell (and the boost of the tanks that have one), so they can fire single shots or empty the magazine; a shot restarts the shell being loaded. Dual guns fire one barrel per tap of the fire key, the other barrel after its switch time; hold fire to charge a salvo of both barrels, release early to cancel it; after a salvo the loader waits a moment before it loads again. The reticle sits on the barrel that fires next. A small timer beside the reticle shows the magazine or both barrels. Bots drive these tanks as before. The numbers come from the 2.4 and Lesta files: scripts\client\gui\mods\ported_guns\techtree_filler1_ports.json, written by tools\gun_systems.py.

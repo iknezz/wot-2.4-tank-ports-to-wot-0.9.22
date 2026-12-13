@@ -119,7 +119,8 @@
         "A158_T832": "A158_T832_BX_T_3DSt",
         "A168_XM_57_CFE_I": "A168_XM_57_K_3Dst",
         "A144_M_VI_Y_CFE_RC": "A144_M_VI_Y_CFE_R_3Dst",
-        "A176_M103_110_CFE_R": "A176_M103_110_HBP_3Dst"
+        "A176_M103_110_CFE_R": "A176_M103_110_HBP_3Dst",
+        "A174_T57_58_Rush_Ep1": "A174_T57_58_Rush_Ep1_1"
       },
       "prices": {
         "A169_PattonIII_120": 11050
@@ -179,7 +180,8 @@
         "Ch61_DZT_159_CFE_A": "Ch61_DZT_159_WCI_3Dst",
         "Ch25_121_mod_1971B_MK": "Ch25_121_mod_1971B_MC_3DSt",
         "Ch62_BZ_75_M": "Ch62_BZ_75_M",
-        "Ch74_Waffentrager_15": "Ch74_Waffentrager_15_3Dst"
+        "Ch74_Waffentrager_15": "Ch74_Waffentrager_15_3Dst",
+        "Ch48_BZ_75_CFE_F": "Ch48_BZ_75_OSD_3Dst_1"
       },
       "prices": {
         "Ch41_WZ_111_QL": 22500

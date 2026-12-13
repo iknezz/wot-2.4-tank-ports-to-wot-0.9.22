@@ -1,9 +1,9 @@
-import sys, os, struct, glob
+import sys, os, struct, glob, base64
 
 MAGIC = b'\x45\x4e\xa1\x62'
 NEW_PROPERTIES = ('DetailsMaps', 'g_defaultDetail', 'g_detailParams', 'g_dirtLevel', 'g_glossMax', 'g_glossMin',
                   'g_heatColorGradient', 'g_heatEmissionCoefficient', 'g_heatMap', 'g_metallicDetailInfluence',
-                  'g_tilingRatio', 'g_useOverheatMechanic')
+                  'g_tilingRatio', 'g_useOverheatMechanic', 'ditherTestEnable')
 NEW_SECTIONS = ('missingBspMaterial', 'projAreaCoeff')
 PATTERNS = ('*.visual_processed', '*.model')
 
@@ -84,16 +84,24 @@ def strip(root):
 
     def walk(n):
         keep = []
+        handles = set()
         for c in n.children:
             if c.name == 'property' and c.kind == 1 and b'\n' in c.raw.strip():
                 c.raw = c.raw.strip().split(b'\n')[0].strip()
                 removed.append('name of ' + c.text())
-            if c.name == 'property' and c.text() in NEW_PROPERTIES:
-                removed.append(c.text())
+            name = base64.b64encode(c.raw).decode('latin1') if c.kind == 5 else c.text()
+            if c.name == 'property' and name in NEW_PROPERTIES:
+                removed.append(name)
                 continue
             if c.name in NEW_SECTIONS:
                 removed.append(c.name)
                 continue
+            if c.name == 'ikHandle':
+                handle = next((base64.b64encode(k.raw).decode('latin1') if k.kind == 5 else k.text() for k in c.children if k.name == 'identifier'), None)
+                if handle is not None and handle in handles:
+                    removed.append('second ikHandle ' + handle)
+                    continue
+                handles.add(handle)
             walk(c)
             keep.append(c)
         n.children = keep

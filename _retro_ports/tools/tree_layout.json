@@ -1,5 +1,8 @@
 {
   "germany": {
+    "remove": [
+      "G119_Pz58_Mutz"
+    ],
     "move": {
       "G121_Grille_15_L63": [3, 12],
       "G72_JagdPz_E100": [4, 12]

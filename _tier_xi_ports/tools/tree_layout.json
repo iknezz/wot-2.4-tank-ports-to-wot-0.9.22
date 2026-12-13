@@ -24,6 +24,10 @@
       "Ch71_WZ_219": [
         3,
         11
+      ],
+      "Ch57_BZT_71": [
+        9,
+        11
       ]
     }
   },
@@ -96,10 +100,6 @@
         }
       },
       "G42_Maus": {
-        "G182_Mausekonig": {
-          "inPin": "BL",
-          "line": "H_Diag"
-        },
         "G187_Taschenratte": {}
       },
       "G73_E50_Ausf_M": {
@@ -113,10 +113,6 @@
       }
     },
     "place": {
-      "G182_Mausekonig": [
-        5,
-        13
-      ],
       "G184_EisBaer": [
         4,
         13

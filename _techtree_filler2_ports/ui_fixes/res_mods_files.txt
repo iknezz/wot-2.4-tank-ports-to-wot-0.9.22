@@ -124,5 +124,5 @@ e9a14f5f14ba0e51acc1d066b0bbbfe521e9f34b	text/lc_messages/china_vehicles.mo	merg
 379a1baf3e5c616318dc4ae331fae50efc26c4c1	text/lc_messages/menu.mo	copied
 bd2638de419c1f0690bb586a866f5442726e76a6	text/lc_messages/nations.mo	copied
 b03bb5d15238d6c644f1722d81ca82ee3243e5c8	text/lc_messages/tooltips.mo	copied
-6440af4b9e83cca9a6eb2369917ac626239c6dfc	text/lc_messages/usa_vehicles.mo	merged
+c334c18c0a9375bfef97dd95fd860b6c7d1e4a1f	text/lc_messages/usa_vehicles.mo	merged
 823f95ac651a051ba4a8b9caba3ae891c538f35e	text/lc_messages/ussr_vehicles.mo	copied

@@ -82,3 +82,6 @@ Needs
     & "C:\Program Files\WinRAR\Rar.exe" a -r -m5 -ma5 "WOT Retro Pack to WOT 0.9.22.rar" "_retro_ports" "-x_retro_ports\build" "-x_retro_ports\build\*" "-x*\__pycache__"
     & "C:\Program Files\WinRAR\Rar.exe" t "WOT Retro Pack to WOT 0.9.22.rar"
   build\ stays out (work files, rebuilt by steps 1-5).
+
+Rental tanks keep their own garage slot (2026-12-13; the user: "if you get a rental tank it steals a garage slot"): ui_fixes\mod_offline_lan_0922_rental_slots.py, the same file in every bundle and compiled by the refresh like the other UI fixes, adds one slot when a rental tank arrives (vehicle_rentals.grant), takes it back when that tank is sold, and on loading a save gives every unmarked rental its slot; ui_fixes\docstrings.txt explains it. Tested against the offline mod's own vehicle_rentals.py (16 checks).
+Bond shop tanks out of the tree (2026-12-13; the user: "can you please also exclude the premium tanks from the tech tree that's in the bond shop at the specials tab?"): tools\tree_layout.json germany "remove": G119_Pz58_Mutz.
