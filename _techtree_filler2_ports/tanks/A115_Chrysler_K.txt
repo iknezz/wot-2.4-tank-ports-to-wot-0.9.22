@@ -1,3 +1,5 @@
+gui/maps/icons/vehicle/small/usa-A115_Chrysler_K.png
+gui/maps/icons/vehicle/usa-A115_Chrysler_K.png
 vehicles/american/A115_Chrysler_K/Chrysler_K_chassis_01_AM.dds
 vehicles/american/A115_Chrysler_K/Chrysler_K_chassis_01_AM_hd.dds
 vehicles/american/A115_Chrysler_K/Chrysler_K_chassis_01_ANM.dds

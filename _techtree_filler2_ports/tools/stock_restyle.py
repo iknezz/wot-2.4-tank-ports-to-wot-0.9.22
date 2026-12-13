@@ -123,6 +123,14 @@ def restyle(key, settings):
                 counts[how] += 1
     print('%s: %d textures from %s (%s)' % (key, sum(counts.values()), settings['source_packages'],
                                            ', '.join('%d %s' % (n, how) for how, n in sorted(counts.items()))))
+    if settings.get('icons'):
+        pictures = Packages(settings['icon_packages'])
+        for rel in settings['icons']:
+            data = pictures.read(rel)
+            if data is None:
+                raise SystemExit('MISSING %s in %s' % (rel, settings['icon_packages']))
+            write_payload(rel, data, written)
+        print('  %d pictures from %s: %s' % (len(settings['icons']), settings['icon_packages'], ', '.join(settings['icons'])))
     drop = settings.get('drop_groups')
     if drop:
         report = drop_groups(stock, folder, drop, written)

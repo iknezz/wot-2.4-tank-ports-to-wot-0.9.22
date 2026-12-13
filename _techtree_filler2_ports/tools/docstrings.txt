@@ -542,8 +542,9 @@ stock_restyle.py
   write_payload (line 66): writes under payload\res_mods\0.9.22.0.1 and notes the path.
   texture (line 74): a 2.4 texture as 0.9.22 reads it (dds_convert.convert for BC7, refused when neither DXT1 nor DXT5).
   drop_groups (line 86): the stock visual from the stock packages without the primitive groups of that material; stops when a visual has none (the stock file is not what the settings expect).
-  restyle (line 110), main (line 143): one vehicle of the settings; every one, or those named.
+  restyle (line 110), main (line 151): one vehicle of the settings; every one, or those named. With "icons" it also copies those pictures from "icon_packages" into the payload, before the hull visuals.
+  Garage picture (2026-12-13, the user: "fix Chrysler K garage image to not be of Chrysler K GF (dark colored) but his basic one nation one original from game"): 0.9.22's own icons of A115_Chrysler_K (gui.pkg, big 160x100 and small 124x31) show the dark Grand Finals tank, the same picture as 2.4's A115_Chrysler_K_GF; the plain olive picture exists only in 2.4 (gui-part1.pkg big, gui-part2.pkg small), so those two come from there. The contour icon is left stock (same shape, no colour).
   Result 2026-12-13: 48 textures (26 DXT1, 22 DXT5), 8 hull visuals each one group less, 56 files.
 
 defs\stock_restyle.json
-  Per vehicle ("nation:name"): "folder" (the stock model folder), "source_packages" and "stock_packages" (globs; 2.4's and this game's vehicles_level_08 packages for the Chrysler K), "textures" (the texture stems: chassis_01, guns, hull_01, proxy, turret_01, turret_01_2; the hull_01_2 set is left out, nothing uses it any more), "kinds" (AM, ANM, GMM, AO), "drop_groups" ("material" tank_hull_01_2, "visuals" the eight hull visuals).
+  Per vehicle ("nation:name"): "folder" (the stock model folder), "source_packages" and "stock_packages" (globs; 2.4's and this game's vehicles_level_08 packages for the Chrysler K), "textures" (the texture stems: chassis_01, guns, hull_01, proxy, turret_01, turret_01_2; the hull_01_2 set is left out, nothing uses it any more), "kinds" (AM, ANM, GMM, AO), "drop_groups" ("material" tank_hull_01_2, "visuals" the eight hull visuals), "icon_packages" (glob of 2.4's gui packages) and "icons" (the big and small garage pictures, usa-A115_Chrysler_K.png).

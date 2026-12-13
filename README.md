@@ -466,6 +466,8 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 > [!TIP]
 > The Ultimate All in One Pack comes from Google Drive, which can't scan a file this big for viruses and asks once more: click **Download anyway**. If Drive says too many people downloaded the file recently, try again a few hours later.
+>
+> For now the Drive file is still v3.5. Install it, then add the two hotfixes from the [Ultimate All in One Pack v4 post](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.0) on top.
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.

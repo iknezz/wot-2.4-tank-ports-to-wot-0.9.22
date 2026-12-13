@@ -262,6 +262,7 @@ gui/maps/icons/vehicle/small/czech-Cz34_Vz_71_Tesak.png
 gui/maps/icons/vehicle/small/germany-G193_Pz_Kpfw_55.png
 gui/maps/icons/vehicle/small/germany-G196_Versuchspanzer_57.png
 gui/maps/icons/vehicle/small/germany-G198_Kampfpanzer_67.png
+gui/maps/icons/vehicle/small/usa-A115_Chrysler_K.png
 gui/maps/icons/vehicle/small/usa-A115_Chrysler_K_GF.png
 gui/maps/icons/vehicle/small/usa-A121_M26_Cologne.png
 gui/maps/icons/vehicle/small/usa-A122_TS-5.png
@@ -324,6 +325,7 @@ gui/maps/icons/vehicle/small/usa-A197_Jezevec.png
 gui/maps/icons/vehicle/small/usa-A198_Christie_M1921.png
 gui/maps/icons/vehicle/small/usa-A34_M24_Chaffee_CFE_V.png
 gui/maps/icons/vehicle/small/usa-A76_M3_A3.png
+gui/maps/icons/vehicle/usa-A115_Chrysler_K.png
 gui/maps/icons/vehicle/usa-A115_Chrysler_K_GF.png
 gui/maps/icons/vehicle/usa-A121_M26_Cologne.png
 gui/maps/icons/vehicle/usa-A122_TS-5.png
