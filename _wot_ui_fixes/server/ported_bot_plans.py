@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 
 TAG = '[Ported Tanks] '
 REGISTRY_PARTS = ('scripts', 'client', 'gui', 'mods', 'ported_vehicles')
@@ -7,6 +8,9 @@ TIERS = ('rookie', 'regular', 'veteran', 'elite')
 CLASSES = ('lightTank', 'mediumTank', 'heavyTank', 'SPG', 'AT-SPG')
 ROW_KEYS = ('crew', 'devices', 'directive', 'modules', 'style')
 MODULE_SLOTS = ('chassis', 'engine', 'fuel_tank', 'gun', 'radio', 'turret')
+SERVER_MODULE = 'lan_battle_server'
+SERVER_CLASS = 'BattleState'
+RESPOND_CHECK = '_team_command_bot_can_respond'
 
 
 def log(text):
@@ -54,7 +58,54 @@ def valid_entry(entry):
     return True
 
 
+def artillery_bot(server, bot, classes):
+    name = None
+    try:
+        name = server._actor_vehicle_name('bot', bot.get('id'))
+    except Exception:
+        pass
+    if not name and isinstance(bot, dict):
+        name = bot.get('vehicle')
+    if not name:
+        return False
+    if classes.get(name) == 'SPG':
+        return True
+    try:
+        return bool(server._vehicle_is_spg(name))
+    except Exception:
+        return False
+
+
+def keep_artillery_off_radio(classes):
+    module = sys.modules.get(SERVER_MODULE)
+    battle = getattr(module, SERVER_CLASS, None)
+    check = battle.__dict__.get(RESPOND_CHECK) if battle is not None else None
+    if check is None:
+        log('command wheel: %s.%s not found, artillery bots may still answer' % (SERVER_CLASS, RESPOND_CHECK))
+        return False
+    if getattr(check, 'ported_no_artillery', False):
+        return True
+    static = isinstance(check, staticmethod)
+    stock = check.__func__ if static else check
+
+    def can_respond(self, bot, current_order, command):
+        if artillery_bot(self, bot, classes):
+            return False
+        if static:
+            return stock(bot, current_order, command)
+        return stock(self, bot, current_order, command)
+
+    can_respond.ported_no_artillery = True
+    setattr(battle, RESPOND_CHECK, can_respond)
+    log('command wheel: artillery bots no longer answer orders')
+    return True
+
+
 def merge(plans, classes, start=None):
+    try:
+        keep_artillery_off_radio(classes)
+    except Exception as error:
+        log('command wheel: artillery filter not installed: %s' % error)
     root = game_root(start or os.path.dirname(os.path.abspath(__file__)))
     folder = registry_folder(root) if root else None
     if folder is None:
