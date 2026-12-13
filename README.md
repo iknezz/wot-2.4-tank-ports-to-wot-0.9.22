@@ -14,6 +14,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.3-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
+[![Download Ultimate All in One v3.5](https://img.shields.io/badge/download-Ultimate%20All%20in%20One%20v3.5-f5a623?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1k0IT9k2VTdfPfGhjFUgi3rMSzR5pxmyI/view?usp=sharing)
 [![Download Handpicked 2.4 v2](https://img.shields.io/badge/download-Handpicked%202.4%20v2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-2.0)
 [![Download New Nations v2](https://img.shields.io/badge/download-New%20Nations%20v2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-2.0)
 [![Download Retro Pack v2](https://img.shields.io/badge/download-Retro%20Pack%20v2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-2.0)
@@ -23,6 +24,10 @@ with a handful of UI fixes so they look and behave like they were always there.*
 [![Download UI Fixes v2](https://img.shields.io/badge/download-UI%20Fixes%20v2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-2.0)
 
 <br>
+
+### 🏆 [Ultimate All in One Pack v3.5: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-3.5)
+
+<sub>The seven packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 13.1 GB archive on <a href="https://drive.google.com/file/d/1k0IT9k2VTdfPfGhjFUgi3rMSzR5pxmyI/view?usp=sharing">Google Drive</a>, one installer, no order to keep. Remove any separate pack first.</sub>
 
 ### 🆕 All seven packs are now v2
 
@@ -380,7 +385,7 @@ Each sits in its nation's tree next to the tank its research gun also leads to. 
 
 ## 🗺️ Roadmap
 
-Six packs and the UI Fixes, all out:
+Six packs, the UI Fixes and all of them in one, all out:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
@@ -391,6 +396,7 @@ Six packs and the UI Fixes, all out:
 | 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers v2** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2.0) |
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 v2** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-2.0) |
 | 🎨 | **UI Fixes v2** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-2.0) |
+| 🏆 | **Ultimate All in One Pack v3.5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-3.5) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -445,7 +451,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 ## 📦 Install
 
-**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and free space in the game folder for the extracted pack and its installed copy: about 5.5 GB for New Nations, 1.5 GB for Handpicked 2.4, 1 GB for Retro Pack, 4 GB for Tech Tree Fillers, 8 GB for Tech Tree Fillers 2, 7 GB for Tier XI Pack and 0.6 GB for UI Fixes (which needs no offline mod).
+**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.3, and free space in the game folder for the extracted pack and its installed copy: about 5.5 GB for New Nations, 1.5 GB for Handpicked 2.4, 1 GB for Retro Pack, 4 GB for Tech Tree Fillers, 8 GB for Tech Tree Fillers 2, 7 GB for Tier XI Pack, 0.6 GB for UI Fixes (which needs no offline mod) and 52 GB for the Ultimate All in One Pack.
 
 | Release | Download | Folder | Install script |
 |---|---|---|---|
@@ -456,6 +462,10 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 Tech Tree Fillers 2 v2 | [**WOT 2.4 Tech Tree Filler 2 Ports v2 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-2.0) (RAR in two parts, 2.0 GB: download both, extract part1) | `_techtree_filler2_ports` | `install_techtree_filler2_ports.ps1` (after Tech Tree Fillers) |
 | 👑 Tier XI Pack v2 | [**WOT Tier XI Ports v2 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-2.0) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
 | 🎨 UI Fixes v2 | [**WoT 0.9.22 UI Fixes v2**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-2.0) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
+| 🏆 Ultimate All in One v3.5 | [**All in One Tank Ports Pack v3.5 for WOT 0.9.22**](https://drive.google.com/file/d/1k0IT9k2VTdfPfGhjFUgi3rMSzR5pxmyI/view?usp=sharing) (RAR on Google Drive, 13.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-3.5)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
+
+> [!TIP]
+> The Ultimate All in One Pack comes from Google Drive, which can't scan a file this big for viruses and asks once more: click **Download anyway**. If Drive says too many people downloaded the file recently, try again a few hours later.
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
@@ -489,6 +499,10 @@ A tank the client has never heard of breaks its interface in small ways. The por
    powershell -ExecutionPolicy Bypass -File "_wot_ui_fixes\install_wot_ui_fixes.ps1"
    ```
 
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "_AllinOne_Tank_ports\install_allinone_tank_ports.ps1"
+   ```
+
    For a game in another folder, add `-GameDir "D:\path\to\game"`. Each takes a minute or a few.
 4. Start the game through the offline launcher as usual. Poland and Italy are the last two tabs of the tech tree, the handpicked tanks are in the Store and at the bottom of their tier columns, the restored tanks sit next to the stock tanks their research gun also leads to, the filler lines start from stock tanks as in 2.4 (the Škoda T 25, Chi-He, Leo, T1 Heavy Tank, T20, M3 Stuart, Type 58 and Tiger I), the filler premium tanks are in the Store, and the tier XI tanks are in the new XI column.
 
@@ -502,11 +516,13 @@ A tank the client has never heard of breaks its interface in small ways. The por
 > [!NOTE]
 > All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The exceptions are Tech Tree Fillers 2, which needs Tech Tree Fillers v2, and Tier XI Pack, which needs New Nations and both Tech Tree Fillers: install New Nations, then Tech Tree Fillers, then Tech Tree Fillers 2, then Tier XI Pack, and remove them in the opposite order. The installer checks this.
 >
+> The Ultimate All in One Pack already holds every pack, so it installs only where no separate pack is installed, and the separate packs don't install next to it. To switch to it, remove the separate packs first.
+>
 > A Handpicked 2.4 archive downloaded before 10 December carries an older copy of the shared installer, `ported_mods_engine.ps1`, that does not know packs can depend on each other. Download it again, or copy `ported_mods_engine.ps1` from any other pack over `_tank_ports\ported_mods_engine.ps1`. It is the same file in every pack.
 
 ## 🗑️ Remove
 
-Close the game and run the pack's remove script the same way: `_techtree_ports\remove_techtree_ports.ps1`, `_tank_ports\remove_tank_ports.ps1`, `_retro_ports\remove_retro_ports.ps1`, `_techtree_filler1_ports\remove_techtree_filler1_ports.ps1`, `_techtree_filler2_ports\remove_techtree_filler2_ports.ps1`, `_tier_xi_ports\remove_tier_xi_ports.ps1` or `_wot_ui_fixes\remove_wot_ui_fixes.ps1`.
+Close the game and run the pack's remove script the same way: `_techtree_ports\remove_techtree_ports.ps1`, `_tank_ports\remove_tank_ports.ps1`, `_retro_ports\remove_retro_ports.ps1`, `_techtree_filler1_ports\remove_techtree_filler1_ports.ps1`, `_techtree_filler2_ports\remove_techtree_filler2_ports.ps1`, `_tier_xi_ports\remove_tier_xi_ports.ps1`, `_wot_ui_fixes\remove_wot_ui_fixes.ps1` or `_AllinOne_Tank_ports\remove_allinone_tank_ports.ps1`.
 
 Every installed file is deleted, files of other mods are put back, empty folders are cleaned up, and once no bundle is left the LAN server file returns to exactly what it was. Saves need no change: the offline mod skips vehicles the game no longer knows.
 
