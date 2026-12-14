@@ -482,7 +482,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🎨 UI Fixes DLC v5 | [**WoT 0.9.22 UI Fixes DLC v5 for 1.1.4**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
 | 🖌️ All Paints & Camos DLC v5 | [**WOT All Paints and Camos DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0) (RAR, 655 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
 | 🤝 Friends and Platoons DLC v5 | [**WOT Friends and Platoons DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0) (RAR, 80 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
-| ⚙️ Engine Updates DLC v5 | [**WOT Engine Updates DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0) (RAR, 80 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
+| ⚙️ Engine Updates DLC v5 | [**WOT Engine Updates DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0) (RAR, 90 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
 | 🏆 Ultimate All in One DLC v5 | **Ultimate All in One Pack DLC v5** (download link coming soon; RAR, 13.8 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
 > [!TIP]

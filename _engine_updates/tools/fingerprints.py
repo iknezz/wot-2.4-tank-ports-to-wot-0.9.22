@@ -12,6 +12,8 @@ def targets(loaded):
     query = loaded['native_engine_query'].EngineQuery
     sensor = loaded['destructibles_sensor']
     runtime = loaded['bot_runtime'].BotRuntime
+    battle = loaded['battle_runtime'].BattleRuntime.__dict__
+    batch = loaded['support_queries'].SupportQueries.__dict__
     return (
         ('observed', diagnostics.observed), ('timed', diagnostics.timed),
         ('detailed_observed', diagnostics.detailed_observed), ('current', diagnostics.current),
@@ -24,13 +26,17 @@ def targets(loaded):
         ('spatial_revision', sensor._spatial_revision_1513),
         ('planning_detail_tier', runtime.__dict__['_planning_detail_tier']),
         ('detail_tier', runtime.__dict__['_detail_tier']),
-        ('lane_budget', runtime.__dict__['_supplemental_shot_lane_budget']))
+        ('lane_budget', runtime.__dict__['_supplemental_shot_lane_budget']),
+        ('ground_y', battle['_suspension_ground_y']), ('ground_y_impl', battle['_suspension_ground_y_impl']),
+        ('collide_down', battle['_collide_down']), ('stack_ground_hit', battle['_stack_ground_hit']),
+        ('stack_ground_hit_impl', battle['_stack_ground_hit_impl']), ('support_get', batch['get']),
+        ('support_call', batch['call']), ('support_count', batch['count']))
 
 
 def main(argv):
     host.setup(host.client_root(argv))
     loaded, failed = host.import_client(('worker_diagnostics', 'native_input_diagnostics', 'native_engine_query',
-                                         'destructibles_sensor', 'bot_runtime'))
+                                         'destructibles_sensor', 'bot_runtime', 'battle_runtime', 'support_queries'))
     if failed:
         raise SystemExit('could not import: %s' % failed)
     module = host.addon({})

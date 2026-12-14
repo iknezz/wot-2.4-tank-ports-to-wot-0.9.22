@@ -14,6 +14,7 @@ STEPS = (
     ('diagnostics', [os.path.join(TESTS, 'test_diagnostics.py'), '--counts', os.path.join(TESTS, 'logged_counts.json')]),
     ('fast_ray', [os.path.join(TESTS, 'test_fast_ray.py')]),
     ('worker_tuning', [os.path.join(TESTS, 'test_worker_tuning.py')]),
+    ('fast_ground', [os.path.join(TESTS, 'test_fast_ground.py')]),
 )
 
 

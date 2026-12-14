@@ -1,5 +1,6 @@
 import binascii
 import json
+import math
 import os
 import struct
 import sys
@@ -20,6 +21,8 @@ SENSOR = PACKAGE + '.destructibles_sensor'
 COLLISION_FLAGS = PACKAGE + '.collision_flags'
 BOT_RUNTIME = PACKAGE + '.bot_runtime'
 LAST_MODULE = PACKAGE + '.battle_runtime'
+SUPPORT_QUERIES = PACKAGE + '.support_queries'
+PHYSICS = PACKAGE + '.vehicle_physics'
 WATCHED = frozenset(PACKAGE + '.' + name for name in (
     'worker_diagnostics', 'native_input_diagnostics', 'native_engine_query', 'bot_runtime', 'battle_runtime',
     'ai.adapter', 'ai.driver', 'ai.local_height', 'ai.navigation', 'ai.traffic', 'battle_visibility',
@@ -32,9 +35,13 @@ DEFAULTS = {
     'worker_priority': False,
     'far_bot_planning': 'off',
     'shot_lane_pairs': 16,
+    'max_frame_rate': 0,
+    'own_tank_fast_ground': True,
 }
 PLANNING_MODES = ('off', 'overload', 'always')
 STOCK_LANE_PAIRS = 16
+MIN_FRAME_RATE = 30
+MAX_FRAME_RATE = 1000
 MAX_LANE_PAIRS = 64
 OVERLOAD_ON = 0.75
 OVERLOAD_OFF = 0.50
@@ -61,11 +68,19 @@ EXPECTED = {
     'planning_detail_tier': '60466432',
     'detail_tier': 'eee97dfe',
     'lane_budget': '8995523c',
+    'ground_y': 'ddeb51ed',
+    'ground_y_impl': 'ae730366',
+    'collide_down': '33f2ce87',
+    'stack_ground_hit': 'c2b5b1ca',
+    'stack_ground_hit_impl': 'a6f0d1a4',
+    'support_get': '45341666',
+    'support_call': '25f61a52',
+    'support_count': 'c8d07d30',
 }
 _state = {
     'config': None, 'role': None, 'loading': set(), 'done': set(), 'logged': set(), 'restore': [],
     'stripped': False, 'ray_classes': [], 'failures': {}, 'overloaded': False, 'slice': None,
-    'tier_calls': 0, 'tier_reduced': 0, 'fast_rays': 0, 'strip_totals': [0, 0, 0],
+    'tier_calls': 0, 'tier_reduced': 0, 'fast_rays': 0, 'strip_totals': [0, 0, 0], 'fast_ground': 0,
 }
 _NOTHING = {}
 
@@ -115,7 +130,7 @@ def clean_config(raw):
     notes = []
     if not isinstance(raw, dict):
         return config, ['settings are not a table, defaults used']
-    for name in ('diagnostic_fast_paths', 'engine_query_fast_ray', 'worker_priority'):
+    for name in ('diagnostic_fast_paths', 'engine_query_fast_ray', 'worker_priority', 'own_tank_fast_ground'):
         if name in raw:
             if isinstance(raw[name], bool):
                 config[name] = raw[name]
@@ -138,6 +153,13 @@ def clean_config(raw):
         else:
             notes.append('shot_lane_pairs must be a whole number from %d to %d, default used'
                          % (STOCK_LANE_PAIRS, MAX_LANE_PAIRS))
+    if 'max_frame_rate' in raw:
+        value = raw['max_frame_rate']
+        if isinstance(value, int) and not isinstance(value, bool) and (value == 0 or MIN_FRAME_RATE <= value <= MAX_FRAME_RATE):
+            config['max_frame_rate'] = int(value)
+        else:
+            notes.append('max_frame_rate must be 0 or a whole number from %d to %d, default used'
+                         % (MIN_FRAME_RATE, MAX_FRAME_RATE))
     return config, notes
 
 
@@ -635,11 +657,157 @@ def install_worker_priority():
         log('worker priority unchanged (%s)' % error)
 
 
+def install_frame_limit():
+    config = load_config()
+    limit = config['max_frame_rate']
+    if not limit or role() != 'player' or _state.get('frame_limit_done'):
+        return
+    _state['frame_limit_done'] = True
+    try:
+        import BigWorld
+        setter = getattr(BigWorld, 'wg_setMaxFrameRate', None)
+        if setter is None:
+            log('frame limit unchanged: this client has no wg_setMaxFrameRate')
+            return
+        setter(limit)
+        log('frame limit active: the game may draw up to %d frames a second (the client ships with 120)' % limit)
+    except Exception as error:
+        log('frame limit unchanged (%s)' % error)
+
+
+def make_fast_ground(original, empty, allowed, error_text):
+    sqrt = math.sqrt
+    malformed = (AttributeError, IndexError, TypeError, ValueError, OverflowError)
+
+    def fast_ground(self, x, z, minimum_y, maximum_y, flat_maximum_y=None, prepared_filter=None):
+        context = self._stack_context
+        sensor = self._destructibles
+        if not context or sensor is None or prepared_filter is None or context.get('candidates', True):
+            return original(self, x, z, minimum_y, maximum_y, flat_maximum_y, prepared_filter)
+        batch = context.get('queries')
+        revision = sensor._spatial_revision_1513
+        if batch is None or revision is None:
+            return original(self, x, z, minimum_y, maximum_y, flat_maximum_y, prepared_filter)
+        references = batch.references
+        references.append(prepared_filter)
+        key = (x, z, minimum_y, maximum_y, flat_maximum_y, id(prepared_filter), revision())
+        calls = batch.calls
+        get = calls.get
+        caches = batch.cache
+        cache = caches.get('suspension_column')
+        if cache is None:
+            cache = caches['suspension_column'] = {}
+        if key in cache:
+            calls['suspension_column_cache_hit'] = get('suspension_column_cache_hit', 0) + 1
+            height, layers = cache[key]
+            self._suspension_ground_probe_layers = layers
+            return height
+        calls['suspension_column_cache_miss'] = get('suspension_column_cache_miss', 0) + 1
+        calls['suspension_column'] = get('suspension_column', 0) + 1
+        self._suspension_ground_probe_layers = layers = ()
+        low = float(minimum_y)
+        high = float(maximum_y)
+        if high < low:
+            low, high = high, low
+        ground_filter = None if prepared_filter is empty else prepared_filter
+        filter_id = id(ground_filter)
+        height = None
+        start_y = high
+        for unused_layer in (0, 1, 2):
+            try:
+                start = self._vector((x, start_y, z))
+                end = self._vector((x, low, z))
+                calls['support_ray'] = get('support_ray', 0) + 1
+                references.append(ground_filter)
+                terrain = caches.get('terrain')
+                if terrain is None:
+                    terrain = caches['terrain'] = {}
+                ray = ((start[0], start[1], start[2]), (end[0], end[1], end[2]), filter_id)
+                if ray in terrain:
+                    calls['terrain_cache_hit'] = get('terrain_cache_hit', 0) + 1
+                    hit = terrain[ray]
+                else:
+                    calls['terrain_cache_miss'] = get('terrain_cache_miss', 0) + 1
+                    calls['terrain'] = get('terrain', 0) + 1
+                    hit = terrain[ray] = self._collide_static_down(start, end, ground_filter)
+                calls['roof_stage'] = get('roof_stage', 0) + 1
+            except Exception as error:
+                raise RuntimeError('native suspension ground query failed: %s' % error_text(error))
+            if hit is None:
+                break
+            try:
+                level = float(hit[0].y)
+                normal = hit[1]
+                normal_x = float(normal.x)
+                normal_y = float(normal.y)
+                normal_z = float(normal.z)
+                length = sqrt(normal_x * normal_x + normal_y * normal_y + normal_z * normal_z)
+            except malformed as error:
+                raise RuntimeError('native suspension ground hit is malformed: %s' % error_text(error))
+            if level - level != 0.0 or length - length != 0.0 or length <= 0.000001:
+                raise RuntimeError('native suspension ground hit is malformed')
+            normal_y /= length
+            if not low - 0.01 <= level <= high + 0.01:
+                verdict = 'outside_band'
+            elif normal_y <= 0.5:
+                verdict = 'underside_or_wall'
+            elif not allowed(level, normal_y, flat_maximum_y):
+                verdict = 'above_flat_limit'
+            else:
+                verdict = 'support'
+            self._suspension_ground_probe_layers = layers = layers + ((level, normal_y, verdict),)
+            if verdict == 'support':
+                height = level
+                break
+            next_y = level - 0.02
+            if next_y <= low + 0.01 or next_y >= start_y:
+                break
+            start_y = next_y
+        cache[key] = (height, layers)
+        _state['fast_ground'] += 1
+        return height
+
+    return fast_ground
+
+
+def install_fast_ground():
+    config = load_config()
+    if not config['own_tank_fast_ground'] or _state.get('ground_done'):
+        return
+    module = sys.modules.get(LAST_MODULE)
+    if module is None or LAST_MODULE in _state['loading']:
+        return
+    _state['ground_done'] = True
+    queries = sys.modules.get(SUPPORT_QUERIES)
+    if queries is None:
+        import importlib
+        queries = importlib.import_module(SUPPORT_QUERIES)
+    physics = sys.modules.get(PHYSICS)
+    runtime_class = module.BattleRuntime
+    methods = runtime_class.__dict__
+    batch = queries.SupportQueries.__dict__
+    changed = unknown((
+        ('ground_y', methods['_suspension_ground_y']), ('ground_y_impl', methods['_suspension_ground_y_impl']),
+        ('collide_down', methods['_collide_down']), ('stack_ground_hit', methods['_stack_ground_hit']),
+        ('stack_ground_hit_impl', methods['_stack_ground_hit_impl']), ('support_get', batch['get']),
+        ('support_call', batch['call']), ('support_count', batch['count'])))
+    if (changed or physics is None or not hasattr(module, '_EMPTY_GROUND_FILTER') or
+            not callable(getattr(module, '_error_text', None))):
+        log('own tank ground probes unchanged: this offline mod version has other ground code (%s)'
+            % (', '.join(changed) or 'support rule missing'))
+        return
+    set_attribute(runtime_class, '_suspension_ground_y', make_fast_ground(
+        methods['_suspension_ground_y'], module._EMPTY_GROUND_FILTER, physics.suspension_support_allowed,
+        module._error_text))
+    log('own tank ground probes active: each suspension probe goes to the engine through one function instead of nine')
+
+
 STEPS = (
     ('diagnostic fast paths', install_diagnostic_fast_paths),
     ('fast engine rays', install_fast_ray),
     ('far bot planning', install_far_bot_planning),
     ('shot lane pairs', install_lane_pairs),
+    ('own tank ground probes', install_fast_ground),
 )
 
 
@@ -681,6 +849,7 @@ def install():
         '%s=%s' % (name, str(config[name]).lower() if isinstance(config[name], bool) else config[name])
         for name in sorted(config))))
     install_worker_priority()
+    install_frame_limit()
     if not any(isinstance(finder, ModuleWatch) for finder in sys.meta_path):
         sys.meta_path.insert(0, ModuleWatch())
     apply_loaded()

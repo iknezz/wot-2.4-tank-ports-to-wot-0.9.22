@@ -21,6 +21,8 @@ Together: about 2% less work per round of bot control, about 7% while the mod wa
 Also on after install, and not about speed:
   Garage slot fix. A tank you win for good in a mission or in the campaign now brings a garage slot of its own instead of using up one of yours. Campaign tanks already in the garage get their slot on the next load; mission prize tanks you already own cannot be told apart from bought ones, so they get none afterwards. It is the same file the tank packs bring from 14 December 2026 on (mod_offline_lan_0922_reward_slots.pyc), so it does not matter which pack installs it.
 
+  Frame limit (your game only). The 0.9.22 client is set to draw at most 120 frames a second; in our battles the game sat on that limit most of the time (median frame 8.5 ms whatever the load). The pack raises the limit to 300 with the game's own call. Measured in one 15v15 battle on 14 December 2026: 124 frames a second on average (118 to 130 per half minute) against 104 to 111 in the battles before, same graphics settings, other maps. "max_frame_rate": 0 leaves the game's 120. With the limit gone our game then sat at the display's 143 Hz; that comes from the graphics driver or the window mode, not from the game or this pack.
+
 Off until you turn them on (they are trade-offs):
   3. far_bot_planning. Bots further than 150 m from every living player rethink their plan every 0.30 s instead of 0.15 s, beyond 350 m every 0.60 s. They still drive, aim and shoot every round. "overload" does this only while the bot game cannot keep up, "always" all the time. This is the mod author's own unused throttle; estimated 6 to 10% less work per round. When you are dead or watching, every bot plans at the full rate.
   4. shot_lane_pairs. How many bot-to-target firing lanes the bot game checks per round; the mod's value is 16. 24 or 32 shortens the wait before a bot may fire, and makes every round a little longer (about 0.2 ms per lane).
@@ -34,6 +36,8 @@ One file: res_mods\0.9.22.0.1\scripts\client\gui\mods\engine_updates.json (the c
     "far_bot_planning": "off"            "off", "overload" or "always"
     "shot_lane_pairs": 16                16 to 64
     "worker_priority": false             true or false
+    "max_frame_rate": 300                0, or 30 to 1000
+    "own_tank_fast_ground": true         true or false
 A wrong value or a broken file means the shipped value for that line. Running the installer again puts the shipped file back.
 Each game writes what is active into its log in the game folder, in lines that start with [Engine Updates]: offline-player-python.log for your game and offline-worker-python.log for the hidden bot game.
 The pack switches itself off where it does not know the code: with another version of the offline mod it says "not active: this offline mod version has other ... code" and the mod runs as it came. When the launcher is started with START_DIAGNOSTIC_TEST.bat or START_SPIKE_PROFILE.bat it also stays out of the way, so error reports are complete.
@@ -84,3 +88,7 @@ What else is in here
   tests\              The equivalence tests and timings; see tests\docstrings.txt.
   build\              Test results, the log summaries of 2026-12-14 and a trial install in an empty folder. Kept with the sources, not in the download.
   payload\            The files that get installed.
+
+Own tank ground probes (your game only, on by default). Every frame the mod asks the engine for the ground height under each of your tank's 22 suspension points. Each of those questions went through nine of the mod's functions before it reached the engine; the pack sends it through one, with the same engine question, the same answer, the same errors and the same per-step memory (60 recorded runs with 24,000 probes compared, all identical). It saves about 0.12 ms a frame, which is one to two frames a second at 120. It only acts when no other tank is under yours; standing on a tank uses the mod's own path. Switch: "own_tank_fast_ground".
+
+What 200 frames a second would need (measured 2026-12-14 with the driver's frame limit off and "max_frame_rate" 300). Before the battle starts the game draws 195 to 223 frames a second. With 30 tanks fighting it draws 113 to 132: the picture itself takes about 3.7 to 4.1 ms a frame and the mod's own code another 3.4 to 3.9 ms (your tank about 1.9, taking in the bot game's state about 1.2 to 1.7, the rest small). 200 frames a second is 5 ms a frame, so the mod's part would have to fall under 1 ms. No switch in this pack does that; it needs the mod's author to move the own-tank step and the state intake out of the frame, or lower graphics settings to shorten the picture's part.

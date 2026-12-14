@@ -3,5 +3,7 @@
     "engine_query_fast_ray": true,
     "far_bot_planning": "off",
     "shot_lane_pairs": 16,
-    "worker_priority": false
+    "worker_priority": false,
+    "max_frame_rate": 300,
+    "own_tank_fast_ground": true
 }

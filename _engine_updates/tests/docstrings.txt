@@ -24,3 +24,13 @@ tests\test_worker_tuning.py
 
 tests\test_load.py
   Loads the compiled add-on from payload\ the way the game does (init, then the mod's modules, then init again) from a temporary copy of the payload as game folder, for both roles and seven settings files (shipped, all off, rays without fast paths, trade-offs on, wrong values, broken file, worker priority), and once with the launcher's detailed diagnostics on. Prints the log lines a player would see.
+
+tests\test_fast_ground.py
+  Compares the add-on's short ground probe with the mod's own _suspension_ground_y. Both run on a stand-in object that borrows the mod's real methods (_suspension_ground_y_impl, _collide_down, _stack_ground_hit, _stack_ground_hit_impl) and answers _collide_static_down from a made-up layered world.
+  Point (12): stand-in for the engine vector, readable by name and by index.
+  Sensor (21): stand-in for the destructibles sensor with a revision number.
+  build (30): makes the stand-in class around either probe function; every engine ray is written to rays; world['broken'] makes every n-th ray raise.
+  layers_for (68): per column up to five surfaces: upward faces, walls and undersides, zero-length, NaN and over-long normals, NaN heights.
+  scenario (90): 400 probe calls per seed over 12 columns with changing bands, flat limits and filters (empty marker, two callables, none); every 24 calls the context changes (none, without batch, with a far-away carrier candidate, normal), the revision moves or the sensor disappears. Each row holds the value or the error text, the layer verdicts, the ray count and last rays, the counters and both caches.
+  timing (140): 22,000 probes on flat ground, best of seven.
+  main (156): 60 seeds, both functions, rows must be equal; prints where the first difference is if not.

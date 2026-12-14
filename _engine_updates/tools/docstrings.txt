@@ -24,3 +24,5 @@ tools\perf_report.py
   summarise (104): per role: frames per second (all frames over all seconds, and the worst window), frame gap median/p95/p99 (median over the windows) and the longest gap, mod Python and engine time per frame, share of frames over 100 ms and of frames whose simulation time was capped, stage averages.
   number, change, rows_for, extra_rows, table, option (141-201): formatting.
   main (208): arguments, then the tables.
+
+tools\fingerprints.py, 2026-12-14 night: targets() also lists the eight functions behind the own-tank ground probe (BattleRuntime._suspension_ground_y, _suspension_ground_y_impl, _collide_down, _stack_ground_hit, _stack_ground_hit_impl; SupportQueries.get, call, count), so battle_runtime and support_queries are imported too. tools\run_tests.py runs tests\test_fast_ground.py as its sixth step.
