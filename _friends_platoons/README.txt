@@ -1,0 +1,63 @@
+Friends and Platoons for WoT 0.9.22
+===================================
+
+Real platoons for the offline LAN mod 1.1.4:
+  - The contacts list (friends) shows every player who is online on the LAN server right now. Nobody has to add anybody.
+  - "Create Platoon" opens the game's own platoon window instead of the LAN room. Invite players from the platoon window's invite button, or right-click a player in the contacts list and choose to create a platoon or invite.
+  - The invited player gets a question on screen: Accept or Decline.
+  - Every member selects a tank and presses Ready (the Battle button). The commander presses Battle and the whole platoon enters the same battle on the same team. There is no lobby to configure.
+  - "Search players": the platoon window's invite button offers to fill the free seats with bot players. They are picked for the commander's tank: the same class and tier first, then one tier up or down. They fight on the commander's team with the platoon mark. When nobody else is online the seats are filled right away.
+  - Battles are simulated matchmaking: all bots are within one tier of the commander's tank.
+  - It also works alone: one player, Create Platoon, invite button, Battle.
+
+Needs
+-----
+  WoT 0.9.22 HD with the offline LAN mod 1.1.4 (offline launcher). No tank pack is needed; it works with the stock tanks and together with every tank pack.
+  The PC that runs the LAN server (the host) must have this pack installed, and every player who wants the friends list and platoons too. A player without the pack can still join the LAN room as before.
+
+Install
+-------
+  1. Close the game and the offline launcher.
+  2. Extract the archive into the game folder, so that _friends_platoons sits next to WorldOfTanks.exe.
+  3. Right-click _friends_platoons\install_friends_platoons.ps1 and choose "Run with PowerShell", or run it from a PowerShell window:
+       powershell -ExecutionPolicy Bypass -File "_friends_platoons\install_friends_platoons.ps1"
+     For a game in another folder, add -GameDir "D:\path\to\game".
+  4. Start the launcher and the game as usual.
+
+  Tank packs downloaded before 14 December 2026 carry an older shared server module: if you install or update one of those after this pack, run install_friends_platoons.ps1 once more. Packs from 14 December 2026 on can be installed in any order.
+  The All in One pack from 14 December 2026 on already holds this pack; the installer lets nothing be installed next to the All in One pack.
+  Run the installer again after every update of the offline launcher (game and launcher closed). An update replaces the launcher's server files, and the platoon service is gone until then. The game then says so when Create Platoon is pressed and opens the usual LAN room instead.
+  The installer keeps its bookkeeping in a folder _ported_mods next to WorldOfTanks.exe, shared with the tank packs. Leave it alone.
+
+How to use
+----------
+  Friends list: open the contacts list in the garage. Everybody on the LAN server is listed as an online friend.
+  Platoon: press Create Platoon (next to the Battle button), or right-click a friend. In the platoon window press the invite button: "Search players" fills the free seats with bots, "Invite LAN players" opens the invitation list.
+  Members: choose a tank within one tier of the commander's and press Battle to get ready (press again to take it back). Changing the tank takes Ready away.
+  Commander: press Battle when everybody is ready. Pressing it again before the battle starts cancels. The commander's bot mates change with his tank.
+  If somebody who is not in a platoon already waits in the LAN room, he runs the room and starts the battle; the platoon still stays together on one team.
+  After the battle the platoon is still there, back in the garage.
+
+Good to know
+------------
+  - Platoon size is three. Bot mates never drive artillery; an artillery commander gets medium tanks.
+  - Bot mates do not follow the commander around; they fight like the other bots.
+  - A room whose line-up was fixed in the launcher keeps that line-up, and bot mates stay out of that battle.
+  - Chat with friends, friend groups and notes are not part of this; the list is only there to see and invite players.
+  - Tried in the game on 14 December 2026 with one player and two bot mates (platoon window, start, one team, platoon marks, the platoon after the battle). Inviting a second player and a LAN game between two PCs were not tried yet.
+
+Remove
+------
+  Close the game and the launcher, then run _friends_platoons\remove_friends_platoons.ps1 the same way. Create Platoon opens the LAN room again.
+
+What else is in here
+--------------------
+  docstrings.txt      What the add-on and the tools do, and what was checked.
+  install_friends_platoons.ps1, remove_friends_platoons.ps1   Install and remove this pack.
+  ported_mods_engine.ps1   The installer all the packs share, here with the step that copies server extensions.
+  installed_files.txt The file the installer puts into res_mods\0.9.22.0.1.
+  addon\              The source of the game add-on (Python 2.7).
+  server\             ported_bot_plans.py, the packs' shared server module, here able to load extensions, and ported_ext_friends_platoons.py, the platoon service for the LAN server (Python 3); server\docstrings.txt describes both.
+  tools\              refresh_payload.py builds payload\; test_server.py, test_client.py and room_server.py are the checks.
+  payload\            The file that gets installed.
+  build\              Test logs and the two diffs of the shared files against the other packs' copies. Kept with the sources, not in the download.

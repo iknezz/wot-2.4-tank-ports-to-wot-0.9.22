@@ -22,6 +22,9 @@ with a handful of UI fixes so they look and behave like they were always there.*
 [![Download Tech Tree Fillers DLC v5](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0)
 [![Download Tech Tree Fillers 2 DLC v5](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%202%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0)
 [![Download UI Fixes DLC v5](https://img.shields.io/badge/download-UI%20Fixes%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0)
+[![Download All Paints & Camos DLC v5](https://img.shields.io/badge/download-All%20Paints%20%26%20Camos%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0)
+[![Download Friends and Platoons DLC v5](https://img.shields.io/badge/download-Friends%20and%20Platoons%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0)
+[![Download Engine Updates DLC v5](https://img.shields.io/badge/download-Engine%20Updates%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0)
 
 <br>
 
@@ -32,6 +35,18 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ### 🆕 Every pack is DLC v5 for 1.1.4: ready for the offline LAN mod 1.1.4
 
 <sub>New in DLC v5 for 1.1.4: every pack works with the offline LAN mod 1.1.4, whose LAN server turned ported tanks away. The seven packs' archives are back on the release pages, and the Ultimate pack's download link is coming soon. After every update of the offline launcher, run the install script of one installed pack again. New in the Ultimate pack v4.5: the M3A1 Bradley fires its two TOW missiles as a salvo once a battle and its cannon fires on every click, the Leopard 2K-ST's cloth takes paints and camouflages, and the M1A1 Abrams is a heavy tank with a new model. New in v4: artillery bots no longer answer your command wheel orders, and in the Ultimate pack the M1A1 Abrams gun takes paints. Since v2: auto-reloaders and dual guns work as in 2.4, ported tanks earn marks of excellence and Mastery badges, rental tanks bring their own garage slot, owned tanks that are no longer sold show in the tech tree, and the bond shop's 121B and Pz.Kpfw. 58 Mutz leave it. Tier XI gets the BZT-71, a gold XI and personal missions; the Mäusekönig moves up to tier XII. Update every pack you have to DLC v5: they share one installer and the same add-ons.</sub>
+
+### 🖌️ [All Paints & Camos DLC v5: 1,005 paints and 2,091 camouflages from WoT 2.4 and the Lesta client](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0)
+
+<sub>Every paint and camouflage of the WoT 2.4 and Lesta clients that 0.9.22 can draw, on the Exterior screen of every tank: paints for 20 gold a part, camouflages for 50. No tank pack needed.</sub>
+
+### 🤝 [Friends and Platoons DLC v5: real platoons with the players on your LAN server, or with bot mates](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0)
+
+<sub>The contacts list shows everybody online on the LAN server, Create Platoon opens the game's own platoon window, everybody presses Ready and the commander starts the battle. Free seats can be filled with bots picked for your tank. Tried with one player and bot mates so far.</sub>
+
+### ⚙️ [Engine Updates DLC v5: less overhead in the offline mod's bot battles, and the garage slot fix](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0)
+
+<sub>Takes the measuring overhead out of the offline mod's battle code (about 2% less work per round of bot control, measured outside the game), offers three switches for the bot game, and gives tanks won for good a garage slot of their own.</sub>
 
 ### 🎨 [UI Fixes DLC v5: the Wargaming look, login video included, as a pack of its own](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0)
 
@@ -385,7 +400,7 @@ Each sits in its nation's tree next to the tank its research gun also leads to. 
 
 ## 🗺️ Roadmap
 
-Six packs, the UI Fixes and all of them in one, all out:
+Six tank packs, the UI Fixes, three add-on packs and all of them in one:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
@@ -396,6 +411,9 @@ Six packs, the UI Fixes and all of them in one, all out:
 | 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers DLC v5** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0) |
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 DLC v5** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0) |
 | 🎨 | **UI Fixes DLC v5** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0) |
+| 🖌️ | **All Paints & Camos DLC v5** | 1,005 paints and 2,091 camouflages of WoT 2.4 and the Lesta client for the Exterior screen of every tank. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0) |
+| 🤝 | **Friends and Platoons DLC v5** | A friends list of the players on the LAN server and real platoons, with bot mates for the free seats. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0) |
+| ⚙️ | **Engine Updates DLC v5** | A first round of performance work on the offline mod's bot battles, and a garage slot for every tank won for good. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0) |
 | 🏆 | **Ultimate All in One Pack DLC v5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0) |
 
 All releases come with the UI fixes below and with full sources.
@@ -462,6 +480,9 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 Tech Tree Fillers 2 DLC v5 | [**WOT 2.4 Tech Tree Filler 2 Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0) (RAR in two parts, 2.0 GB: download both, extract part1) | `_techtree_filler2_ports` | `install_techtree_filler2_ports.ps1` (after Tech Tree Fillers) |
 | 👑 Tier XI Pack DLC v5 | [**WOT Tier XI Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.0) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
 | 🎨 UI Fixes DLC v5 | [**WoT 0.9.22 UI Fixes DLC v5 for 1.1.4**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
+| 🖌️ All Paints & Camos DLC v5 | [**WOT All Paints and Camos DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0) (RAR, 655 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
+| 🤝 Friends and Platoons DLC v5 | [**WOT Friends and Platoons DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0) (RAR, 80 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
+| ⚙️ Engine Updates DLC v5 | [**WOT Engine Updates DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0) (RAR, 80 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
 | 🏆 Ultimate All in One DLC v5 | **Ultimate All in One Pack DLC v5** (download link coming soon; RAR, 13.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
 > [!TIP]
@@ -500,6 +521,18 @@ A tank the client has never heard of breaks its interface in small ways. The por
    ```
 
    ```powershell
+   powershell -ExecutionPolicy Bypass -File "_paints_and_camos_ports\install_paints_and_camos_ports.ps1"
+   ```
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "_friends_platoons\install_friends_platoons.ps1"
+   ```
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "_engine_updates\install_engine_updates.ps1"
+   ```
+
+   ```powershell
    powershell -ExecutionPolicy Bypass -File "_AllinOne_Tank_ports\install_allinone_tank_ports.ps1"
    ```
 
@@ -522,7 +555,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 ## 🗑️ Remove
 
-Close the game and run the pack's remove script the same way: `_techtree_ports\remove_techtree_ports.ps1`, `_tank_ports\remove_tank_ports.ps1`, `_retro_ports\remove_retro_ports.ps1`, `_techtree_filler1_ports\remove_techtree_filler1_ports.ps1`, `_techtree_filler2_ports\remove_techtree_filler2_ports.ps1`, `_tier_xi_ports\remove_tier_xi_ports.ps1`, `_wot_ui_fixes\remove_wot_ui_fixes.ps1` or `_AllinOne_Tank_ports\remove_allinone_tank_ports.ps1`.
+Close the game and run the pack's remove script the same way: `_techtree_ports\remove_techtree_ports.ps1`, `_tank_ports\remove_tank_ports.ps1`, `_retro_ports\remove_retro_ports.ps1`, `_techtree_filler1_ports\remove_techtree_filler1_ports.ps1`, `_techtree_filler2_ports\remove_techtree_filler2_ports.ps1`, `_tier_xi_ports\remove_tier_xi_ports.ps1`, `_wot_ui_fixes\remove_wot_ui_fixes.ps1`, `_paints_and_camos_ports\remove_paints_and_camos_ports.ps1`, `_friends_platoons\remove_friends_platoons.ps1`, `_engine_updates\remove_engine_updates.ps1` or `_AllinOne_Tank_ports\remove_allinone_tank_ports.ps1`.
 
 Every installed file is deleted, files of other mods are put back, empty folders are cleaned up, and once no bundle is left the LAN server file returns to exactly what it was. Saves need no change: the offline mod skips vehicles the game no longer knows.
 

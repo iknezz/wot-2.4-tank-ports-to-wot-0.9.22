@@ -1,0 +1,22 @@
+addon\mod_offline_lan_0922_paints_camos.py
+==========================================
+Python 2.7, compiled by tools\refresh_payload.py into payload\...\scripts\client\gui\mods\mod_offline_lan_0922_paints_camos.pyc.
+
+What: adds the pack's paints and camouflages to the game's customization cache when the client starts.
+Why this way: 0.9.22 reads only customization\<kind>s\list.xml, and the packs' installer copies such a file whole, so the pack installed last would win and the items of the others (Tech Tree Ports, Lesta United Nations) would be gone, or this pack's. The add-on reads the pack's own files (customization\paints\ported_<scope>.xml, customization\camouflages\ported_<scope>.xml) with the game's own reader, items.readers.c11n_readers._readItems, so every rule of the game's loader holds for them and no other pack's file is touched. The game loads every gui\mods\mod_*.pyc and calls its init().
+
+  line 12   log(text)                  Prints a line with the prefix "[Paints and Camos] " to python.log.
+  line 19   section_ids(section, kind) The ids a definition file holds, read before the game's reader runs.
+  line 30   read_file(cache, kind, itemClass, storage, path)
+                                       Reads one file into the cache. If any of its ids is already in the game (another mod took it), nothing of the file is added and a ValueError says so: the game's reader would otherwise stop halfway with part of the file added. Returns the number of items.
+  line 52   scopes()                   "all" plus every nation the running game has (nations.NAMES). A file for a nation no installed pack adds is never opened: a vehicle filter naming an unknown nation stops the reader.
+  line 56   inject(cache=None)         Reads the files of both kinds for every scope into vehicles.g_cache.customization20(). Runs once for a cache object (a mark on the cache), logs "N paints and M camouflages added to the Exterior screen", logs and goes on when a file is refused.
+  line 88   ensure()                   inject() with every error caught and logged, so a fault here never stops the client.
+  line 97   hook_bootstrap()           Wraps the offline mod's bootstrap._selected_vehicle so that ensure() runs before it. The offline mod prices every customization item in its first garage pass (bootstrap._run_once) and builds the shop price table from it; the wrap makes sure the items are in the cache before that pass, whatever order the mods' init() ran in. Put on once (mark _paints_and_camos_hook). Without the offline mod it does nothing.
+  line 103  selected_vehicle(*args, **kwargs)   The wrapper: ensure(), then the original.
+  line 110  init()                     Called by the game: ensure() and hook_bootstrap().
+  line 118  fini()                     Called by the game at exit; nothing to undo.
+
+Prices: the items name the price groups "custom paint" and "legacy camo <nation>", which the game's priceGroups\list.xml and the offline mod's price_catalogue.CUSTOMIZATION_GROUP_PRICES both have (20 and 50 gold). The offline mod raises on a group it has no price for, so no new group is used.
+Saves: the offline mod keeps bought items by kind and id (customizationItems) and outfits in the game's packed form; both hold only the id, so the ids must never change (tools\ids.json).
+Bots and the LAN server: bots get camouflage only through the offline mod's style rows, the server passes outfits on as they are. Nothing of this pack changes either.

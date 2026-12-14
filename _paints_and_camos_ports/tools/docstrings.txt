@@ -1,0 +1,82 @@
+tools\build_items.py  (Python 3)
+================================
+What: builds the pack's definition files, camouflage textures and paint pictures from the 2.4 client (D:\World_of_Tanks_EU) and the Lesta client (D:\Tanki). Run: python -I -X utf8 tools\build_items.py. Steps and rules: PORTING_STEPS.txt.
+
+  line 68   class Packages            The .pkg archives of a client as one file system. __init__ (69) indexes them once (cached in build\index_<label>.pickle), has (91), read (94).
+  line 101  read_mo(data)             A gettext .mo file as a dict.
+  line 114  plain(text)               A game text without its formatting marks, on one line.
+  line 120  latin(text)               Russian text in Latin letters; the fallback for a Lesta name with no English entry.
+  line 132  text_of, 137 texture_key, 142 colour, 146 number, 150 palettes_of, 158 filter_nodes
+                                      Small readers of the clients' XML.
+  line 169  read_items(client, kind)  Every item of a client's list.xml with its group's values (season, historical, filter, price group) filled in.
+  line 196  include_nations(row)      The nations an item's filter asks for.
+  line 204  hidden(row)               Whether an item is a technical one no player sees.
+  line 208  likeness(kind, row)       What makes two items look the same: a paint's colour, gloss and metal value; a camouflage's texture, season and first palette. Used to drop doubles.
+  line 214  stock_vehicles(stock)     The tank names of the stock 0.9.22 lists (a filter may name only these).
+  line 222  converted_filter(row, vehicles)
+                                      The 2.x vehicle filter in the form 0.9.22 reads. Nations and levels of an include are kept; an include that names only single tanks or tags is dropped, which opens the item to all tanks (those tanks do not exist here, and the items are meant to be usable). Of an exclude, stock nations, levels and stock tank names are kept, tags dropped. Returns the scope too: the single non-stock nation of the include, else "all".
+  line 257  existing_lists(folder)    The items in the game's own lists and in the game's res_mods.
+  line 271  other_ported()            The items in every other _*_ports\payload, so ids and looks never collide with a pack, installed or not.
+  line 284  faint(data)               Whether a texture is nearly empty (mean below 8 per cent). With a glow map in the source it means the pattern is only the glow, which 0.9.22 cannot draw.
+  line 290  decide(kind, sources, existing, clients)
+                                      Which items are taken and why the others are not; skip (301) counts the reasons. Order: 2.4 first, then Lesta, so of a Lesta item equal to a 2.4 one the Lesta one is dropped. Reasons: already sold in 0.9.22 or by another pack; same look as an item already taken; no texture in the client; forceUv0 (drawn on the tank's own texture layout); only a glow layer; the texture is a tank's skin and not a pattern.
+  line 338  allocate(kind, kept, used)
+                                      Gives every item its id from tools\ids.json, new ones the next free id from 40000 up, never one in "used".
+  line 365  class Texts               The clients' texts. lookup (378) finds a key in the source's .mo, then the other client's; translated (387) is the Lesta name in English from tools\lesta_names.json, whole or as a known name plus an ending ("-1", ", var. 2", "(winter)"); english (397) is the name written into the XML; describe (411) the description (the client's own in English, else a one-line "from the Lesta client" text).
+                                      Names are written as plain text, not as #keys: the game's text function returns a text that does not start with "#" as it is, so no .mo file is shipped and none has to be merged. A leading "#" is cut for that reason.
+  line 418  leaf, 422 section, 426 filter_section, 448 season_text
+                                      Writers of the XML parts.
+  line 452  camo_price(row)           "legacy camo <nation>" for an item of one stock nation, else "legacy camo ussr" (all cost 50 gold).
+  line 460  group_sections(kind, rows)
+                                      Items grouped by title, season, historical, price group and filter into the game's itemGroup form.
+  line 496  block_levels, 500 game_texture(client, path)
+                                      A texture as 0.9.22 reads it: BC7 to DXT5 (tools\dds_convert), a "_hd" top level joined to its small file, the header in the old form.
+  line 532  other_files, 540 sha, 544 file_sha, 549 place_textures
+                                      Writes the textures. A file the stock game has byte for byte is not written; one another pack brings byte for byte keeps its path (the installer shares it); a same-named different file goes to a folder ported_<source> beside it and the item points there.
+  line 599  icon_model(stock), 612 write_icons
+                                      The paint pictures: the stock paint can (custom_color_01 and _05 give the fixed part and the part that takes the colour) drawn in each paint's colour, 102x102, to gui\maps\vehicles\repaints\ported\<id>.png. The 2.x pictures are gloss spheres of another size and style.
+  line 630  write_definitions         The ported_<scope>.xml files, packed like the game's (tools\bwxml).
+  line 647  remove_stale(written)     Deletes payload files of an earlier run that this run no longer writes; scripts\client (the add-on) is left alone.
+  line 664  main()                    Runs it all; say (668) prints and collects the lines for build\build_items_run.txt.
+
+  Last run (build\build_items_run.txt): paints 525 of 757 (2.4) and 480 of 997 (Lesta), ids 40000 to 41004; camouflages 1511 of 1696 (2.4) and 580 of 1770 (Lesta), ids 40000 to 42090; 1634 textures (1652.2 MB), 11 BC7 to DXT5, 8 joined with the _hd level, 2 the same file another pack brings, 99 the stock file.
+  Taken without what 0.9.22 cannot draw: rotation on 1460, glossMetallicMap 326, gloss 82, metallic 65, normalMap 49, emissionMap 23, normal 12, emission 1.
+  820 camouflages of the 2.4 client are "fullRGB": their palette is pure red, green, blue and black, which makes the pattern's own colours come out. They are taken as they are; that the 0.9.22 shader mixes the four colours the same way was not seen in game.
+
+tools\ids.json
+  The id of every item: {"paint": {"wg:123": 40000, ...}, "camouflage": {...}}. Written by build_items. Saves hold these ids; do not delete it once the pack is out.
+
+tools\lesta_names.json
+  "names": Russian item or group name to English (384 entries, translated for this pack); "parts": the words of endings. Read by Texts.
+
+tools\refresh_payload.py  (Python 3)
+====================================
+  line 18   mod_sources()             The add-on sources in addon\.
+  line 22   compile_mod(source)       Compiles one with C:\Python27 to a .pyc with a fixed time stamp (the same bytes every run) in payload\...\scripts\client\gui\mods.
+  line 42   listing()                 Every payload file, relative to res_mods\0.9.22.0.1.
+  line 50   main()                    Compiles, writes installed_files.txt, prints the counts.
+
+tools\loadtest\check_items.py  (Python 2.7)
+===========================================
+What: the test that the game's own customization code takes every new item. It loads the game's item cache through check_load's stand-ins for the engine, lays the payload over the game's files, loads the add-on's compiled .pyc as the game would and lets it add the items.
+Run: check_items.py <game folder> <res_mods folder, or - for the stock game alone> <payload res_mods folder>.
+
+  line 21   read_file                 A file from the payload, the res_mods folder or the game's packages.
+  line 29   sample_vehicles()         One tank of every nation, level and class: the tanks the filters are tried on.
+  line 47   texture_problem(path)     The texture exists and is DXT1/3/5 with power-of-two sides.
+  line 68   lowest_bit, 72 outfit_problem
+                                      Puts the item on a sample tank it fits, packs the outfit (makeCompDescr), reads it back (parseOutfitDescr) and has the game validate it (cache.validateOutfit): what buying, saving and loading a save do.
+  line 100  check_items               For every new item: id within 0..65535, compact descriptor, price group known to the game and to the offline mod and on sale, name, season, no tags, palettes and scales or colour, gloss and metal value, texture or picture file, the filter fits at least one tank, the outfit round trip.
+  line 164  offline_prices            Replays the offline mod's price pass (price_catalogue.CUSTOMIZATION_GROUP_PRICES over every item of the cache): no item without a price.
+  line 188  hook_problems             A second inject adds nothing, a second read of a file is refused, and the wrap of bootstrap._selected_vehicle is put on once and calls the original.
+  line 226  main()                    Prints the counts and RESULT.
+
+tools\bwxml.py, strip_props.py, dds_convert.py, loadtest\check_load.py, check_textures.py, fake_math.py, fake_resmgr.py
+  The shared tools of the tank packs, byte for byte the copies of _wot_heat_ports\tools: packed XML reading and writing, BC7 to DXT5, the game-code load test and its engine stand-ins. Their notes are in that pack's docstrings.
+
+build_items.py, changes of 2026-12-14 (evening, after the first look in the game)
+  line 57   OTHER_GROUP           Name of a group whose title is only a placeholder and that has no name of its own.
+  line 272  other_ported(kind)    Skips a ported_*.xml in the game's res_mods that is byte for byte this pack's own payload file; without that a rebuild with the pack installed stopped with "ids ... are used by the game or another pack".
+  line 418  Texts.describe(row)   A description that is only a placeholder ("?empty?" in the 2.4 texts, 1,488 camouflages and 427 paints) is left out instead of shown.
+  line 710  main(), group title   A title with "?" or a placeholder becomes the group's name or OTHER_GROUP; one 2.4 camouflage group was shown as "?empty? (2.4)", now "Other (2.4)".
+  Seen in the game: both tabs list the new items with pictures and prices; a stock-style and a 2.4 camouflage ("Thundery sky") drawn on the hull and turret of the Leo 2K-ST like their pictures; bought for 50 gold; still on the tank after a restart.

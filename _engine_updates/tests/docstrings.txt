@@ -1,0 +1,26 @@
+Tests of the add-on, Python 2.7, run outside the game against the offline mod's real modules (tools\run_tests.py runs them all). Each test starts fresh Python processes, because the add-on changes the loaded modules. Results: build\tests_*.txt.
+
+tests\host.py
+  Makes the offline mod importable without the game: empty packages gui and gui.mods whose path points at the client scripts folder given with --client, the role through the launcher's environment name, the add-on's source folder on the path.
+  client_root (19), setup (26), import_client (43: imports the listed modules, returns loaded and failed), addon (55: imports the add-on's source and can set its settings directly).
+
+tests\logged_counts.json
+  Call counts of one bot control step from the worker log of 2026-12-14 (57 sampled steps): 3885 timed stage calls, 2950 counters, 880 engine rays, 111 ms.
+
+tests\ray_world.py
+  A stand-in world for EngineQuery: owner, avatar, bots, a BigWorld whose wg_collideSegment records every call and can be told to fail (TypeError, ValueError, RuntimeError, KeyError), to change the destructible revision or to change the owner in the middle of a ray.
+  scenario (124): a seeded random sequence of ray calls (repeats, filtered and unfiltered, ground and not, broken points), cache scopes opened, closed and invalidated, revision changes, owner changes and failure queries; returns everything observable: each result, the number of engine calls, the cache sizes, the stored error type, and the list of engine calls.
+  timing_mix (200): the cost of the ray callback on 880 calls mixed like a logged control step (about 9% repeats), with an engine ray that does nothing, so only the Python around it is timed.
+
+tests\test_fast_ray.py
+  Equivalence and timing of optimisation 2: 40 seeds x 3000 steps, every fourth with other skip flags (no cache), once with the mod alone and once per role with the add-on; the transcripts must be identical.
+
+tests\test_diagnostics.py
+  Optimisation 1: counts the wrappers before, checks that every replaced attribute is the very function its wrapper held (identity, and the same kind of method), that none is left, that two sample functions give equal results, that restore_all brings back every original object, in both roles and both load orders (add-on before or after the mod's modules). Times the wrappers and counters before and after and, with --counts, turns that into milliseconds per control step.
+
+tests\test_worker_tuning.py
+  planning (25): optimisation 3 in each mode and role against the mod's own tier function and an independently written reference rule, 4000 random cases with 0 to 5 player positions, a camera in 10% of them, a load pattern of 20, 110 and 30 ms steps for the overload switch, a broken position table for the fallback. BotRuntime.update is replaced by a stub for the test (the real one needs the game).
+  lanes (125): setting 4: the mod's budget function with the changed constant against the formula written out again, 20000 random step lengths, and the lanes per second at a 111 ms step.
+
+tests\test_load.py
+  Loads the compiled add-on from payload\ the way the game does (init, then the mod's modules, then init again) from a temporary copy of the payload as game folder, for both roles and seven settings files (shipped, all off, rays without fast paths, trade-offs on, wrong values, broken file, worker priority), and once with the launcher's detailed diagnostics on. Prints the log lines a player would see.

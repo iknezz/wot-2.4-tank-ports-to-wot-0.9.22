@@ -1,0 +1,547 @@
+import argparse
+import imp
+import json
+import os
+import socket
+import subprocess
+import sys
+import threading
+import time
+import types
+import unittest
+import zipfile
+
+sys.dont_write_bytecode = True
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BUNDLE = os.path.dirname(HERE)
+GAME = os.path.dirname(BUNDLE)
+BUILD = os.path.join(BUNDLE, 'build')
+ADDON = os.path.join(BUNDLE, 'addon', 'mod_offline_lan_0922_friends_platoons.py')
+OFFLINE_CLIENT = os.path.join(GAME, '_internal', 'servers', '0.9.22', 'src', 'res', 'scripts', 'client')
+PARTS = ('client', 'client_common', 'common')
+WHOLE = [
+    'PostProcessing', 'post_processing', 'AvatarInputHandler', 'Vibroeffects', 'LightFx', 'VOIP', 'WebBrowser',
+    'CombatEquipmentManager', 'Vehicle', 'VehicleEffects', 'ProjectileMover', 'TriggersManager', 'MapActivities',
+    'FlockManager', 'vehicle_systems', 'AreaDestructibles', 'DestructiblesCache', 'BattleReplay', 'SoundGroups',
+    'MusicControllerWWISE', 'Avatar', 'AvatarPositionControl', 'DetachedTurret', 'ClientArena', 'physics_shared',
+    'Weather', 'helpers.EffectsList', 'helpers.bound_effects', 'helpers.trajectory_drawer',
+    'gui.ClientHangarSpace', 'VehicleStickers', 'CustomEffect', 'CustomEffectManager', 'AuxiliaryFx', 'FX',
+    'Flock', 'OfflineMapCreator', 'battleground', 'AimSound', 'GasAttack', 'TmpConsoleCmds']
+ENV = {'callbacks': [], 'messages': [], 'asked': [], 'answers': [], 'joins': []}
+
+
+def stock_scripts(game):
+    package = os.path.join(game, 'res', 'packages', 'scripts.pkg')
+    target = os.path.join(BUILD, 'stock_scripts')
+    stamp = os.path.join(BUILD, 'stock_scripts.stamp')
+    signature = '%d %d' % (os.path.getsize(package), int(os.path.getmtime(package)))
+    if os.path.isdir(target) and os.path.exists(stamp) and open(stamp).read() == signature:
+        return target
+    archive = zipfile.ZipFile(package)
+    for info in archive.infolist():
+        parts = info.filename.split('/')
+        if len(parts) < 3 or parts[0] != 'scripts' or parts[1] not in PARTS or not info.filename.endswith('.pyc'):
+            continue
+        path = os.path.join(target, *parts[1:])
+        if not os.path.isdir(os.path.dirname(path)):
+            os.makedirs(os.path.dirname(path))
+        with open(path, 'wb') as handle:
+            handle.write(archive.read(info))
+    with open(stamp, 'w') as handle:
+        handle.write(signature)
+    return target
+
+
+def callback(delay, function):
+    ENV['callbacks'].append(function)
+    return len(ENV['callbacks'])
+
+
+def pump(seconds=0.6, until=None):
+    deadline = time.time() + seconds
+    while True:
+        pending = ENV['callbacks']
+        ENV['callbacks'] = []
+        for function in pending:
+            function()
+        if until is not None and until():
+            return True
+        if time.time() > deadline:
+            return until is None
+        time.sleep(0.03)
+
+
+class Whole(object):
+
+    def __init__(self, loader_module):
+        self.mock = loader_module
+
+    def find_module(self, fullname, path=None):
+        for name in WHOLE:
+            if fullname == name or fullname.startswith(name + '.'):
+                return self
+        return None
+
+    def load_module(self, fullname):
+        if fullname in sys.modules:
+            return sys.modules[fullname]
+        module = self.mock(fullname)
+        module.__path__ = []
+        module.__loader__ = self
+        module.__file__ = '<whole %s>' % fullname
+        sys.modules[fullname] = module
+        return module
+
+
+class Account(object):
+
+    def __init__(self):
+        from ClientUnitMgr import ClientUnitMgr
+        self.databaseID = 1
+        self.name = 'Anna'
+        self.base = None
+        self.unitMgr = ClientUnitMgr(self)
+        self.events = []
+        manager = self.unitMgr
+        manager.onUnitJoined += lambda *args: self.events.append(('joined',) + args)
+        manager.onUnitLeft += lambda *args: self.events.append(('left',) + args)
+        manager.onUnitResponseReceived += lambda *args: self.events.append(('ok',) + args)
+        manager.onUnitErrorReceived += lambda *args: self.events.append(('error',) + args)
+
+
+class Session(object):
+
+    def __init__(self, port):
+        self._config = {'host': '127.0.0.1', 'port': port, 'name': 'Anna'}
+        self._postbattle_store = type('Store', (), {'account_key': 'key-Anna'})()
+        self.state = 'ready_to_join'
+        self.client = None
+        self._picker_open = False
+        self.left = 0
+
+    def _rejoin_room(self, user_requested=True):
+        ENV['joins'].append(bool(user_requested))
+        self.client = object()
+        self.state = 'waiting'
+        return True
+
+    def _publish_selected_vehicle(self):
+        return True
+
+    def leave_room(self):
+        self.left += 1
+        self.client = None
+        self.state = 'ready_to_join'
+        return True
+
+
+class Server(object):
+
+    def __init__(self, python3, fixtures):
+        script = os.path.join(HERE, 'room_server.py')
+        self.log = open(os.path.join(BUILD, 'test_client_server.log'), 'w')
+        self.process = subprocess.Popen([python3, '-B', script, '--fixtures', fixtures], stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.replies = []
+        self.thread = threading.Thread(target=self.read)
+        self.thread.daemon = True
+        self.thread.start()
+        self.port = self.wait()['port']
+
+    def read(self):
+        for line in iter(self.process.stdout.readline, ''):
+            if line.startswith('@@'):
+                self.replies.append(json.loads(line[2:]))
+            else:
+                self.log.write(line)
+        self.log.flush()
+
+    def wait(self, seconds=60.0):
+        deadline = time.time() + seconds
+        while not self.replies:
+            if time.time() > deadline or self.process.poll() is not None:
+                raise AssertionError('the room server did not answer')
+            time.sleep(0.05)
+        return self.replies.pop(0)
+
+    def ask(self, **command):
+        self.process.stdin.write(json.dumps(command) + '\n')
+        self.process.stdin.flush()
+        return self.wait()
+
+    def close(self):
+        try:
+            self.process.stdin.write(json.dumps({'cmd': 'quit'}) + '\n')
+            self.process.stdin.flush()
+            self.process.wait()
+        except Exception:
+            self.process.kill()
+        self.log.close()
+
+
+class Peer(object):
+
+    def __init__(self, port, name, vehicle):
+        self.sock = socket.create_connection(('127.0.0.1', port), 5.0)
+        self.buffer = ''
+        self.seen = []
+        self.send({'type': 'hello', 'role': 'friends_platoons', 'name': name, 'account_key': 'key-' + name,
+                   'vehicle': vehicle})
+        self.id = self.expect('welcome')['id']
+
+    def send(self, message):
+        self.sock.sendall(json.dumps(message) + '\n')
+
+    def expect(self, kind, check=None, seconds=8.0):
+        deadline = time.time() + seconds
+        while True:
+            for index, message in enumerate(self.seen):
+                if message.get('type') == kind and (check is None or check(message)):
+                    del self.seen[:index + 1]
+                    return message
+            if time.time() > deadline:
+                raise AssertionError('no %s message; seen %s' % (kind, [m.get('type') for m in self.seen]))
+            pump(0.05)
+            self.sock.settimeout(0.05)
+            try:
+                chunk = self.sock.recv(1 << 16)
+            except socket.timeout:
+                continue
+            self.buffer += chunk
+            while '\n' in self.buffer:
+                line, _, self.buffer = self.buffer.partition('\n')
+                if line.strip():
+                    self.seen.append(json.loads(line))
+
+
+def prepare(args):
+    sys.path.insert(0, args.loadtest)
+    import check_load
+    import fake_resmgr
+    scripts = stock_scripts(args.game)
+    empty = os.path.join(BUILD, 'empty_res_mods')
+    if not os.path.isdir(empty):
+        os.makedirs(empty)
+    fake_resmgr.VFS = fake_resmgr.Vfs(args.game, empty, os.path.join(BUILD, 'vfs.cache'))
+    stock_bigworld = check_load.make_bigworld
+
+    def make_bigworld():
+        module = stock_bigworld()
+        module.wg_getPreferencesFilePath = lambda *a: os.path.join(BUILD, 'prefs', 'preferences.xml')
+        module.callback = callback
+        module.player = lambda: ENV.get('account')
+        return module
+
+    check_load.STUBS['BigWorld'] = make_bigworld
+    sys.meta_path.insert(0, check_load.Finder())
+    sys.meta_path.insert(0, Whole(check_load.MockModule))
+    for part in PARTS:
+        sys.path.insert(0, os.path.join(scripts, part))
+    sys.path.append(OFFLINE_CLIENT)
+    import nations
+    import items
+    items._g_itemTypes = items._readItemTypes()
+    from items import stun
+    stun.init()
+    from items import vehicles
+    vehicles.init(False, None)
+    ENV['server'] = Server(args.python3, args.fixtures)
+    ENV['vehicle'] = str(ENV['server'].ask(cmd='vehicle', tier=6)['vehicle'])
+    ENV['other'] = str(ENV['server'].ask(cmd='vehicle', tier=7)['vehicle'])
+    nation, vehicle = vehicles.g_list.getIDsByName(ENV['vehicle'])
+    compact = vehicles.makeIntCompactDescrByID('vehicle', nation, vehicle)
+    import CurrentVehicle as current
+    item = type('Item', (), {})()
+    item.descriptor = type('Descriptor', (), {'type': type('Type', (), {'name': ENV['vehicle']})()})()
+    item.intCD = compact
+    item.invID = 42
+    import gui.mods
+    gui.mods.__path__.append(os.path.join(OFFLINE_CLIENT, 'gui', 'mods'))
+    from gui.mods.offline_lan_0922 import queue_ui
+    ENV['lan_room'] = []
+    ENV['join_ui'] = queue_ui.JoinButtonUI(lambda map_id=None, action=None: ENV['lan_room'].append(action))
+    ENV['join_ui'].install()
+    current.g_currentVehicle = type('Current', (), {'item': item})()
+    ENV['compact'] = compact
+    ENV['account'] = Account()
+    ENV['session'] = Session(ENV['server'].port)
+    boot = types.ModuleType('gui.mods.offline_lan_0922.bootstrap')
+    boot._client_mode = None
+    boot._session = ENV['session']
+    boot._config = ENV['session']._config
+    ENV['boot'] = boot
+    try:
+        from gui.mods.offline_lan_0922 import battle_runtime
+        ENV['runtime'] = 'real'
+    except Exception as error:
+        ENV['runtime'] = 'not importable here: %r' % (error,)
+    addon = imp.load_source('mod_offline_lan_0922_friends_platoons', ADDON)
+    ENV['addon'] = addon
+    addon.tell = lambda key, kind='Information', **fields: ENV['messages'].append((key, fields))
+
+    def ask(title, text, submit, close, answer):
+        ENV['asked'].append((title, text, submit, close))
+        answer(ENV['answers'].pop(0))
+
+    addon.ask = ask
+
+
+def addon():
+    return ENV['addon']
+
+
+def call(owner, name, *args):
+    return ENV['addon'].raw(owner, name)(*args)
+
+
+class A_WorkerTests(unittest.TestCase):
+
+    def test_1_nothing_happens_in_the_hidden_worker_or_before_the_session(self):
+        module = addon()
+        module.init()
+        pump(0.6)
+        self.assertIsNone(module._state['channel'])
+        from ClientUnitMgr import ClientUnitMgr
+        self.assertFalse(module._hooked(module.raw(ClientUnitMgr, '_callAPI')))
+        sys.modules[module.BOOTSTRAP] = ENV['boot']
+        ENV['boot']._client_mode = module.WORKER_MODE
+        pump(0.6)
+        self.assertIsNone(module._state['channel'])
+        self.assertFalse(module._hooked(module.raw(ClientUnitMgr, '_callAPI')))
+        ENV['boot']._client_mode = None
+
+
+class B_FlowTests(unittest.TestCase):
+
+    def manager(self):
+        return ENV['account'].unitMgr
+
+    def players(self):
+        return self.manager().unit.getPlayers()
+
+    def names(self):
+        return sorted(row['nickName'] for row in self.players().values())
+
+    def test_2_hooks_sit_on_the_real_classes_over_the_offline_mod(self):
+        module = addon()
+        sys.modules[module.BOOTSTRAP] = ENV['boot']
+        self.assertTrue(pump(8.0, module.online))
+        from ClientUnitMgr import ClientUnitMgr
+        from gui.Scaleform.daapi.view.lobby.header.LobbyHeader import LobbyHeader
+        from gui.Scaleform.daapi.view.lobby.header.SquadTypeSelectPopover import SquadTypeSelectPopover
+        from gui.Scaleform.daapi.view.lobby.prb_windows.squad_view import SquadView
+        from messenger.proto.migration.plugin import MigrationPlugin
+        from messenger.gui.Scaleform.view.lobby.ContactsListPopover import ContactsListPopover
+        for owner, name in ((ClientUnitMgr, '_callAPI'), (LobbyHeader, 'showSquad'), (LobbyHeader, 'fightClick'),
+                            (SquadTypeSelectPopover, 'selectFight'), (SquadView, 'inviteFriendRequest'),
+                            (SquadView, 'toggleReadyStateRequest'), (MigrationPlugin, 'isConnected'),
+                            (ContactsListPopover, '_populate')):
+            self.assertTrue(module._hooked(module.raw(owner, name)), name)
+        self.assertEqual('real', ENV['runtime'])
+        from gui.mods.offline_lan_0922.battle_runtime import BattleRuntime
+        self.assertTrue(module._hooked(module.raw(BattleRuntime, '_lan_prebattle_id')))
+        self.assertTrue(call(MigrationPlugin, 'isConnected', object()))
+        self.assertFalse(MigrationPlugin.contacts.fget(type('Plugin', (), {'_MigrationPlugin__contacts': None})())
+                         .isGroupSupported())
+        header = object()
+        call(LobbyHeader, 'fightClick', header, 0, 'random')
+        self.assertEqual(['random'], ENV['lan_room'])
+        del ENV['lan_room'][:]
+        ENV['join_ui'].uninstall()
+        ENV['join_ui'].install()
+        self.assertFalse(module._hooked(module.raw(LobbyHeader, 'fightClick')))
+        pump(0.6)
+        self.assertTrue(module._hooked(module.raw(LobbyHeader, 'fightClick')))
+        self.assertTrue(module._hooked(module.raw(LobbyHeader, 'showSquad')))
+        call(LobbyHeader, 'fightClick', header, 0, 'random')
+        self.assertEqual(['random'], ENV['lan_room'])
+        del ENV['lan_room'][:]
+
+    def test_3_create_platoon_without_the_server_part_opens_the_lan_room(self):
+        module = addon()
+        from gui.Scaleform.daapi.view.lobby.header.LobbyHeader import LobbyHeader
+        from gui.Scaleform.daapi.view.lobby.header.SquadTypeSelectPopover import SquadTypeSelectPopover
+        channel = module._state['channel']
+        channel.status = 'unsupported'
+        try:
+            call(LobbyHeader, 'showSquad', object())
+            call(SquadTypeSelectPopover, 'selectFight', object(), 'squad')
+        finally:
+            channel.status = 'online'
+        self.assertEqual(['random', 'random'], ENV['lan_room'])
+        self.assertEqual('no_service', ENV['messages'][-1][0])
+        del ENV['lan_room'][:]
+
+    def test_4_two_players_and_a_bot_through_the_stock_unit_manager(self):
+        module = addon()
+        from UnitBase import UNIT_ROLE
+        from constants import PREBATTLE_TYPE
+        from gui.Scaleform.daapi.view.lobby.header.LobbyHeader import LobbyHeader
+        from gui.Scaleform.daapi.view.lobby.prb_windows.squad_view import SquadView
+        from messenger.m_constants import USER_TAG
+        boris = Peer(ENV['server'].port, 'Boris', ENV['other'])
+        ENV['boris'] = boris
+        friend = module.FRIEND_BASE + boris.id
+        storage = module.users_storage()
+        self.assertTrue(pump(5.0, lambda: storage.getUser(friend) is not None))
+        user = storage.getUser(friend)
+        self.assertEqual('Boris', user.getName())
+        self.assertTrue(user.isOnline())
+        self.assertTrue(user.isFriend())
+        self.assertIn(USER_TAG.FRIEND, user.getTags())
+        self.assertEqual([friend], sorted(module._state['friends']))
+        account = ENV['account']
+        manager = self.manager()
+        request = manager.createSquad()
+        self.assertTrue(pump(5.0, lambda: manager.unit is not None))
+        unit_id = manager.id
+        self.assertEqual([('ok', request), ('joined', unit_id, PREBATTLE_TYPE.SQUAD)], account.events)
+        self.assertGreater(unit_id, module.UNIT_BASE)
+        me = self.players()[1]
+        self.assertEqual('Anna', me['nickName'])
+        self.assertEqual(UNIT_ROLE.CREATOR, me['role'] & UNIT_ROLE.CREATOR)
+        vehicle = manager.unit.getVehicles()[1][0]
+        self.assertEqual((42, ENV['compact'], 6), (vehicle.vehInvID, vehicle.vehTypeCompDescr, vehicle.vehLevel))
+        del account.events[:]
+        added = []
+        manager.unit.onUnitPlayerAdded += lambda *args: added.append(args)
+        invite = manager.invite([friend], '')
+        asked = boris.expect('invite')
+        self.assertEqual('Anna', asked['name'])
+        self.assertIn(('ok', invite), account.events)
+        self.assertEqual(('invited', {'names': 'Boris'}), ENV['messages'][-1])
+        boris.send({'type': 'accept', 'platoon': asked['platoon']})
+        self.assertTrue(pump(5.0, lambda: len(self.players()) == 2))
+        self.assertEqual(['Anna', 'Boris'], self.names())
+        self.assertEqual(1, len(added))
+        self.assertEqual([], [event for event in account.events if event[0] == 'joined'])
+        self.assertEqual({0: 1, 1: friend},
+                         dict((slot, row['accountDBID']) for slot, row in manager.unit.getMembers().items()))
+        self.assertEqual(7, manager.unit.getVehicles()[friend][0].vehLevel)
+        view = object()
+        ENV['answers'].append(True)
+        call(SquadView, 'inviteFriendRequest', view)
+        self.assertEqual(module.TEXTS['search'], ENV['asked'][-1][2])
+        self.assertTrue(pump(5.0, lambda: len(self.players()) == 3))
+        bot = [dbid for dbid in self.players() if dbid >= module.BOT_BASE][0]
+        self.assertLessEqual(abs(manager.unit.getVehicles()[bot][0].vehLevel - 6), 1)
+        self.assertEqual(1 << 2, manager.unit._readyMask)
+        call(LobbyHeader, 'fightClick', object(), 0, 'random')
+        self.assertTrue(pump(5.0, lambda: ENV['messages'][-1][0] == 'not_ready'))
+        self.assertEqual('Boris', ENV['messages'][-1][1]['names'])
+        boris.send({'type': 'ready', 'ready': True})
+        self.assertTrue(pump(5.0, lambda: manager.unit._readyMask == (1 << 1) | (1 << 2)))
+        call(LobbyHeader, 'fightClick', object(), 0, 'random')
+        self.assertTrue(pump(5.0, lambda: bool(ENV['joins'])))
+        self.assertEqual([False], ENV['joins'])
+        self.assertEqual([], ENV['lan_room'])
+        self.assertIn(('queued', {}), ENV['messages'])
+        server = ENV['server']
+        anna_id = server.ask(cmd='join', name='Anna', vehicle=ENV['vehicle'])['player_id']
+        boris_id = server.ask(cmd='join', name='Boris', vehicle=ENV['other'])['player_id']
+        start = server.ask(cmd='start', name='Anna')
+        self.assertTrue(pump(5.0, lambda: bool(module._state['groups'])))
+        group = module._state['groups'][0]
+        teams = dict((row['name'], row['team']) for row in start['players'])
+        self.assertEqual(teams['Anna'], teams['Boris'])
+        from gui.mods.offline_lan_0922.battle_runtime import BattleRuntime
+        runtime = type('Runtime', (), {'_start_message': start})()
+        mark = BattleRuntime._lan_prebattle_id.__func__
+        self.assertEqual(module.PREBATTLE_BASE + group['platoon'], mark(runtime, {'id': anna_id, 'team': teams['Anna']}, 'player'))
+        self.assertEqual(module.PREBATTLE_BASE + group['platoon'], mark(runtime, {'id': boris_id, 'team': teams['Anna']}, 'player'))
+        self.assertEqual(module.PREBATTLE_BASE + group['platoon'], mark(runtime, {'id': group['bot_ids'][0]}, 'bot'))
+        other = [row['id'] for row in start['bots'] if row['id'] not in group['bot_ids']][0]
+        self.assertEqual(0, mark(runtime, {'id': other}, 'bot'))
+        self.assertEqual(0, mark(runtime, {'id': 99, 'team': teams['Anna']}, 'player'))
+        later = type('Runtime', (), {'_start_message': dict(start, round_id=start['round_id'] + 1)})()
+        self.assertEqual(teams['Anna'], mark(later, {'id': anna_id, 'team': teams['Anna']}, 'player'))
+        self.assertEqual(0, mark(later, {'id': group['bot_ids'][0]}, 'bot'))
+
+    def test_5_the_platoon_comes_back_in_the_new_account_after_the_battle(self):
+        module = addon()
+        from constants import PREBATTLE_TYPE
+        old = self.manager()
+        unit_id = old.id
+        ENV['account'] = Account()
+        ENV['server'].ask(cmd='reset')
+        manager = self.manager()
+        self.assertTrue(pump(5.0, lambda: manager.unit is not None and manager.unit._readyMask == 1 << 2
+                             and module._state['platoon']['state'] == 'idle'))
+        self.assertEqual(('joined', unit_id, PREBATTLE_TYPE.SQUAD), ENV['account'].events[0])
+        self.assertEqual(3, len(self.players()))
+        self.assertEqual('idle', module._state['platoon']['state'])
+
+    def test_6_leaving_through_the_stock_call_hands_the_platoon_over(self):
+        module = addon()
+        boris = ENV['boris']
+        manager = self.manager()
+        unit_id = manager.id
+        del ENV['account'].events[:]
+        request = manager.leave()
+        self.assertTrue(pump(5.0, lambda: manager.id == 0))
+        self.assertEqual([('ok', request), ('left', unit_id)], ENV['account'].events)
+        self.assertIsNone(manager.unit)
+        handed = boris.expect('platoon', lambda m: m['platoon'] and m['platoon']['commander'] == boris.id)
+        self.assertEqual(2, len(handed['platoon']['members']))
+
+    def test_7_an_invitation_is_asked_and_the_ready_button_reaches_the_commander(self):
+        module = addon()
+        from UnitBase import UNIT_ROLE
+        from gui.Scaleform.daapi.view.lobby.header.LobbyHeader import LobbyHeader
+        boris = ENV['boris']
+        manager = self.manager()
+        ENV['answers'].append(True)
+        boris.send({'type': 'invite', 'targets': [module._state['link_id']]})
+        self.assertTrue(pump(5.0, lambda: manager.unit is not None))
+        self.assertEqual((module.TEXTS['invite_title'], 'Boris invites you to a platoon.'), ENV['asked'][-1][:2])
+        friend = module.FRIEND_BASE + boris.id
+        members = dict((slot, row['accountDBID']) for slot, row in manager.unit.getMembers().items())
+        self.assertEqual(friend, members[0])
+        self.assertIn(1, members.values())
+        self.assertEqual(UNIT_ROLE.CREATOR, self.players()[friend]['role'] & UNIT_ROLE.CREATOR)
+        self.assertEqual(0, self.players()[1]['role'] & UNIT_ROLE.CREATOR)
+        self.assertFalse(module.is_commander())
+        call(LobbyHeader, 'fightClick', object(), 0, 'random')
+        ready = boris.expect('platoon', lambda m: any(row['name'] == 'Anna' and row['ready']
+                                                      for row in m['platoon']['members']))
+        self.assertEqual('idle', ready['platoon']['state'])
+        slot = [slot for slot, dbid in members.items() if dbid == 1][0]
+        self.assertTrue(pump(5.0, lambda: manager.unit._readyMask & (1 << slot)))
+        self.assertEqual([], ENV['lan_room'])
+
+    def test_8_a_lost_server_closes_the_platoon_and_empties_the_friends_list(self):
+        module = addon()
+        manager = self.manager()
+        storage = module.users_storage()
+        friend = module.FRIEND_BASE + ENV['boris'].id
+        ENV['server'].close()
+        self.assertTrue(pump(10.0, lambda: manager.id == 0 and storage.getUser(friend) is None))
+        self.assertIsNone(module._state['platoon'])
+        self.assertEqual(set(), module._state['friends'])
+        self.assertFalse(module.online())
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--game', default=GAME)
+    parser.add_argument('--loadtest', default=os.path.join(GAME, '_wot_heat_ports', 'tools', 'loadtest'))
+    parser.add_argument('--fixtures', required=True)
+    parser.add_argument('--python3', default='python')
+    args, rest = parser.parse_known_args()
+    if not os.path.isdir(BUILD):
+        os.makedirs(BUILD)
+    prepare(args)
+    try:
+        unittest.main(argv=[sys.argv[0]] + rest, verbosity=2)
+    finally:
+        server = ENV.get('server')
+        if server is not None and server.process.poll() is None:
+            server.close()
+        found = ENV['addon']._state['channel']
+        if found is not None:
+            found.stop()
+
+
+if __name__ == '__main__':
+    main()

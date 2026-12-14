@@ -1,0 +1,26 @@
+tools\refresh_payload.py
+  Python 3. Builds payload\res_mods\0.9.22.0.1\scripts\client\gui\mods from addon\: compiles the add-on with a Python 2.7 (C:\Python27\python.exe, or the path given as argument) and copies engine_updates.json, then writes installed_files.txt for the installer. Run it after every change in addon\.
+  Constants (lines 7-18): folders, the Python 2.7 path and bytecode magic, FIXED_MTIME (the source time written into the .pyc, 2020-01-01, so the same source always gives the same file and the installer sees "already in place"), the add-on names, the one-line compile command.
+  compile_mod (21): copies the source to a temporary folder, sets the fixed time, compiles there (so no .pyc appears next to the source), checks the magic, writes the target only when it differs. Returns whether it wrote.
+  files_under (45): the payload's files, relative, sorted without regard to case.
+  main (53): compile, copy the settings, delete anything else from the mods folder, write installed_files.txt (CRLF) and print the list.
+
+tools\fingerprints.py
+  Python 2.7 (-B). Prints the checksum table (EXPECTED of the add-on) for the offline mod found under --client <folder that holds gui\mods\offline_lan_0922>, and how many entries differ from the add-on's table. After a launcher update: run it against <game>\_internal\servers\0.9.22\src\res\scripts\client; if entries differ, read what changed in those functions before copying the new values into the add-on.
+  targets (9): the 17 functions of the mod the add-on replaces or relies on.
+  main (30): exit code 1 when something differs.
+
+tools\run_tests.py
+  Python 3. Runs fingerprints.py and the four tests of tests\ with Python 2.7 and writes build\tests_<label>.txt. Arguments: the client scripts folder (default the installed source in <game>\_internal) and a label (default installed_source). Reads the game's files only; -B keeps Python from writing .pyc files there.
+
+tools\perf_report.py
+  Python 3. Summarises the performance lines the offline mod writes into offline-worker-python.log (bot simulation) and offline-player-python.log (the visible game) in the game folder. One log: a table. Two logs: before, after and the change in percent. --phase all also counts loading and countdown windows (default: live battle only).
+  How to compare: play a battle with the pack off (or "diagnostic_fast_paths": false), copy both logs away, play the same map and tanks with it on, then run the tool on the two worker logs and on the two player logs. The logs are rewritten at every game start.
+  PAIR, STAMP, ECHO, POSE, DISPLAY (lines 6-10): patterns for name=value fields, the time stamp, and the three bot shot delay lines.
+  STAGES (12): the stage names shown, in this order.
+  fields, first, part, percentile (16-28): small parsers; "a/b" values are average/maximum.
+  read (35): one pass over a log: PERF summary windows with their stages and lan_poll lines, the add-on's own lines, bot shot echo waits (worker), pose waits and display delays (player), replay recording cost, and the firing lane queue waits out of the worker's combat summaries (written in numbered parts, joined per time stamp; with diagnostic fast paths on the worker writes none).
+  weighted (90): average over windows weighted by their frame count.
+  summarise (104): per role: frames per second (all frames over all seconds, and the worst window), frame gap median/p95/p99 (median over the windows) and the longest gap, mod Python and engine time per frame, share of frames over 100 ms and of frames whose simulation time was capped, stage averages.
+  number, change, rows_for, extra_rows, table, option (141-201): formatting.
+  main (208): arguments, then the tables.

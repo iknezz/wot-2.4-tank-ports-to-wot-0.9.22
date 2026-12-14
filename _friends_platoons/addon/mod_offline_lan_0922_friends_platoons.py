@@ -1,0 +1,1119 @@
+import collections
+import json
+import socket
+import sys
+import threading
+import time
+
+TAG = '[Friends and Platoons] '
+MARK = '_friends_platoons_hook'
+ROLE = 'friends_platoons'
+VERSION = 1
+POLL_SECONDS = 0.25
+CONNECT_SECONDS = 3.0
+RETRY_SECONDS = 5.0
+UNSUPPORTED_RETRY_SECONDS = 60.0
+PING_SECONDS = 20.0
+CREATE_SECONDS = 6.0
+FRIEND_BASE = 7100000
+BOT_BASE = 7900000
+UNIT_BASE = 7300000
+PREBATTLE_BASE = 7500
+PLATOON_SIZE = 3
+BOOTSTRAP = 'gui.mods.offline_lan_0922.bootstrap'
+RUNTIME = 'gui.mods.offline_lan_0922.battle_runtime'
+WORKER_MODE = 'simulation_worker'
+TITLE = 'Platoon'
+TEXTS = {
+    'no_service': 'Platoons need the Friends and Platoons part on the LAN server. On the PC that hosts the server, '
+                  'run install_friends_platoons.ps1 again (it has to be run after every launcher update).',
+    'offline': 'The LAN server is not reachable yet, so the platoon could not be opened. The usual LAN room opens instead.',
+    'joined': '%(name)s joined the platoon.',
+    'declined': '%(name)s declined the platoon invitation.',
+    'kicked': '%(name)s removed you from the platoon.',
+    'not_ready': 'Not everyone is ready: %(names)s.',
+    'tier_spread': 'Platoon tanks must be within %(spread)s tier(s) of the commander: %(names)s.',
+    'queue_stopped': 'The platoon left the battle queue.',
+    'member_left': 'A platoon member left, the battle start was cancelled.',
+    'join_timeout': 'A platoon member could not connect to the LAN room, the battle start was cancelled.',
+    'start_timeout': 'The battle did not start in time, the battle start was cancelled.',
+    'battle_running': 'A battle is running on the LAN server. The platoon enters the next one.',
+    'waiting_host': 'The platoon is in the LAN room. %(name)s runs the room and starts the battle.',
+    'start_denied': 'The LAN server is not ready to start yet (%(reason)s). Trying again.',
+    'custom_lineup': 'The room uses a fixed line-up from the launcher, so platoon bots stay out of this battle.',
+    'bot_dropped': 'No tank was free for the platoon bot %(name)s in this battle.',
+    'invited': 'Invitation sent to %(names)s.',
+    'queued': 'The platoon is entering the battle.',
+    'error': 'The platoon request was refused (%(code)s).',
+    'invite_title': 'Platoon invitation',
+    'invite_text': '%(name)s invites you to a platoon.',
+    'accept': 'Accept',
+    'decline': 'Decline',
+    'search_title': 'Platoon',
+    'search_text': 'Fill the free seats with bot players picked for your tank, or invite players from the LAN server?',
+    'search': 'Search players',
+    'invite': 'Invite LAN players',
+}
+QUIET_ERRORS = ('not_ready', 'tier_spread')
+_state = {
+    'installed': False, 'channel': None, 'callback': None, 'link_id': 0, 'presence': [], 'friends': set(),
+    'platoon': None, 'unit': None, 'unit_id': 0, 'unit_mgr': None, 'slots': {}, 'model': None,
+    'pending': None, 'vehicle': None, 'joined_room': False, 'groups': [], 'groups_round': None,
+    'told': {}, 'invites': {}, 'last_ping': 0.0, 'tier_spread': 1,
+}
+
+
+def log(text):
+    try:
+        sys.stdout.write(TAG + text + '\n')
+    except Exception:
+        pass
+
+
+def _hooked(function):
+    return getattr(function, MARK, False)
+
+
+def _mark(function):
+    setattr(function, MARK, True)
+    return function
+
+
+def raw(owner, name):
+    value = owner.__dict__.get(name)
+    if value is None:
+        value = getattr(owner, name)
+    return getattr(value, '__func__', value)
+
+
+def bootstrap():
+    return sys.modules.get(BOOTSTRAP)
+
+
+def is_worker():
+    module = bootstrap()
+    return getattr(module, '_client_mode', None) == WORKER_MODE
+
+
+def session():
+    module = bootstrap()
+    found = getattr(module, '_session', None)
+    if found is None or not hasattr(found, '_rejoin_room'):
+        return None
+    return found
+
+
+def endpoint():
+    found = session()
+    config = getattr(found, '_config', None) or getattr(bootstrap(), '_config', None) or {}
+    store = getattr(found, '_postbattle_store', None)
+    key = getattr(store, 'account_key', '') or ''
+    return (str(config.get('host', '127.0.0.1')), int(config.get('port', 28782)),
+            config.get('name', 'Player'), str(key))
+
+
+def later(delay, function, *args):
+    import BigWorld
+
+    def run():
+        try:
+            function(*args)
+        except Exception as error:
+            log('delayed call failed: %r' % (error,))
+
+    return BigWorld.callback(delay, run)
+
+
+def tell(key, kind='Information', **fields):
+    text = TEXTS.get(key, key)
+    try:
+        text = text % fields
+    except Exception:
+        pass
+    try:
+        from gui import SystemMessages
+        SystemMessages.pushMessage(text, type=getattr(SystemMessages.SM_TYPE, kind))
+    except Exception:
+        log(text)
+    return text
+
+
+def tell_once(key, seconds, kind='Warning', **fields):
+    now = time.time()
+    if now - _state['told'].get(key, 0.0) < seconds:
+        return
+    _state['told'][key] = now
+    tell(key, kind, **fields)
+
+
+class Buttons(object):
+
+    def __init__(self, submit, close):
+        self._submit = submit
+        self._close = close
+
+    def getLabels(self):
+        return [{'id': 'submit', 'label': self._submit, 'focused': True},
+                {'id': 'close', 'label': self._close, 'focused': False}]
+
+
+def ask(title, text, submit, close, answer):
+    from gui import DialogsInterface
+    from gui.Scaleform.daapi.view.dialogs import SimpleDialogMeta
+    DialogsInterface.showDialog(SimpleDialogMeta(title, text, Buttons(submit, close)), answer)
+
+
+class Channel(object):
+
+    def __init__(self, address):
+        self.address = address
+        self.inbox = collections.deque()
+        self.sock = None
+        self.status = 'offline'
+        self.stopped = False
+        self.lock = threading.Lock()
+        self.hello = {}
+        self.thread = threading.Thread(target=self.run, name='friends-platoons')
+        self.thread.daemon = True
+
+    def start(self, hello):
+        self.hello = hello
+        self.thread.start()
+
+    def stop(self):
+        self.stopped = True
+        self.close()
+
+    def close(self):
+        sock = self.sock
+        self.sock = None
+        if sock is not None:
+            try:
+                sock.close()
+            except Exception:
+                pass
+
+    def send(self, message):
+        sock = self.sock
+        if sock is None or self.status != 'online':
+            return False
+        try:
+            payload = json.dumps(message, separators=(',', ':')) + '\n'
+            with self.lock:
+                sock.sendall(payload)
+            return True
+        except Exception:
+            self.close()
+            return False
+
+    def run(self):
+        while not self.stopped:
+            pause = RETRY_SECONDS
+            try:
+                pause = self.serve()
+            except Exception:
+                pass
+            self.close()
+            if self.status == 'online':
+                self.status = 'offline'
+            self.inbox.append({'type': '_closed'})
+            waited = 0.0
+            while waited < pause and not self.stopped:
+                time.sleep(0.25)
+                waited += 0.25
+
+    def serve(self):
+        sock = socket.create_connection(self.address, CONNECT_SECONDS)
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        sock.settimeout(CONNECT_SECONDS)
+        sock.sendall(json.dumps(self.hello, separators=(',', ':')) + '\n')
+        self.sock = sock
+        buffer = ''
+        first = True
+        while not self.stopped:
+            try:
+                chunk = sock.recv(65536)
+            except socket.timeout:
+                if first:
+                    return RETRY_SECONDS
+                continue
+            if not chunk:
+                return RETRY_SECONDS
+            buffer += chunk
+            while '\n' in buffer:
+                line, _, buffer = buffer.partition('\n')
+                if not line.strip():
+                    continue
+                try:
+                    message = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(message, dict):
+                    continue
+                if first:
+                    first = False
+                    if message.get('type') != 'welcome' or message.get('role') != ROLE:
+                        self.status = 'unsupported'
+                        return UNSUPPORTED_RETRY_SECONDS
+                    self.status = 'online'
+                    sock.settimeout(1.0)
+                self.inbox.append(message)
+        return RETRY_SECONDS
+
+
+def channel():
+    return _state['channel']
+
+
+def online():
+    found = channel()
+    return found is not None and found.status == 'online'
+
+
+def send(message):
+    found = channel()
+    return found is not None and found.send(message)
+
+
+def current_vehicle():
+    try:
+        from CurrentVehicle import g_currentVehicle
+        item = g_currentVehicle.item
+        if item is None:
+            return None
+        return {'name': item.descriptor.type.name, 'cd': int(item.intCD), 'inv': int(item.invID)}
+    except Exception:
+        return None
+
+
+def my_dbid():
+    try:
+        from account_helpers import getAccountDatabaseID
+        return int(getAccountDatabaseID() or 0)
+    except Exception:
+        return 0
+
+
+def vehicle_cd(name):
+    try:
+        from items import vehicles
+        nation, vehicle = vehicles.g_list.getIDsByName(str(name))
+        return vehicles.makeIntCompactDescrByID('vehicle', nation, vehicle)
+    except Exception:
+        return None
+
+
+def member_dbid(row):
+    if row.get('kind') == 'bot':
+        return BOT_BASE + int(str(row.get('key'))[1:])
+    if row.get('id') == _state['link_id']:
+        return my_dbid()
+    return FRIEND_BASE + int(row.get('id'))
+
+
+def member_key(dbid):
+    platoon = _state['platoon'] or {}
+    for row in platoon.get('members') or ():
+        if member_dbid(row) == dbid:
+            return row.get('key')
+    return None
+
+
+def in_platoon():
+    return _state['platoon'] is not None
+
+
+def is_commander():
+    platoon = _state['platoon']
+    return platoon is not None and platoon.get('commander') == _state['link_id']
+
+
+def my_row():
+    platoon = _state['platoon'] or {}
+    for row in platoon.get('members') or ():
+        if row.get('kind') == 'player' and row.get('id') == _state['link_id']:
+            return row
+    return None
+
+
+def unit_manager():
+    try:
+        import BigWorld
+        return getattr(BigWorld.player(), 'unitMgr', None)
+    except Exception:
+        return None
+
+
+def unit_class():
+    found = _state.get('unit_class')
+    if found is None:
+        from UnitBase import UnitBase
+        from ops_pack import OpsPacker
+
+        class OfflineUnit(OpsPacker, UnitBase):
+
+            def __init__(self, *args, **kwargs):
+                OpsPacker.__init__(self)
+                UnitBase.__init__(self, *args, **kwargs)
+
+        found = _state['unit_class'] = OfflineUnit
+    return found
+
+
+def unit_model(platoon):
+    rows = list(platoon.get('members') or ())
+    commander = platoon.get('commander')
+    rows.sort(key=lambda row: 0 if (row.get('kind') == 'player' and row.get('id') == commander) else 1)
+    slots = _state['slots']
+    wanted = [member_dbid(row) for row in rows]
+    for dbid in list(slots):
+        if dbid not in wanted:
+            del slots[dbid]
+    model = []
+    own = current_vehicle()
+    mine = my_dbid()
+    for index, row in enumerate(rows[:PLATOON_SIZE]):
+        dbid = wanted[index]
+        if index == 0:
+            for other in list(slots):
+                if slots[other] == 0 and other != dbid:
+                    del slots[other]
+            slots[dbid] = 0
+        elif dbid not in slots or slots[dbid] == 0:
+            free = [slot for slot in range(1, PLATOON_SIZE) if slot not in slots.values()]
+            slots[dbid] = free[0] if free else index
+        slot = slots[dbid]
+        if dbid == mine and row.get('kind') == 'player' and own is not None:
+            vehicle = (own['cd'], own['inv'])
+        else:
+            compact = vehicle_cd(row.get('vehicle')) if row.get('vehicle') else None
+            vehicle = (compact, slot + 1) if compact else None
+        model.append({'dbid': dbid, 'name': row.get('name') or '', 'slot': slot, 'commander': index == 0,
+                      'vehicle': vehicle, 'ready': bool(row.get('ready')) and index != 0})
+    return model
+
+
+def ready_mask(model):
+    mask = 0
+    for row in model:
+        if row['ready']:
+            mask |= 1 << row['slot']
+    return mask
+
+
+def add_member(unit, row):
+    from UnitBase import UNIT_ROLE
+    unit._addPlayer(row['dbid'], role=UNIT_ROLE.CREATOR if row['commander'] else UNIT_ROLE.DEFAULT,
+                    accountID=row['dbid'], nickName=row['name'], rating=0, timeJoin=int(time.time()))
+    unit._setMember(row['dbid'], row['slot'])
+    if row['vehicle'] is not None:
+        unit._setVehicle(row['dbid'], row['vehicle'][0], row['vehicle'][1])
+
+
+def build_unit(model):
+    from UnitBase import ROSTER_TYPE
+    from constants import PREBATTLE_TYPE
+    unit = unit_class()(rosterTypeID=ROSTER_TYPE.SQUAD_ROSTER, prebattleTypeID=PREBATTLE_TYPE.SQUAD,
+                        slotCount=PLATOON_SIZE)
+    for row in model:
+        add_member(unit, row)
+    unit._readyMask = ready_mask(model)
+    unit.popPackedOps()
+    return unit
+
+
+def publish_full(manager, platoon):
+    model = unit_model(platoon)
+    unit = build_unit(model)
+    _state['unit'] = unit
+    _state['model'] = model
+    _state['unit_id'] = UNIT_BASE + int(platoon.get('id'))
+    _state['unit_mgr'] = manager
+    manager.onUnitUpdate(_state['unit_id'], unit.pack(), '')
+
+
+def publish_changes(manager, platoon):
+    from UnitBase import UNIT_OP
+    unit = _state['unit']
+    old = dict((row['dbid'], row) for row in _state['model'])
+    model = unit_model(platoon)
+    new = dict((row['dbid'], row) for row in model)
+    for dbid, row in old.items():
+        fresh = new.get(dbid)
+        if fresh is None or fresh['slot'] != row['slot'] or fresh['commander'] != row['commander']:
+            if fresh is not None:
+                return False
+            unit._delMemberBySlot(row['slot'])
+            unit._removePlayer(dbid)
+    for row in model:
+        before = old.get(row['dbid'])
+        if before is None:
+            add_member(unit, row)
+        elif before['vehicle'] != row['vehicle']:
+            if row['vehicle'] is None:
+                unit._clearVehicle(row['dbid'])
+            else:
+                unit._setVehicle(row['dbid'], row['vehicle'][0], row['vehicle'][1])
+    mask = ready_mask(model)
+    if mask != unit._readyMask:
+        unit._readyMask = mask
+        unit.storeOp(UNIT_OP.READY_MASK, mask)
+    _state['model'] = model
+    ops = unit.popPackedOps()
+    if ops:
+        manager.onUnitUpdate(_state['unit_id'], '', ops)
+    return True
+
+
+def publish_unit():
+    manager = unit_manager()
+    platoon = _state['platoon']
+    if manager is None:
+        return False
+    if platoon is None:
+        _state['unit'] = None
+        _state['model'] = None
+        _state['slots'].clear()
+        if getattr(manager, 'id', 0):
+            manager.onUnitUpdate(0, '', '')
+        _state['unit_id'] = 0
+        _state['unit_mgr'] = manager
+        return True
+    same = (_state['unit'] is not None and _state['unit_mgr'] is manager
+            and _state['unit_id'] == UNIT_BASE + int(platoon.get('id'))
+            and getattr(manager, 'id', 0) == _state['unit_id'])
+    if same:
+        try:
+            if publish_changes(manager, platoon):
+                return True
+        except Exception as error:
+            log('platoon update rebuilt: %r' % (error,))
+    publish_full(manager, platoon)
+    return True
+
+
+def answer(manager, request, ok=True):
+    def reply():
+        if ok:
+            manager.onUnitCallOk(request)
+        else:
+            from UnitBase import UNIT_ERROR
+            manager.onUnitError(request, getattr(manager, 'id', 0), UNIT_ERROR.FAIL_UNIT_METHOD, '')
+
+    later(0.0, reply)
+
+
+def settle_pending(ok):
+    pending = _state['pending']
+    _state['pending'] = None
+    if pending is not None:
+        manager, request, stamp = pending
+        if manager is unit_manager():
+            if ok:
+                manager.onUnitCallOk(request)
+            else:
+                from UnitBase import UNIT_ERROR
+                manager.onUnitError(request, 0, UNIT_ERROR.FAIL_UNIT_METHOD, '')
+
+
+def send_vehicle(force=False):
+    own = current_vehicle()
+    name = own['name'] if own else ''
+    if force or name != _state['vehicle']:
+        if send({'type': 'vehicle', 'vehicle': name}):
+            _state['vehicle'] = name
+            return True
+    return False
+
+
+def toggle_ready():
+    row = my_row()
+    if row is None:
+        return False
+    send_vehicle(True)
+    return send({'type': 'ready', 'ready': not row.get('ready')})
+
+
+def start_battle():
+    send_vehicle(True)
+    platoon = _state['platoon'] or {}
+    if platoon.get('state') == 'queue':
+        return send({'type': 'queue', 'start': False})
+    if platoon.get('state') == 'battle':
+        return False
+    return send({'type': 'queue', 'start': True})
+
+
+def unit_command(manager, request, command, number, flag, text):
+    from UnitBase import CLIENT_UNIT_CMD as CMD
+    if command == CMD.LEAVE_UNIT:
+        if not send({'type': 'leave'}):
+            _state['platoon'] = None
+            later(0.0, publish_unit)
+        return True
+    if command == CMD.SET_UNIT_VEHICLE:
+        send_vehicle(True)
+        if flag:
+            row = my_row()
+            if row is not None and not row.get('ready') and not is_commander():
+                send({'type': 'ready', 'ready': True})
+        return True
+    if command == CMD.SET_UNIT_MEMBER_READY:
+        if not is_commander():
+            send({'type': 'ready', 'ready': bool(number)})
+        return True
+    if command == CMD.KICK_UNIT_PLAYER:
+        key = member_key(int(number))
+        return key is not None and send({'type': 'kick', 'member': key})
+    if command == CMD.START_UNIT_BATTLE:
+        return send({'type': 'queue', 'start': True})
+    if command == CMD.STOP_UNIT_BATTLE:
+        return send({'type': 'queue', 'start': False})
+    if command == CMD.GIVE_LEADERSHIP:
+        return False
+    return True
+
+
+def unit_request(manager, request, method, args):
+    if method == 'create':
+        if not online():
+            return False
+        if _state['platoon'] is not None:
+            later(0.0, publish_unit)
+            return True
+        if not send({'type': 'create'}):
+            return False
+        _state['pending'] = (manager, request, time.time())
+        return None
+    if method == 'join':
+        if not send({'type': 'accept', 'platoon': int(args[0]) - UNIT_BASE}):
+            return False
+        _state['pending'] = (manager, request, time.time())
+        return None
+    if method == 'doCmd':
+        return unit_command(manager, request, args[1], args[2] if len(args) > 2 else 0,
+                            args[3] if len(args) > 3 else 0, args[4] if len(args) > 4 else '')
+    if method == 'sendInvites':
+        targets = [int(dbid) - FRIEND_BASE for dbid in (args[1] or ()) if FRIEND_BASE < int(dbid) < BOT_BASE]
+        return bool(targets) and send({'type': 'invite', 'targets': targets})
+    return True
+
+
+def hook_unit_manager():
+    from ClientUnitMgr import ClientUnitMgr
+    if _hooked(raw(ClientUnitMgr, '_callAPI')):
+        return
+
+    def call_api(self, methodName, *args):
+        self._ClientUnitMgr__requestID += 1
+        request = self._ClientUnitMgr__requestID
+        handled = False
+        log('platoon request %s %r' % (methodName, args))
+        try:
+            handled = unit_request(self, request, methodName, args)
+        except Exception as error:
+            log('platoon request %s failed: %r' % (methodName, error))
+        if handled is not None:
+            answer(self, request, bool(handled))
+        return request
+
+    ClientUnitMgr._callAPI = _mark(call_api)
+
+
+def users_storage():
+    from messenger.storage import storage_getter
+
+    class Holder(object):
+
+        @storage_getter('users')
+        def users(self):
+            return None
+
+    return Holder().users
+
+
+def apply_presence(rows):
+    _state['presence'] = rows
+    from messenger.m_constants import USER_TAG, GAME_ONLINE_STATUS
+    from messenger.proto.entities import SharedUserEntity
+    from messenger.proto.events import g_messengerEvents
+    storage = users_storage()
+    if storage is None:
+        return False
+    mine = _state['link_id']
+    wanted = dict((FRIEND_BASE + int(row['id']), row) for row in rows if row.get('id') != mine)
+    contacts = getattr(storage, '_UsersStorage__contacts', None)
+    for dbid in list(_state['friends']):
+        if dbid not in wanted and contacts is not None:
+            contacts.pop(dbid, None)
+    for dbid, row in wanted.items():
+        name = row.get('name') or ''
+        if isinstance(name, unicode):
+            name = name.encode('utf-8')
+        user = storage.getUser(dbid)
+        if user is None:
+            storage.addUser(SharedUserEntity(dbid, name=name, tags=set((USER_TAG.FRIEND, USER_TAG.SUB_TO)),
+                                             gos=GAME_ONLINE_STATUS.ONLINE))
+        else:
+            user.update(name=name, gos=GAME_ONLINE_STATUS.ONLINE)
+    _state['friends'] = set(wanted)
+    g_messengerEvents.users.onUsersListReceived(set((USER_TAG.FRIEND,)))
+    return True
+
+
+class Contacts(object):
+
+    def isGroupSupported(self):
+        return False
+
+    def isNoteSupported(self):
+        return False
+
+    def isBidiFriendshipSupported(self):
+        return False
+
+    def __getattr__(self, name):
+        def refuse(*args, **kwargs):
+            return False
+
+        return refuse
+
+
+def hook_contacts():
+    from messenger.proto.migration.plugin import MigrationPlugin
+    from messenger.gui.Scaleform.view.lobby.ContactsListPopover import ContactsListPopover
+    if not _hooked(raw(MigrationPlugin, 'isConnected')):
+        stock_connected = raw(MigrationPlugin, 'isConnected')
+        stock_contacts = MigrationPlugin.__dict__['contacts']
+
+        def isConnected(self):
+            if online():
+                return True
+            try:
+                return stock_connected(self)
+            except Exception:
+                return False
+
+        def contacts(self):
+            found = None
+            try:
+                found = stock_contacts.fget(self)
+            except Exception:
+                pass
+            if found is None and online():
+                found = _state.setdefault('contacts', Contacts())
+            return found
+
+        MigrationPlugin.isConnected = _mark(isConnected)
+        MigrationPlugin.contacts = property(contacts)
+    if not _hooked(raw(ContactsListPopover, '_populate')):
+        stock_populate = raw(ContactsListPopover, '_populate')
+
+        def _populate(self):
+            try:
+                stock_populate(self)
+            finally:
+                if online():
+                    try:
+                        self.as_hideWaitingS()
+                    except Exception as error:
+                        log('contacts list: %r' % (error,))
+
+        ContactsListPopover._populate = _mark(_populate)
+
+
+def open_platoon(action_name=None):
+    from gui.prb_control.entities.base.ctx import PrbAction
+    from gui.prb_control.settings import PREBATTLE_ACTION_NAME
+    from gui.prb_control.dispatcher import g_prbLoader
+    dispatcher = g_prbLoader.getDispatcher()
+    if dispatcher is None:
+        return False
+    name = action_name or PREBATTLE_ACTION_NAME.SQUAD
+
+    def done(result):
+        log('create platoon: action %s answered %r' % (name, result))
+
+    waiting = dispatcher.doSelectAction(PrbAction(name))
+    if callable(waiting):
+        waiting(done)
+    else:
+        done(waiting)
+    return True
+
+
+def platoon_ready():
+    found = channel()
+    if found is None or found.status == 'offline':
+        tell_once('offline', 10.0)
+        return False
+    if found.status == 'unsupported':
+        tell_once('no_service', 10.0)
+        return False
+    return True
+
+
+def hook_header():
+    from gui.Scaleform.daapi.view.lobby.header.LobbyHeader import LobbyHeader
+    from gui.Scaleform.daapi.view.lobby.header.SquadTypeSelectPopover import SquadTypeSelectPopover
+    previous_show = raw(LobbyHeader, 'showSquad')
+    if not _hooked(previous_show):
+        def showSquad(self):
+            log('create platoon pressed, link %s' % getattr(channel(), 'status', None))
+            try:
+                if platoon_ready() and open_platoon():
+                    return None
+            except Exception as error:
+                log('create platoon fell back to the LAN room: %r' % (error,))
+            return previous_show(self)
+
+        LobbyHeader.showSquad = _mark(showSquad)
+    previous_select = raw(SquadTypeSelectPopover, 'selectFight')
+    if not _hooked(previous_select):
+        def selectFight(self, actionName):
+            try:
+                if platoon_ready() and open_platoon(actionName):
+                    return None
+            except Exception as error:
+                log('create platoon fell back to the LAN room: %r' % (error,))
+            return previous_select(self, actionName)
+
+        SquadTypeSelectPopover.selectFight = _mark(selectFight)
+    previous_fight = raw(LobbyHeader, 'fightClick')
+    if not _hooked(previous_fight):
+        def fightClick(self, mapID, actionName):
+            try:
+                if in_platoon() and online():
+                    if is_commander():
+                        start_battle()
+                    else:
+                        toggle_ready()
+                    return None
+            except Exception as error:
+                log('platoon battle button fell back: %r' % (error,))
+            return previous_fight(self, mapID, actionName)
+
+        LobbyHeader.fightClick = _mark(fightClick)
+
+
+def hook_squad_view():
+    from gui.Scaleform.daapi.view.lobby.prb_windows.squad_view import SquadView
+    previous_invite = raw(SquadView, 'inviteFriendRequest')
+    if not _hooked(previous_invite):
+        def inviteFriendRequest(self):
+            try:
+                platoon = _state['platoon']
+                if platoon is not None and is_commander() and online():
+                    free = PLATOON_SIZE - len(platoon.get('members') or ())
+                    others = [row for row in _state['presence'] if row.get('id') != _state['link_id']]
+                    if free > 0 and not others:
+                        send_vehicle(True)
+                        send({'type': 'fill'})
+                        return None
+                    if free > 0:
+                        def chosen(search):
+                            if search:
+                                send_vehicle(True)
+                                send({'type': 'fill'})
+                            else:
+                                previous_invite(self)
+
+                        ask(TEXTS['search_title'], TEXTS['search_text'], TEXTS['search'], TEXTS['invite'], chosen)
+                        return None
+            except Exception as error:
+                log('search players fell back to the invitation window: %r' % (error,))
+            return previous_invite(self)
+
+        SquadView.inviteFriendRequest = _mark(inviteFriendRequest)
+    previous_ready = raw(SquadView, 'toggleReadyStateRequest')
+    if not _hooked(previous_ready):
+        def toggleReadyStateRequest(self):
+            try:
+                if in_platoon() and online():
+                    if is_commander():
+                        start_battle()
+                    else:
+                        toggle_ready()
+                    return None
+            except Exception as error:
+                log('platoon ready button fell back: %r' % (error,))
+            return previous_ready(self)
+
+        SquadView.toggleReadyStateRequest = _mark(toggleReadyStateRequest)
+
+
+def platoon_mark(runtime, state, kind):
+    groups = _state['groups']
+    start = getattr(runtime, '_start_message', None) or {}
+    ident = state.get('id')
+    name = state.get('name')
+    if not groups or start.get('round_id') != _state['groups_round']:
+        platoon = _state['platoon']
+        own = getattr(getattr(runtime, 'client', None), 'player_id', None)
+        if kind == 'player' and platoon is not None and ident is not None and ident == own:
+            return PREBATTLE_BASE + int(platoon.get('id') or 0)
+        return None
+    for index, group in enumerate(groups):
+        mark = PREBATTLE_BASE + int(group.get('platoon') or index + 1)
+        if kind == 'player':
+            if ident in (group.get('player_ids') or ()) or (ident is None and name in (group.get('players') or ())):
+                return mark
+        elif ident in (group.get('bot_ids') or ()) or (ident is None and name in (group.get('bots') or ())):
+            return mark
+    return 0
+
+
+def hook_runtime():
+    module = sys.modules.get(RUNTIME)
+    if module is None and not _state['told'].get('runtime_import'):
+        _state['told']['runtime_import'] = time.time()
+        try:
+            module = __import__(RUNTIME, fromlist=['BattleRuntime'])
+            log('battle runtime loaded ahead of the first battle for the platoon marks')
+        except Exception as error:
+            log('battle runtime not loaded ahead of the first battle: %r' % (error,))
+    runtime = getattr(module, 'BattleRuntime', None)
+    if runtime is None or '_lan_prebattle_id' not in runtime.__dict__:
+        return False
+    previous = raw(runtime, '_lan_prebattle_id')
+    if _hooked(previous):
+        return True
+
+    def _lan_prebattle_id(self, state, kind):
+        try:
+            found = platoon_mark(self, state, kind)
+            if found is not None:
+                return found
+        except Exception as error:
+            log('platoon marks fell back: %r' % (error,))
+        return previous(self, state, kind)
+
+    runtime._lan_prebattle_id = _mark(_lan_prebattle_id)
+    return True
+
+
+def join_room():
+    found = session()
+    if found is None:
+        return False
+    state = getattr(found, 'state', None)
+    if getattr(found, 'client', None) is not None and state in (
+            'waiting', 'connecting', 'retrying', 'awaiting_battle_start'):
+        if state == 'waiting':
+            found._publish_selected_vehicle()
+        return True
+    _state['joined_room'] = True
+    return bool(found._rejoin_room(user_requested=False))
+
+
+def leave_room():
+    found = session()
+    if found is None or not _state['joined_room']:
+        return False
+    _state['joined_room'] = False
+    if getattr(found, 'client', None) is not None and getattr(found, 'state', None) in (
+            'waiting', 'connecting', 'retrying') and not getattr(found, '_picker_open', False):
+        return bool(found.leave_room())
+    return False
+
+
+def accept_invite(platoon):
+    try:
+        from constants import PREBATTLE_TYPE
+        from gui.prb_control.dispatcher import g_prbLoader
+        from gui.prb_control.entities.base.unit.ctx import JoinUnitCtx
+        dispatcher = g_prbLoader.getDispatcher()
+        if dispatcher is not None:
+            waiting = dispatcher.join(JoinUnitCtx(UNIT_BASE + int(platoon), PREBATTLE_TYPE.SQUAD))
+            if callable(waiting):
+                waiting(lambda result: log('platoon %s joined: %r' % (platoon, result)))
+            return True
+    except Exception as error:
+        log('invitation accepted without the lobby dispatcher: %r' % (error,))
+    return send({'type': 'accept', 'platoon': platoon})
+
+
+def on_welcome(message):
+    _state['link_id'] = message.get('id', 0)
+    _state['tier_spread'] = message.get('tier_spread', 1)
+    _state['vehicle'] = None
+    send_vehicle(True)
+    log('connected to the LAN server as link %s' % _state['link_id'])
+
+
+def on_presence(message):
+    apply_presence(message.get('players') or [])
+
+
+def on_platoon(message):
+    before = _state['platoon']
+    _state['platoon'] = message.get('platoon')
+    settle_pending(_state['platoon'] is not None)
+    publish_unit()
+    after = _state['platoon']
+    if after is not None and after.get('state') == 'queue' and (before or {}).get('state') != 'queue':
+        tell('queued')
+    if after is None:
+        leave_room()
+
+
+def on_invite(message):
+    platoon = message.get('platoon')
+    name = message.get('name') or ''
+
+    def chosen(accepted):
+        if accepted:
+            accept_invite(platoon)
+        else:
+            send({'type': 'decline', 'platoon': platoon})
+
+    ask(TEXTS['invite_title'], TEXTS['invite_text'] % {'name': name}, TEXTS['accept'], TEXTS['decline'], chosen)
+
+
+def on_invited(message):
+    names = message.get('names') or []
+    if names:
+        tell('invited', names=', '.join(names))
+
+
+def on_notice(message):
+    fields = dict(message)
+    code = fields.pop('code', '')
+    fields.pop('type', None)
+    if isinstance(fields.get('names'), list):
+        fields['names'] = ', '.join(fields['names'])
+    if code in TEXTS:
+        tell(code, 'Warning' if code not in ('joined', 'queue_stopped') else 'Information', **fields)
+
+
+def on_error(message):
+    if _state['pending'] is not None and message.get('request') in ('create', 'accept'):
+        settle_pending(False)
+    code = message.get('code')
+    if code not in QUIET_ERRORS:
+        tell('error', 'Warning', code=code)
+
+
+def on_join_room(message):
+    join_room()
+
+
+def on_leave_room(message):
+    leave_room()
+
+
+def on_battle_platoons(message):
+    _state['groups'] = message.get('groups') or []
+    _state['groups_round'] = message.get('round_id')
+
+
+def on_closed(message):
+    _state['link_id'] = 0
+    _state['vehicle'] = None
+    settle_pending(False)
+    if _state['platoon'] is not None:
+        _state['platoon'] = None
+        publish_unit()
+    if _state['presence']:
+        apply_presence([])
+
+
+HANDLERS = {
+    'welcome': on_welcome, 'presence': on_presence, 'platoon': on_platoon, 'invite': on_invite,
+    'invited': on_invited, 'notice': on_notice, 'error': on_error, 'join_room': on_join_room,
+    'leave_room': on_leave_room, 'battle_platoons': on_battle_platoons, '_closed': on_closed,
+}
+
+
+def drain():
+    found = channel()
+    if found is None:
+        return 0
+    count = 0
+    while found.inbox and count < 64:
+        message = found.inbox.popleft()
+        count += 1
+        handler = HANDLERS.get(message.get('type'))
+        if handler is None:
+            continue
+        try:
+            handler(message)
+        except Exception as error:
+            log('%s not handled: %r' % (message.get('type'), error))
+    return count
+
+
+def ensure_hooks():
+    for hook in (hook_unit_manager, hook_header, hook_squad_view, hook_contacts, hook_runtime):
+        try:
+            hook()
+        except Exception as error:
+            key = 'hook:' + hook.__name__
+            if key not in _state['told']:
+                _state['told'][key] = time.time()
+                log('%s not active: %r' % (hook.__name__, error))
+
+
+def ensure_channel():
+    if _state['channel'] is not None or session() is None:
+        return
+    host, port, name, key = endpoint()
+    found = Channel((host, port))
+    _state['channel'] = found
+    found.start({'type': 'hello', 'role': ROLE, 'version': VERSION, 'name': name, 'account_key': key,
+                 'vehicle': (current_vehicle() or {}).get('name', '')})
+
+
+def watch_account():
+    manager = unit_manager()
+    if manager is None or manager is _state['unit_mgr']:
+        return
+    _state['unit_mgr'] = manager
+    _state['unit'] = None
+    if _state['platoon'] is not None:
+        publish_unit()
+
+
+def tick():
+    import BigWorld
+    _state['callback'] = BigWorld.callback(POLL_SECONDS, tick)
+    try:
+        if is_worker() or session() is None:
+            return
+        ensure_channel()
+        ensure_hooks()
+        drain()
+        watch_account()
+        if online():
+            send_vehicle()
+            now = time.time()
+            if now - _state['last_ping'] > PING_SECONDS:
+                _state['last_ping'] = now
+                send({'type': 'ping'})
+            pending = _state['pending']
+            if pending is not None and now - pending[2] > CREATE_SECONDS:
+                settle_pending(False)
+    except Exception as error:
+        log('tick failed: %r' % (error,))
+
+
+def install():
+    if _state['installed']:
+        return
+    import BigWorld
+    _state['installed'] = True
+    _state['callback'] = BigWorld.callback(POLL_SECONDS, tick)
+    log('friends list and platoons for the LAN server are loaded')
+
+
+def init():
+    try:
+        install()
+    except Exception as error:
+        log('not active: %s' % error)
+
+
+def fini():
+    found = _state['channel']
+    if found is not None:
+        found.stop()

@@ -1,0 +1,926 @@
+import json
+import random
+import socket
+import sys
+import threading
+import time
+
+TAG = '[Friends and Platoons] '
+ROLE = 'friends_platoons'
+VERSION = 1
+TIER_SPREAD = 1
+TIER_MODES = {0: 'same', 1: 'minus1_plus1'}
+PLATOON_SIZE = 3
+SERVER_NAMES = ('lan_battle_server', '__main__')
+HELLO_LIMIT = 4096
+HELLO_SECONDS = 10.0
+IDLE_SECONDS = 180.0
+SEND_SECONDS = 3.0
+TICK_SECONDS = 0.25
+JOIN_REPEAT_SECONDS = 4.0
+QUEUE_SECONDS = 60.0
+START_REPEAT_SECONDS = 1.0
+WAIT_SECONDS = 120.0
+NAME_LIMIT = 32
+VEHICLE_LIMIT = 96
+ARTILLERY = 'SPG'
+BOT_CLASSES = ('heavyTank', 'mediumTank', 'lightTank', 'AT-SPG')
+SERVICE = None
+WAITER = []
+
+
+def log(text):
+    try:
+        print(TAG + text)
+    except Exception:
+        pass
+
+
+def server_module():
+    for name in SERVER_NAMES:
+        module = sys.modules.get(name)
+        if module is not None and hasattr(module, 'ClientHandler') and hasattr(module, 'BattleState'):
+            return module
+    return None
+
+
+def clean_text(value, limit):
+    if not isinstance(value, str):
+        return ''
+    return ''.join(ch for ch in value if ch.isprintable())[:limit].strip()
+
+
+def peek_hello(conn):
+    deadline = time.time() + HELLO_SECONDS
+    data = b''
+    try:
+        conn.settimeout(HELLO_SECONDS)
+        while time.time() < deadline:
+            data = conn.recv(HELLO_LIMIT, socket.MSG_PEEK)
+            if not data or b'\n' in data or len(data) >= HELLO_LIMIT:
+                break
+            time.sleep(0.02)
+    except Exception:
+        return None
+    if b'\n' not in data:
+        return None
+    line = data.split(b'\n', 1)[0]
+    try:
+        hello = json.loads(line.decode('utf-8'))
+    except Exception:
+        return None
+    if not isinstance(hello, dict) or hello.get('type') != 'hello' or hello.get('role') != ROLE:
+        return None
+    left = len(line) + 1
+    try:
+        while left > 0:
+            chunk = conn.recv(left)
+            if not chunk:
+                return None
+            left -= len(chunk)
+    except Exception:
+        return None
+    return hello
+
+
+class Link(object):
+
+    def __init__(self, link_id, conn, name, account_key):
+        self.id = link_id
+        self.conn = conn
+        self.name = name
+        self.account_key = account_key
+        self.vehicle = ''
+        self.alive = True
+        self.last_seen = time.time()
+        self.platoon = None
+        self.invites = set()
+        self.send_lock = threading.Lock()
+
+    def send(self, message):
+        if not self.alive:
+            return False
+        try:
+            payload = (json.dumps(message, separators=(',', ':')) + '\n').encode('utf-8')
+            with self.send_lock:
+                self.conn.sendall(payload)
+            return True
+        except Exception:
+            self.alive = False
+            return False
+
+
+class Platoon(object):
+
+    def __init__(self, platoon_id, commander):
+        self.id = platoon_id
+        self.commander = commander
+        self.members = [{'kind': 'player', 'id': commander}]
+        self.ready = set()
+        self.state = 'idle'
+        self.queued_at = 0.0
+        self.join_sent = {}
+        self.started_at = 0.0
+        self.last_try = 0.0
+        self.noticed = set()
+        self.team = 0
+        self.next_bot = 1
+
+    def humans(self):
+        return [row['id'] for row in self.members if row['kind'] == 'player']
+
+    def bots(self):
+        return [row for row in self.members if row['kind'] == 'bot']
+
+
+class Service(object):
+
+    def __init__(self, module):
+        self.module = module
+        self.state = None
+        self.links = {}
+        self.platoons = {}
+        self.next_link = 1
+        self.next_platoon = 1
+        self.presence_dirty = False
+        self.saved_lineup = None
+        self.saved_tier_mode = None
+        self.groups = []
+        self.groups_round = None
+        self.thread = None
+        self.boot = threading.Lock()
+        self.random = random.Random()
+        self.allowed = None
+        self.true_tiers = None
+        self.true_count = 0
+
+    def attach(self, state, threaded=True):
+        with self.boot:
+            if self.state is None:
+                self.state = state
+            if threaded and self.thread is None:
+                self.thread = threading.Thread(target=self.loop, name='friends-platoons', daemon=True)
+                self.thread.start()
+
+    def loop(self):
+        while True:
+            time.sleep(TICK_SECONDS)
+            try:
+                self.tick()
+            except Exception as error:
+                log('tick failed: %r' % (error,))
+
+    def listed(self):
+        for module in list(sys.modules.values()):
+            if hasattr(module, 'listed_levels') and hasattr(module, 'registry_folder') and hasattr(module, 'game_root'):
+                try:
+                    import os
+                    root = module.game_root(os.path.dirname(os.path.abspath(module.__file__)))
+                    folder = module.registry_folder(root) if root else None
+                    return module.listed_levels(folder) if folder else {}
+                except Exception as error:
+                    log('true tiers of ported tanks not read: %r' % (error,))
+                    return {}
+        return {}
+
+    def tiers(self):
+        table = self.module.credit_coefficients.VEHICLE_TIERS
+        if self.true_tiers is None or self.true_count != len(table):
+            merged = dict(table)
+            listed = self.listed()
+            for name in merged:
+                if name in listed and listed[name] > merged[name]:
+                    merged[name] = listed[name]
+            self.true_tiers = merged
+            self.true_count = len(table)
+        return self.true_tiers
+
+    def classes(self):
+        from gui.mods.offline_lan_0922.bot_fitting_data import CLASSES
+        return CLASSES
+
+    def tier_of(self, vehicle):
+        return self.tiers().get(vehicle) or 0
+
+    def serve(self, handler, hello):
+        conn = handler.request
+        state = handler.server.game_server.state
+        self.attach(state)
+        name = clean_text(hello.get('name'), NAME_LIMIT) or 'Player'
+        account_key = clean_text(hello.get('account_key'), 64)
+        with state.lock:
+            for other in list(self.links.values()):
+                if account_key and other.account_key == account_key:
+                    self.drop(other)
+            link = Link(self.next_link, conn, name, account_key)
+            self.next_link += 1
+            self.links[link.id] = link
+            link.vehicle = clean_text(hello.get('vehicle'), VEHICLE_LIMIT)
+            link.send({'type': 'welcome', 'role': ROLE, 'version': VERSION, 'id': link.id,
+                       'tier_spread': TIER_SPREAD, 'size': PLATOON_SIZE})
+            self.presence_dirty = True
+            self.flush()
+        log('link %d %s connected' % (link.id, link.name))
+        buffer = b''
+        try:
+            conn.settimeout(SEND_SECONDS)
+            while link.alive:
+                try:
+                    chunk = conn.recv(4096)
+                except socket.timeout:
+                    if time.time() - link.last_seen > IDLE_SECONDS:
+                        break
+                    continue
+                if not chunk:
+                    break
+                link.last_seen = time.time()
+                buffer += chunk
+                if len(buffer) > 65536:
+                    break
+                while b'\n' in buffer:
+                    line, _, buffer = buffer.partition(b'\n')
+                    if not line.strip():
+                        continue
+                    try:
+                        message = json.loads(line.decode('utf-8'))
+                    except Exception:
+                        continue
+                    if isinstance(message, dict):
+                        self.receive(link, message)
+        except Exception:
+            pass
+        finally:
+            with state.lock:
+                self.drop(link)
+                self.flush()
+            log('link %d %s left' % (link.id, link.name))
+
+    def receive(self, link, message):
+        kind = message.get('type')
+        method = getattr(self, 'on_' + kind, None) if isinstance(kind, str) and kind.isidentifier() else None
+        if method is None:
+            return False
+        with self.state.lock:
+            try:
+                method(link, message)
+            except Exception as error:
+                log('%s from %s failed: %r' % (kind, link.name, error))
+                self.error(link, kind, 'failed')
+            self.flush()
+        return True
+
+    def error(self, link, request, code):
+        link.send({'type': 'error', 'request': request, 'code': code})
+
+    def notice(self, platoon, code, once=False, **fields):
+        if once:
+            if code in platoon.noticed:
+                return
+            platoon.noticed.add(code)
+        message = dict(fields, type='notice', code=code)
+        for link_id in platoon.humans():
+            link = self.links.get(link_id)
+            if link is not None:
+                link.send(message)
+
+    def drop(self, link):
+        if self.links.get(link.id) is not link:
+            return
+        link.alive = False
+        self.leave(link)
+        del self.links[link.id]
+        self.presence_dirty = True
+        try:
+            link.conn.close()
+        except Exception:
+            pass
+
+    def room_player(self, link):
+        best = None
+        for player in self.state.players.values():
+            if not player.connected:
+                continue
+            if link.account_key and getattr(player, 'account_key', None) == link.account_key:
+                return player
+            if not link.account_key and player.name == link.name:
+                best = player
+        return best
+
+    def presence_rows(self):
+        rows = []
+        waiting = self.state.phase == 'waiting'
+        for link in sorted(self.links.values(), key=lambda item: item.id):
+            player = self.room_player(link)
+            platoon = self.platoons.get(link.platoon)
+            rows.append({
+                'id': link.id, 'name': link.name, 'vehicle': link.vehicle,
+                'tier': self.tier_of(link.vehicle), 'platoon': link.platoon or 0,
+                'commander': bool(platoon is not None and platoon.commander == link.id),
+                'busy': bool(player is not None and not waiting)})
+        return rows
+
+    def platoon_wire(self, platoon):
+        members = []
+        for row in platoon.members:
+            if row['kind'] == 'player':
+                link = self.links.get(row['id'])
+                if link is None:
+                    continue
+                members.append({
+                    'key': 'p%d' % link.id, 'kind': 'player', 'id': link.id, 'name': link.name,
+                    'vehicle': link.vehicle, 'tier': self.tier_of(link.vehicle),
+                    'ready': link.id in platoon.ready})
+            else:
+                members.append({
+                    'key': row['key'], 'kind': 'bot', 'id': 0, 'name': row['name'],
+                    'vehicle': row['vehicle'], 'tier': self.tier_of(row['vehicle']), 'ready': True})
+        return {'id': platoon.id, 'commander': platoon.commander, 'state': platoon.state,
+                'team': platoon.team, 'size': PLATOON_SIZE, 'members': members}
+
+    def publish(self, platoon):
+        wire = self.platoon_wire(platoon)
+        for link_id in platoon.humans():
+            link = self.links.get(link_id)
+            if link is not None:
+                link.send({'type': 'platoon', 'platoon': wire})
+        self.presence_dirty = True
+
+    def flush(self):
+        if not self.presence_dirty:
+            return
+        self.presence_dirty = False
+        message = {'type': 'presence', 'players': self.presence_rows()}
+        for link in list(self.links.values()):
+            link.send(message)
+
+    def create(self, link):
+        platoon = self.platoons.get(link.platoon)
+        if platoon is not None:
+            return platoon
+        platoon = Platoon(self.next_platoon, link.id)
+        self.next_platoon += 1
+        self.platoons[platoon.id] = platoon
+        link.platoon = platoon.id
+        link.invites.clear()
+        log('platoon %d created by %s' % (platoon.id, link.name))
+        return platoon
+
+    def leave(self, link):
+        platoon = self.platoons.get(link.platoon)
+        link.platoon = None
+        if platoon is None:
+            return
+        platoon.members = [row for row in platoon.members
+                           if not (row['kind'] == 'player' and row['id'] == link.id)]
+        platoon.ready.discard(link.id)
+        if link.alive:
+            link.send({'type': 'platoon', 'platoon': None})
+        humans = platoon.humans()
+        if not humans:
+            self.disband(platoon)
+            return
+        if platoon.commander == link.id:
+            platoon.commander = humans[0]
+            platoon.ready.discard(humans[0])
+        if platoon.state == 'queue':
+            self.dequeue(platoon, 'member_left')
+        self.publish(platoon)
+
+    def disband(self, platoon):
+        self.platoons.pop(platoon.id, None)
+        for other in self.links.values():
+            other.invites.discard(platoon.id)
+        self.presence_dirty = True
+        log('platoon %d closed' % platoon.id)
+
+    def dequeue(self, platoon, code=None):
+        if platoon.state != 'queue':
+            return
+        platoon.state = 'idle'
+        platoon.join_sent.clear()
+        platoon.noticed.clear()
+        if code:
+            self.notice(platoon, code)
+        for link_id in platoon.humans():
+            link = self.links.get(link_id)
+            if link is not None:
+                link.send({'type': 'leave_room'})
+
+    def pick_bots(self, vehicle, count, taken, allowed=None):
+        tiers = self.tiers()
+        classes = self.classes()
+        tier = tiers.get(vehicle)
+        if tier is None or count <= 0:
+            return []
+        own = classes.get(vehicle)
+        excluded = set(self.state.bot_excluded_vehicles)
+        if allowed is None:
+            allowed = self.allowed
+        if allowed is None:
+            rows = [{'name': name, 'tags': ()} for name in classes]
+            allowed = set(self.module._bot_lineup_allowed_names(rows))
+        pool = [name for name in classes
+                if name in tiers and name not in excluded and classes[name] in BOT_CLASSES
+                and (allowed is None or name in allowed) and abs(tiers[name] - tier) <= TIER_SPREAD]
+        wanted = own if own in BOT_CLASSES else 'mediumTank'
+        ranks = (
+            [name for name in pool if classes[name] == wanted and tiers[name] == tier],
+            [name for name in pool if classes[name] == wanted],
+            [name for name in pool if tiers[name] == tier],
+            pool)
+        picked = []
+        for rank in ranks:
+            rows = sorted(name for name in rank if name not in picked and name not in taken and name != vehicle)
+            self.random.shuffle(rows)
+            for name in rows:
+                if len(picked) >= count:
+                    return picked
+                picked.append(name)
+        if len(picked) < count:
+            spare = sorted(name for rank in ranks for name in rank)
+            while spare and len(picked) < count:
+                picked.append(self.random.choice(spare))
+        return picked
+
+    def bot_names(self, count, taken):
+        names = [name for name in getattr(self.module, 'BOT_CALLSIGNS_0922', ()) if name.lower() not in taken]
+        self.random.shuffle(names)
+        while len(names) < count:
+            names.append('Bot %d' % (len(names) + 1))
+        return names[:count]
+
+    def on_ping(self, link, message):
+        link.send({'type': 'pong'})
+
+    def on_vehicle(self, link, message):
+        vehicle = clean_text(message.get('vehicle'), VEHICLE_LIMIT)
+        if vehicle == link.vehicle:
+            return
+        link.vehicle = vehicle
+        self.presence_dirty = True
+        platoon = self.platoons.get(link.platoon)
+        if platoon is not None:
+            if platoon.state == 'idle' and link.id != platoon.commander:
+                platoon.ready.discard(link.id)
+            if platoon.state == 'idle' and link.id == platoon.commander and platoon.bots():
+                bots = platoon.bots()
+                for row, name in zip(bots, self.pick_bots(vehicle, len(bots), set())):
+                    row['vehicle'] = name
+            self.publish(platoon)
+
+    def on_create(self, link, message):
+        platoon = self.create(link)
+        self.publish(platoon)
+
+    def on_invite(self, link, message):
+        targets = message.get('targets')
+        if not isinstance(targets, list) or len(targets) > 32:
+            return self.error(link, 'invite', 'bad_request')
+        platoon = self.create(link)
+        if platoon.commander != link.id:
+            return self.error(link, 'invite', 'commander_only')
+        if platoon.state != 'idle':
+            return self.error(link, 'invite', 'busy')
+        sent = []
+        for target_id in targets:
+            target = self.links.get(target_id) if isinstance(target_id, int) else None
+            if target is None or target is link or target.platoon == platoon.id:
+                continue
+            target.invites.add(platoon.id)
+            target.send({'type': 'invite', 'platoon': platoon.id, 'from': link.id, 'name': link.name,
+                         'vehicle': link.vehicle})
+            sent.append(target.name)
+        link.send({'type': 'invited', 'names': sent})
+        self.publish(platoon)
+
+    def on_accept(self, link, message):
+        platoon = self.platoons.get(message.get('platoon'))
+        if platoon is None or platoon.id not in link.invites:
+            return self.error(link, 'accept', 'invite_gone')
+        if platoon.state != 'idle':
+            return self.error(link, 'accept', 'busy')
+        if len(platoon.humans()) >= PLATOON_SIZE:
+            return self.error(link, 'accept', 'full')
+        if link.platoon is not None:
+            self.leave(link)
+        while len(platoon.members) >= PLATOON_SIZE and platoon.bots():
+            platoon.members.remove(platoon.bots()[-1])
+        link.invites.discard(platoon.id)
+        link.platoon = platoon.id
+        platoon.members.append({'kind': 'player', 'id': link.id})
+        self.notice(platoon, 'joined', name=link.name)
+        self.publish(platoon)
+
+    def on_decline(self, link, message):
+        platoon = self.platoons.get(message.get('platoon'))
+        link.invites.discard(message.get('platoon'))
+        if platoon is None:
+            return
+        commander = self.links.get(platoon.commander)
+        if commander is not None:
+            commander.send({'type': 'notice', 'code': 'declined', 'name': link.name})
+
+    def on_leave(self, link, message):
+        self.leave(link)
+
+    def on_kick(self, link, message):
+        platoon = self.platoons.get(link.platoon)
+        if platoon is None or platoon.commander != link.id:
+            return self.error(link, 'kick', 'commander_only')
+        if platoon.state != 'idle':
+            return self.error(link, 'kick', 'busy')
+        key = message.get('member')
+        for row in list(platoon.members):
+            if row['kind'] == 'bot' and row['key'] == key:
+                platoon.members.remove(row)
+                self.publish(platoon)
+                return
+            if row['kind'] == 'player' and 'p%d' % row['id'] == key and row['id'] != link.id:
+                target = self.links.get(row['id'])
+                if target is not None:
+                    target.send({'type': 'notice', 'code': 'kicked', 'name': link.name})
+                    self.leave(target)
+                return
+        self.error(link, 'kick', 'not_found')
+
+    def on_ready(self, link, message):
+        platoon = self.platoons.get(link.platoon)
+        if platoon is None:
+            return self.error(link, 'ready', 'no_platoon')
+        if platoon.state != 'idle':
+            return self.error(link, 'ready', 'busy')
+        if message.get('ready'):
+            if self.tier_of(link.vehicle) <= 0:
+                return self.error(link, 'ready', 'vehicle')
+            platoon.ready.add(link.id)
+        else:
+            platoon.ready.discard(link.id)
+        self.publish(platoon)
+
+    def on_fill(self, link, message):
+        platoon = self.platoons.get(link.platoon) or self.create(link)
+        if platoon.commander != link.id:
+            return self.error(link, 'fill', 'commander_only')
+        if platoon.state != 'idle':
+            return self.error(link, 'fill', 'busy')
+        free = PLATOON_SIZE - len(platoon.members)
+        if free <= 0:
+            return self.error(link, 'fill', 'full')
+        taken = set(row['vehicle'] for row in platoon.bots())
+        vehicles = self.pick_bots(link.vehicle, free, taken)
+        if not vehicles:
+            return self.error(link, 'fill', 'no_vehicle')
+        used = set(row['name'].lower() for row in platoon.bots())
+        used.update(other.name.lower() for other in self.links.values())
+        names = self.bot_names(len(vehicles), used)
+        for name, vehicle in zip(names, vehicles):
+            platoon.members.append({'kind': 'bot', 'key': 'b%d' % platoon.next_bot, 'name': name, 'vehicle': vehicle})
+            platoon.next_bot += 1
+        self.publish(platoon)
+
+    def on_clear_bots(self, link, message):
+        platoon = self.platoons.get(link.platoon)
+        if platoon is None or platoon.commander != link.id or platoon.state != 'idle':
+            return self.error(link, 'clear_bots', 'commander_only')
+        platoon.members = [row for row in platoon.members if row['kind'] != 'bot']
+        self.publish(platoon)
+
+    def on_queue(self, link, message):
+        platoon = self.platoons.get(link.platoon)
+        if platoon is None or platoon.commander != link.id:
+            return self.error(link, 'queue', 'commander_only')
+        if not message.get('start'):
+            if platoon.state == 'queue':
+                self.dequeue(platoon, 'queue_stopped')
+                self.publish(platoon)
+            return
+        if platoon.state != 'idle':
+            return self.error(link, 'queue', 'busy')
+        if self.tier_of(link.vehicle) <= 0:
+            return self.error(link, 'queue', 'vehicle')
+        waiting = [self.links[link_id].name for link_id in platoon.humans()
+                   if link_id != link.id and link_id not in platoon.ready and link_id in self.links]
+        if waiting:
+            link.send({'type': 'notice', 'code': 'not_ready', 'names': waiting})
+            return self.error(link, 'queue', 'not_ready')
+        spread = [self.links[link_id].name for link_id in platoon.humans()
+                  if link_id in self.links
+                  and abs(self.tier_of(self.links[link_id].vehicle) - self.tier_of(link.vehicle)) > TIER_SPREAD]
+        if spread:
+            link.send({'type': 'notice', 'code': 'tier_spread', 'names': spread, 'spread': TIER_SPREAD})
+            return self.error(link, 'queue', 'tier_spread')
+        platoon.state = 'queue'
+        platoon.queued_at = time.time()
+        platoon.started_at = 0.0
+        platoon.last_try = 0.0
+        platoon.join_sent.clear()
+        platoon.noticed.clear()
+        self.publish(platoon)
+        log('platoon %d queued by %s' % (platoon.id, link.name))
+
+    def complete(self, platoon):
+        players = []
+        for link_id in platoon.humans():
+            link = self.links.get(link_id)
+            player = self.room_player(link) if link is not None else None
+            if player is None:
+                return None
+            players.append(player)
+        return players
+
+    def restore(self):
+        state = self.state
+        if self.saved_lineup is not None:
+            state.bot_lineup = self.saved_lineup
+            self.saved_lineup = None
+            state.state_revision += 1
+        if self.saved_tier_mode is not None:
+            state.bot_tier_mode = self.saved_tier_mode
+            self.saved_tier_mode = None
+            state.state_revision += 1
+        state.friends_platoons_names = {}
+
+    def tick(self):
+        state = self.state
+        if state is None:
+            return
+        launch = None
+        with state.lock:
+            now = time.time()
+            for link in list(self.links.values()):
+                if not link.alive or now - link.last_seen > IDLE_SECONDS:
+                    self.drop(link)
+            if state.phase == 'waiting':
+                launch = self.tick_waiting(now)
+            else:
+                for platoon in self.platoons.values():
+                    if platoon.state == 'queue':
+                        platoon.queued_at = now
+                        self.notice(platoon, 'battle_running', once=True)
+            self.flush()
+        if launch is not None:
+            state.broadcast_loading_transition(launch)
+
+    def tick_waiting(self, now):
+        state = self.state
+        if self.saved_lineup is not None or self.saved_tier_mode is not None:
+            self.restore()
+        ended = [platoon for platoon in self.platoons.values() if platoon.state == 'battle']
+        for platoon in ended:
+            platoon.state = 'idle'
+            platoon.ready.clear()
+            platoon.noticed.clear()
+            self.publish(platoon)
+        queued = sorted((platoon for platoon in self.platoons.values() if platoon.state == 'queue'),
+                        key=lambda item: item.queued_at)
+        if ended:
+            self.groups = []
+            self.presence_dirty = True
+        ready = []
+        pending = False
+        for platoon in queued:
+            for link_id in platoon.humans():
+                link = self.links.get(link_id)
+                if link is None or self.room_player(link) is not None:
+                    continue
+                if now - platoon.join_sent.get(link_id, 0.0) >= JOIN_REPEAT_SECONDS:
+                    platoon.join_sent[link_id] = now
+                    link.send({'type': 'join_room', 'platoon': platoon.id})
+            if self.complete(platoon) is None:
+                if now - platoon.queued_at > QUEUE_SECONDS:
+                    self.dequeue(platoon, 'join_timeout')
+                    self.publish(platoon)
+                else:
+                    pending = True
+                continue
+            if not platoon.started_at:
+                platoon.started_at = now
+            ready.append(platoon)
+        if not ready or pending:
+            return None
+        inside = set()
+        for platoon in ready:
+            inside.update(player.player_id for player in self.complete(platoon))
+        outsiders = [player for player in state.players.values()
+                     if player.connected and player.player_id not in inside]
+        if outsiders:
+            host = state.players.get(state.host_player_id)
+            for platoon in ready:
+                self.notice(platoon, 'waiting_host', once=True, name=getattr(host, 'name', ''))
+                if now - platoon.started_at > WAIT_SECONDS:
+                    self.dequeue(platoon, 'start_timeout')
+                    self.publish(platoon)
+            return None
+        lead = ready[0]
+        if now - lead.last_try < START_REPEAT_SECONDS:
+            return None
+        lead.last_try = now
+        leader = self.room_player(self.links[lead.commander])
+        old_host = state.host_player_id
+        old_mode = state.bot_tier_mode
+        state.host_player_id = leader.player_id
+        if not state.lineup_locked:
+            state.bot_tier_mode = TIER_MODES.get(TIER_SPREAD, 'minus1_plus1')
+        random_map = getattr(self.module, 'DEFAULT_MAP', None)
+        start, error = state.request_start(leader.player_id, random_map, None, 'regular', False)
+        if start is None and error == 'invalid_map':
+            start, error = state.request_start(leader.player_id, None, None, 'regular', False)
+        if start is None:
+            state.host_player_id = old_host if old_host in state.players else leader.player_id
+            state.bot_tier_mode = old_mode
+            for platoon in ready:
+                self.notice(platoon, 'start_denied', once=True, reason=error)
+                if now - platoon.started_at > QUEUE_SECONDS:
+                    self.dequeue(platoon, 'start_timeout')
+                    self.publish(platoon)
+            log('platoon start refused: %s' % error)
+            return None
+        if self.saved_tier_mode is None and old_mode != state.bot_tier_mode:
+            self.saved_tier_mode = old_mode
+        log('platoon battle round=%s map=%s platoons=%d' % (start.get('round_id'), start.get('map'), len(ready)))
+        return start
+
+    def before_start(self, state):
+        if state is not self.state or state.phase != 'waiting':
+            return None
+        entries = []
+        for platoon in sorted(self.platoons.values(), key=lambda item: item.queued_at):
+            if platoon.state != 'queue':
+                continue
+            players = self.complete(platoon)
+            if players:
+                entries.append((platoon, players))
+        if not entries:
+            return None
+        token = {'lineup': list(state.bot_lineup), 'groups': [], 'saved': self.saved_lineup is None}
+        host_catalog = state.vehicle_catalogs.get(state.host_player_id) or ()
+        allowed = set(self.module._bot_lineup_allowed_names(host_catalog)) - set(state.bot_excluded_vehicles)
+        if host_catalog:
+            self.allowed = set(allowed)
+        rows = dict(((row['team'], row['slot']), dict(row)) for row in state.bot_lineup)
+        names = {}
+        load = {1: 0, 2: 0}
+        for platoon, players in entries:
+            commander = self.room_player(self.links[platoon.commander])
+            asked = state._requested_team_for_player(commander)
+            team = asked if asked in (1, 2) and load[asked] == 0 else min((1, 2), key=lambda side: (load[side], side))
+            load[team] += 1
+            platoon.team = team
+            for player in players:
+                state.select_team(player.player_id, team)
+            group = {'platoon': platoon.id, 'team': team,
+                     'players': [player.name for player in players],
+                     'player_ids': [player.player_id for player in players],
+                     'bots': [], 'slots': []}
+            bots = platoon.bots()
+            if bots and state.lineup_locked:
+                self.notice(platoon, 'custom_lineup', once=True)
+                bots = []
+            humans = set(player.slot for player in state.players.values()
+                         if player.connected and player.team == team)
+            free = [slot for slot in reversed(list(state._team_slots(team)))
+                    if slot not in humans and (team, slot) not in names]
+            taken = set()
+            for row in bots:
+                vehicle = row['vehicle']
+                if vehicle not in allowed:
+                    again = self.pick_bots(commander.vehicle, 1, taken, allowed)
+                    vehicle = again[0] if again and again[0] in allowed else None
+                if vehicle is None or not free:
+                    self.notice(platoon, 'bot_dropped', name=row['name'])
+                    continue
+                slot = free.pop(0)
+                taken.add(vehicle)
+                rows[(team, slot)] = dict(rows.get((team, slot)) or {'team': team, 'slot': slot}, vehicle=vehicle)
+                names[(team, slot)] = row['name']
+                group['bots'].append(row['name'])
+                group['slots'].append(slot)
+            token['groups'].append(group)
+        if names:
+            if self.saved_lineup is None:
+                self.saved_lineup = token['lineup']
+            state.bot_lineup = sorted(rows.values(), key=lambda item: (item['team'], item['slot']))
+        state.friends_platoons_names = names
+        token['entries'] = entries
+        return token
+
+    def after_start(self, state, token, result):
+        if token is None:
+            return
+        start = result[0] if isinstance(result, tuple) else None
+        if start is None:
+            state.bot_lineup = token['lineup']
+            if token['saved']:
+                self.saved_lineup = None
+            state.friends_platoons_names = {}
+            return
+        roster = dict(((row['team'], row['slot']), row) for row in state.bot_roster)
+        groups = []
+        for group in token['groups']:
+            ids = [roster[(group['team'], slot)]['id'] for slot in group['slots'] if (group['team'], slot) in roster]
+            groups.append({'platoon': group['platoon'], 'team': group['team'], 'players': group['players'],
+                           'player_ids': group['player_ids'], 'bots': group['bots'], 'bot_ids': ids})
+        self.groups = groups
+        self.groups_round = start.get('round_id')
+        message = {'type': 'battle_platoons', 'round_id': self.groups_round, 'groups': groups}
+        for link in list(self.links.values()):
+            link.send(message)
+        for platoon, players in token['entries']:
+            platoon.state = 'battle'
+            platoon.ready.clear()
+            platoon.join_sent.clear()
+            self.publish(platoon)
+        self.flush()
+
+    def rename(self, state, roster):
+        names = getattr(state, 'friends_platoons_names', None)
+        if not names:
+            return roster
+        spares = [row['name'] for row in roster if (row['team'], row['slot']) in names]
+        for row in roster:
+            key = (row['team'], row['slot'])
+            if key in names:
+                row['name'] = names[key]
+        taken = set(name.lower() for name in names.values())
+        for row in roster:
+            if (row['team'], row['slot']) not in names and row['name'].lower() in taken and spares:
+                row['name'] = spares.pop()
+        return roster
+
+
+def patch(module):
+    global SERVICE
+    handler = module.ClientHandler
+    battle = module.BattleState
+    running = getattr(handler.handle, 'friends_platoons', None)
+    if running:
+        if isinstance(running, Service) or type(running).__name__ == 'Service':
+            SERVICE = running
+        return True
+    service = Service(module)
+    SERVICE = service
+    stock_handle = handler.handle
+    stock_start = battle.request_start
+    stock_roster = battle._new_bot_roster
+
+    def handle(self):
+        hello = peek_hello(self.request)
+        if hello is None:
+            return stock_handle(self)
+        try:
+            service.serve(self, hello)
+        except Exception as error:
+            log('control connection failed: %r' % (error,))
+
+    def request_start(self, *args, **kwargs):
+        with self.lock:
+            token = None
+            try:
+                token = service.before_start(self)
+            except Exception as error:
+                log('platoon line-up failed: %r' % (error,))
+            result = stock_start(self, *args, **kwargs)
+            try:
+                service.after_start(self, token, result)
+            except Exception as error:
+                log('platoon start report failed: %r' % (error,))
+            return result
+
+    def _new_bot_roster(self, *args, **kwargs):
+        roster = stock_roster(self, *args, **kwargs)
+        try:
+            return service.rename(self, roster)
+        except Exception as error:
+            log('platoon bot names failed: %r' % (error,))
+            return roster
+
+    handle.friends_platoons = service
+    handler.handle = handle
+    battle.request_start = request_start
+    battle._new_bot_roster = _new_bot_roster
+    log('service ready: friends list and platoons on the LAN port (tier spread %d)' % TIER_SPREAD)
+    return True
+
+
+def wait_for_server():
+    for _ in range(600):
+        module = server_module()
+        if module is not None:
+            try:
+                patch(module)
+            except Exception as error:
+                log('service not installed: %r' % (error,))
+            return
+        time.sleep(0.2)
+    log('service not installed: the LAN server classes never appeared')
+
+
+def install():
+    module = server_module()
+    if module is not None:
+        return patch(module)
+    if not WAITER:
+        thread = threading.Thread(target=wait_for_server, name='friends-platoons-install', daemon=True)
+        WAITER.append(thread)
+        thread.start()
+    return False

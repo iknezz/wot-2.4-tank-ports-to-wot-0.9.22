@@ -1,0 +1,3 @@
+scripts/client/gui/mods/engine_updates.json
+scripts/client/gui/mods/mod_offline_lan_0922_engine_updates.pyc
+scripts/client/gui/mods/mod_offline_lan_0922_reward_slots.pyc

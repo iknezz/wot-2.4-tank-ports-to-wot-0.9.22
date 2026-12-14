@@ -1,0 +1,7 @@
+{
+    "diagnostic_fast_paths": true,
+    "engine_query_fast_ray": true,
+    "far_bot_planning": "off",
+    "shot_lane_pairs": 16,
+    "worker_priority": false
+}

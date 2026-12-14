@@ -1,0 +1,42 @@
+All Paints and Camos pack: what the files do
+============================================
+
+install_paints_and_camos_ports.ps1 / remove_paints_and_camos_ports.ps1
+  Call ported_mods_engine.ps1 with -Action install / remove, -ModId paints_and_camos_ports, -ModRoot (this folder) and -GameDir (default: the folder above). The same lines as the other packs' wrappers.
+
+ported_mods_engine.ps1
+  The installer all the packs share, byte for byte the copy of _wot_heat_ports (SHA-1 0d376b5c0b7536ef91156ce06d5a23f00a5fffc9). Not changed for this pack.
+  What it does with a file two packs bring (function Get-Kind): it merges the vehicles' list.xml, the vehicle components\*.xml, tree-shared.xml, <nation>-tree.xml, text\lc_messages\*.mo and the gui\flash\atlases files; every other file is copied whole and the pack installed last wins. scripts\item_defs\customization\*\list.xml is in the second group. That is why this pack ships no list.xml and adds its items through an add-on (addon\docstrings.txt).
+  It refuses to install a pack while allinone_tank_ports is installed, and the other way round. For this pack to sit beside the All in One pack, either the All in One payload takes this pack's files in at a rebuild, or the engine's guard gets an exception for this mod id in every bundle's copy. Neither was done.
+
+server\ported_bot_plans.py, server\docstrings.txt
+  The LAN server module of the tank packs, the same file as theirs; the engine expects it in every pack. This pack adds nothing to it.
+
+installed_files.txt
+  Written by tools\refresh_payload.py: every file under payload\res_mods\0.9.22.0.1, one a line.
+
+addon\docstrings.txt, tools\docstrings.txt
+  The notes of the add-on and of the build and check tools.
+
+Checks and their results (14 December 2026, payload of 2,645 files)
+-------------------------------------------------------------------
+  tools\loadtest\check_items.py on the stock game alone (build\check_items_standalone.txt):
+    before: 93 paints, 338 camouflages, 10 nations
+    add-on: 997 paints and 2064 camouflages added to the Exterior screen
+    after: 1090 paints (+997), 2402 camouflages (+2064)
+    paints: 997 new items checked; they fit 1 to 142 of the 142 sample vehicles
+    camouflages: 2064 new items checked; they fit 1 to 142 of the 142 sample vehicles
+    offline mod price loop: 4402 items priced, 3061 of this pack's 3061 on sale ({'gold': 20}, {'gold': 50})
+    a second read is refused; bootstrap._selected_vehicle is wrapped once and passes its call on
+    RESULT: every new paint and camouflage loads, is priced and can be put on a tank
+  The same on top of the game's res_mods with the tank packs installed (build\check_items_with_packs.txt):
+    before: 93 paints, 356 camouflages, 12 nations (with italy, intunion)
+    add-on: 1005 paints and 2091 camouflages added
+    after: 1098 paints, 2447 camouflages; 220 sample vehicles; 4448 items priced, 3096 of 3096 on sale
+    RESULT: every new paint and camouflage loads, is priced and can be put on a tank
+  tools\loadtest\check_load.py on the payload: "RESULT: every definition loads" (it reads the lists, so it does not see the add-on's items).
+  tools\loadtest\check_textures.py on the payload: "RESULT: every texture is there and readable" (it follows tank models; the payload has none, so this says little).
+  All 1,634 textures have a DXT1/DXT5 header (check_items reads every one); 78 of them, the 11 converted and 8 joined ones among them, were decoded to pictures without error.
+  The engine was run against an empty test folder outside the game (a folder with a dummy WorldOfTanks.exe): install put 2645 files, remove deleted 2645 and left nothing.
+  Files also present in the game's res_mods from other packs: 2 (vehicles\italy\Camouflage\Ariete_Summer.dds, Italian_Winter_2.dds), both byte for byte the same.
+  Not done: the game was not started. How the items look in the Exterior screen and on a tank is not checked.

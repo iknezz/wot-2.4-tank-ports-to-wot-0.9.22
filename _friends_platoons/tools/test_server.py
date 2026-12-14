@@ -1,0 +1,501 @@
+import argparse
+import importlib.util
+import json
+import os
+import socket
+import sys
+import threading
+import time
+import unittest
+
+sys.dont_write_bytecode = True
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BUNDLE = os.path.dirname(HERE)
+GAME = os.path.dirname(BUNDLE)
+DEFAULT_SERVER = os.path.join(GAME, '_internal', 'servers', '0.9.22', 'server')
+ENV = {}
+MEDIUM = 'mediumTank'
+
+
+def load_plans():
+    path = os.path.join(BUNDLE, 'server', 'ported_bot_plans.py')
+    spec = importlib.util.spec_from_file_location('friends_platoons_bot_plans', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def prepare(server_root, fixtures):
+    sys.path.insert(0, fixtures)
+    sys.path.insert(0, server_root)
+    plans = load_plans()
+    count = plans.extensions()
+    extension = plans.EXTENSIONS.get('ported_ext_friends_platoons')
+    ENV['deferred'] = extension is not None and extension.SERVICE is None and bool(extension.WAITER)
+    import lan_battle_server as server
+    deadline = time.time() + 10.0
+    while extension.SERVICE is None and time.time() < deadline:
+        time.sleep(0.05)
+    import bot_tactics_fixture
+    import effective_params_fixture
+    from gui.mods.offline_lan_0922.bot_fitting_data import CLASSES
+    ENV.update(plans=plans, count=count, extension=extension, server=server, tactics=bot_tactics_fixture,
+               params=effective_params_fixture.effective_params, classes=CLASSES,
+               tiers=server.credit_coefficients.VEHICLE_TIERS)
+
+
+def vehicle_of(tier, tag=MEDIUM):
+    names = sorted(name for name, value in ENV['classes'].items()
+                   if value == tag and ENV['tiers'].get(name) == tier)
+    return names[0]
+
+
+class Peer(object):
+
+    def __init__(self, port, hello):
+        self.sock = socket.create_connection(('127.0.0.1', port), timeout=5.0)
+        self.buffer = b''
+        self.seen = []
+        self.send(hello)
+
+    def send(self, message):
+        self.sock.sendall((json.dumps(message) + '\n').encode('utf-8'))
+
+    def pump(self, seconds):
+        self.sock.settimeout(seconds)
+        try:
+            chunk = self.sock.recv(1 << 20)
+        except socket.timeout:
+            return True
+        except OSError:
+            return False
+        if not chunk:
+            return False
+        self.buffer += chunk
+        while b'\n' in self.buffer:
+            line, _, self.buffer = self.buffer.partition(b'\n')
+            if line.strip():
+                self.seen.append(json.loads(line.decode('utf-8')))
+        return True
+
+    def expect(self, kind, check=None, seconds=8.0):
+        deadline = time.time() + seconds
+        while True:
+            for index, message in enumerate(self.seen):
+                if message.get('type') == kind and (check is None or check(message)):
+                    del self.seen[:index + 1]
+                    return message
+            if time.time() > deadline:
+                raise AssertionError('no %s message; seen %s' % (kind, [m.get('type') for m in self.seen]))
+            if not self.pump(0.1):
+                raise AssertionError('connection closed while waiting for %s' % kind)
+
+    def absent(self, kind, seconds=1.0):
+        deadline = time.time() + seconds
+        while time.time() < deadline:
+            self.pump(0.1)
+        return not any(message.get('type') == kind for message in self.seen)
+
+    def close(self):
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+
+class Room(object):
+
+    def __init__(self, team_size=7, **options):
+        server = ENV['server']
+        self.server = server
+        self.state = server.BattleState(team1_size=team_size, team2_size=team_size,
+                                        bot_tactics_path=ENV['tactics'].EMPTY_PATH,
+                                        bot_excluded_vehicles=[], **options)
+        self.tcp = server.ThreadedTCPServer(('127.0.0.1', 0), server.ClientHandler)
+        self.tcp.game_server = type('GameServer', (), {'state': self.state, 'vehicle_overlay': None})()
+        self.port = self.tcp.server_address[1]
+        self.thread = threading.Thread(target=self.tcp.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
+        self.thread.start()
+        self.peers = []
+        service = ENV['extension'].SERVICE
+        service.state = None
+        service.links.clear()
+        service.platoons.clear()
+        service.saved_lineup = None
+        service.saved_tier_mode = None
+        service.groups = []
+        self.service = service
+
+    def worker(self):
+        server = self.server
+        sink = type('Sink', (), {'sendall': lambda self, payload: None})()
+        worker, error = self.state.add_simulation_worker(sink, ('127.0.0.1', 2000), {
+            'role': 'simulation_worker', 'client_build': server.CLIENT_BUILD_0922,
+            'capabilities': [
+                server.PROJECTILE_CAPABILITY, server.DESTRUCTIBLE_CATALOG_V5_CAPABILITY,
+                server.SIMULATION_WORKER_CAPABILITY, server.HUMAN_RAM_TIMELINE_CAPABILITY,
+                server.RAM_CONTACT_LEDGER_CAPABILITY, server.PLAYER_PROJECTILE_OWNER_CAPABILITY,
+                server.PLAYER_ENVIRONMENT_CAPABILITY, server.EFFECTIVE_PARAMS_CAPABILITY,
+                server.RICOCHET_CONTINUATION_CAPABILITY]})
+        if error is not None:
+            raise AssertionError(error)
+        return worker
+
+    def control(self, name, vehicle):
+        peer = Peer(self.port, {'type': 'hello', 'role': 'friends_platoons', 'name': name,
+                                'account_key': 'key-' + name, 'vehicle': vehicle})
+        peer.name = name
+        peer.vehicle = vehicle
+        peer.welcome = peer.expect('welcome')
+        peer.id = peer.welcome['id']
+        self.peers.append(peer)
+        return peer
+
+    def player(self, control, team=None):
+        server = self.server
+        hello = {
+            'type': 'hello', 'protocol': server.PROTOCOL_VERSION, 'role': 'player',
+            'client_build': server.CLIENT_BUILD_0922,
+            'capabilities': [
+                server.PROJECTILE_CAPABILITY, server.DESTRUCTIBLE_CATALOG_V5_CAPABILITY,
+                server.HUMAN_RAM_TIMELINE_CAPABILITY, server.RAM_CONTACT_LEDGER_CAPABILITY,
+                server.PLAYER_PROJECTILE_OWNER_CAPABILITY, server.PLAYER_ENVIRONMENT_CAPABILITY,
+                server.EFFECTIVE_PARAMS_CAPABILITY, server.RICOCHET_CONTINUATION_CAPABILITY],
+            'name': control.name, 'vehicle': control.vehicle, 'max_health': 900,
+            'account_key': 'key-' + control.name, 'vehicle_compact_descr': 'dGVzdA==',
+            'effective_params': ENV['params'](), 'marks_on_gun': 0}
+        if team is not None:
+            hello['requested_team'] = team
+        peer = Peer(self.port, hello)
+        peer.welcome = peer.expect('welcome')
+        peer.id = peer.welcome['player_id']
+        rows = [{'name': name, 'tags': [tag]} for name, tag in sorted(ENV['classes'].items())
+                if name in ENV['tiers']][:1000]
+        if control.vehicle not in set(row['name'] for row in rows):
+            rows.append({'name': control.vehicle, 'tags': [MEDIUM]})
+        peer.send({'type': 'descriptor_catalog', 'vehicles': rows})
+        self.peers.append(peer)
+        return peer
+
+    def close(self):
+        for peer in self.peers:
+            peer.close()
+        self.tcp.shutdown()
+        self.tcp.server_close()
+        time.sleep(0.3)
+        self.service.state = None
+
+
+class Base(unittest.TestCase):
+
+    def setUp(self):
+        self.room = None
+
+    def tearDown(self):
+        if self.room is not None:
+            self.room.close()
+
+    def open(self, **options):
+        self.room = Room(**options)
+        return self.room
+
+    def platoon_of(self, peer, check=None):
+        return peer.expect('platoon', check)['platoon']
+
+
+class LoaderTests(Base):
+
+    def test_extension_loaded_after_the_server_classes_appear(self):
+        extension = ENV['extension']
+        self.assertEqual(1, ENV['count'])
+        self.assertTrue(ENV['deferred'])
+        self.assertIsNotNone(extension.SERVICE)
+        self.assertTrue(ENV['server'].ClientHandler.handle.friends_platoons)
+        self.assertTrue(extension.install())
+        self.assertEqual(1, ENV['plans'].extensions())
+
+    def test_stock_probe_and_stock_refusal_still_answer(self):
+        room = self.open()
+        server = ENV['server']
+        probe = Peer(room.port, {'type': 'hello', 'protocol': server.PROTOCOL_VERSION, 'role': 'probe',
+                                 'client_build': server.CLIENT_BUILD_0922,
+                                 'capabilities': list(server.MODERN_CLIENT_REQUIRED_CAPABILITIES)})
+        room.peers.append(probe)
+        self.assertEqual(server.CLIENT_BUILD_0922, probe.expect('welcome')['client_build'])
+        odd = Peer(room.port, {'type': 'hello', 'protocol': server.PROTOCOL_VERSION, 'role': 'something_else'})
+        room.peers.append(odd)
+        self.assertEqual('unsupported_role', odd.expect('error')['code'])
+        old = Peer(room.port, {'type': 'hello', 'protocol': 1, 'role': 'player'})
+        room.peers.append(old)
+        self.assertEqual('protocol', old.expect('error')['code'])
+
+
+class FriendsTests(Base):
+
+    def test_everybody_online_is_listed_and_leaves_the_list(self):
+        room = self.open()
+        vehicle = vehicle_of(6)
+        anna = room.control('Anna', vehicle)
+        first = anna.expect('presence')
+        self.assertEqual(['Anna'], [row['name'] for row in first['players']])
+        boris = room.control('Boris', vehicle_of(7))
+        both = anna.expect('presence', lambda m: len(m['players']) == 2)
+        self.assertEqual(['Anna', 'Boris'], [row['name'] for row in both['players']])
+        self.assertEqual([6, 7], [row['tier'] for row in both['players']])
+        boris.send({'type': 'vehicle', 'vehicle': vehicle_of(5)})
+        changed = anna.expect('presence', lambda m: any(row['tier'] == 5 for row in m['players']))
+        self.assertEqual(vehicle_of(5), changed['players'][1]['vehicle'])
+        boris.close()
+        alone = anna.expect('presence', lambda m: len(m['players']) == 1)
+        self.assertEqual('Anna', alone['players'][0]['name'])
+
+
+class PlatoonTests(Base):
+
+    def pair(self, room, tier_a=6, tier_b=6):
+        anna = room.control('Anna', vehicle_of(tier_a))
+        boris = room.control('Boris', vehicle_of(tier_b))
+        anna.send({'type': 'invite', 'targets': [boris.id]})
+        invite = boris.expect('invite')
+        self.assertEqual('Anna', invite['name'])
+        boris.send({'type': 'accept', 'platoon': invite['platoon']})
+        platoon = self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 2)
+        self.assertEqual(anna.id, platoon['commander'])
+        return anna, boris, platoon
+
+    def test_invite_accept_ready_and_start_puts_both_in_one_team(self):
+        room = self.open()
+        room.worker()
+        anna, boris, platoon = self.pair(room)
+        anna.send({'type': 'fill'})
+        filled = self.platoon_of(anna, lambda m: len(m['platoon']['members']) == 3)
+        bot = filled['members'][2]
+        self.assertEqual('bot', bot['kind'])
+        self.assertEqual(MEDIUM, ENV['classes'][bot['vehicle']])
+        self.assertLessEqual(abs(bot['tier'] - 6), 1)
+        anna.send({'type': 'queue', 'start': True})
+        self.assertEqual(['Boris'], anna.expect('notice', lambda m: m['code'] == 'not_ready')['names'])
+        self.assertEqual('not_ready', anna.expect('error')['code'])
+        boris.send({'type': 'ready', 'ready': True})
+        self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+        anna.send({'type': 'queue', 'start': True})
+        self.assertEqual('queue', self.platoon_of(anna, lambda m: m['platoon']['state'] == 'queue')['state'])
+        anna.expect('join_room')
+        boris.expect('join_room')
+        game_a = room.player(anna)
+        game_b = room.player(boris)
+        start_a = game_a.expect('battle_start', seconds=15.0)
+        start_b = game_b.expect('battle_start', seconds=15.0)
+        self.assertEqual(start_a['round_id'], start_b['round_id'])
+        teams = dict((row['name'], row['team']) for row in start_a['players'])
+        self.assertEqual(teams['Anna'], teams['Boris'])
+        self.assertEqual('minus1_plus1', start_a['bot_tier_mode'])
+        groups = anna.expect('battle_platoons')
+        group = groups['groups'][0]
+        self.assertEqual(start_a['round_id'], groups['round_id'])
+        self.assertEqual(sorted([game_a.id, game_b.id]), sorted(group['player_ids']))
+        self.assertEqual([bot['name']], group['bots'])
+        mates = [row for row in start_a['bots'] if row['id'] in group['bot_ids']]
+        self.assertEqual([bot['name']], [row['name'] for row in mates])
+        self.assertEqual(teams['Anna'], mates[0]['team'])
+        pins = [row for row in start_a['bot_lineup'] if row.get('vehicle')]
+        self.assertEqual([(mates[0]['team'], mates[0]['slot'], bot['vehicle'])],
+                         [(row['team'], row['slot'], row['vehicle']) for row in pins])
+        self.assertEqual(1, len([row for row in start_a['bots'] if row['name'].lower() == bot['name'].lower()]))
+        self.assertEqual('battle', self.platoon_of(boris, lambda m: m['platoon']['state'] == 'battle')['state'])
+        with room.state.lock:
+            room.state._reset_round()
+        after = self.platoon_of(anna, lambda m: m['platoon']['state'] == 'idle')
+        self.assertEqual([False, False, True], [row['ready'] for row in after['members']])
+        deadline = time.time() + 3.0
+        while room.state.bot_lineup and time.time() < deadline:
+            time.sleep(0.05)
+        self.assertEqual([], room.state.bot_lineup)
+        self.assertEqual('random', room.state.bot_tier_mode)
+
+    def test_single_player_gets_two_bot_mates(self):
+        room = self.open()
+        room.worker()
+        anna = room.control('Anna', vehicle_of(8, 'heavyTank'))
+        anna.send({'type': 'fill'})
+        platoon = self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        bots = platoon['members'][1:]
+        self.assertEqual(['bot', 'bot'], [row['kind'] for row in bots])
+        for row in bots:
+            self.assertEqual('heavyTank', ENV['classes'][row['vehicle']])
+            self.assertLessEqual(abs(row['tier'] - 8), 1)
+        self.assertEqual(2, len(set(row['name'] for row in bots)))
+        anna.send({'type': 'queue', 'start': True})
+        anna.expect('join_room')
+        game = room.player(anna)
+        start = game.expect('battle_start', seconds=15.0)
+        group = anna.expect('battle_platoons')['groups'][0]
+        self.assertEqual(2, len(group['bot_ids']))
+        mine = [row for row in start['players'] if row['name'] == 'Anna'][0]
+        mates = [row for row in start['bots'] if row['id'] in group['bot_ids']]
+        self.assertEqual([mine['team']] * 2, [row['team'] for row in mates])
+        self.assertEqual(sorted(row['name'] for row in bots), sorted(row['name'] for row in mates))
+        pinned = sorted(row['vehicle'] for row in start['bot_lineup'] if row.get('vehicle'))
+        self.assertEqual(sorted(row['vehicle'] for row in bots), pinned)
+
+    def test_artillery_commander_gets_no_artillery_mates(self):
+        room = self.open()
+        anna = room.control('Anna', vehicle_of(6, 'SPG'))
+        anna.send({'type': 'fill'})
+        platoon = self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        for row in platoon['members'][1:]:
+            self.assertNotEqual('SPG', ENV['classes'][row['vehicle']])
+            self.assertLessEqual(abs(row['tier'] - 6), 1)
+
+    def test_bot_mates_follow_the_commander_to_another_tank(self):
+        room = self.open()
+        anna = room.control('Anna', vehicle_of(4))
+        anna.send({'type': 'fill'})
+        first = self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        anna.send({'type': 'vehicle', 'vehicle': vehicle_of(9, 'heavyTank')})
+        moved = self.platoon_of(anna, lambda m: m['platoon']['members'][0]['tier'] == 9)
+        self.assertEqual([row['name'] for row in first['members']], [row['name'] for row in moved['members']])
+        for row in moved['members'][1:]:
+            self.assertEqual('heavyTank', ENV['classes'][row['vehicle']])
+            self.assertLessEqual(abs(row['tier'] - 9), 1)
+
+    def test_tier_spread_refuses_a_start(self):
+        room = self.open()
+        anna, boris, platoon = self.pair(room, 6, 9)
+        boris.send({'type': 'ready', 'ready': True})
+        self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+        anna.send({'type': 'queue', 'start': True})
+        self.assertEqual('tier_spread', anna.expect('error')['code'])
+
+    def test_decline_kick_leave_and_disconnect(self):
+        room = self.open()
+        anna = room.control('Anna', vehicle_of(6))
+        boris = room.control('Boris', vehicle_of(6))
+        clara = room.control('Clara', vehicle_of(6))
+        anna.send({'type': 'invite', 'targets': [boris.id, clara.id]})
+        boris.send({'type': 'decline', 'platoon': boris.expect('invite')['platoon']})
+        self.assertEqual('Boris', anna.expect('notice', lambda m: m['code'] == 'declined')['name'])
+        clara.send({'type': 'accept', 'platoon': clara.expect('invite')['platoon']})
+        self.platoon_of(anna, lambda m: len(m['platoon']['members']) == 2)
+        boris.send({'type': 'kick', 'member': 'p%d' % clara.id})
+        self.assertEqual('commander_only', boris.expect('error')['code'])
+        anna.send({'type': 'kick', 'member': 'p%d' % clara.id})
+        self.assertEqual('Anna', clara.expect('notice', lambda m: m['code'] == 'kicked')['name'])
+        self.assertIsNone(clara.expect('platoon', lambda m: m['platoon'] is None)['platoon'])
+        self.platoon_of(anna, lambda m: len(m['platoon']['members']) == 1)
+        anna.send({'type': 'invite', 'targets': [clara.id]})
+        clara.send({'type': 'accept', 'platoon': clara.expect('invite')['platoon']})
+        self.platoon_of(clara, lambda m: m['platoon'] and len(m['platoon']['members']) == 2)
+        anna.send({'type': 'leave'})
+        handed = self.platoon_of(clara, lambda m: m['platoon'] and len(m['platoon']['members']) == 1)
+        self.assertEqual(clara.id, handed['commander'])
+        clara.close()
+        gone = anna.expect('presence', lambda m: len(m['players']) == 2)
+        self.assertEqual([0, 0], [row['platoon'] for row in gone['players']])
+        self.assertEqual({}, room.service.platoons)
+
+    def test_accepting_a_full_platoon_pushes_a_bot_out(self):
+        room = self.open()
+        anna = room.control('Anna', vehicle_of(6))
+        boris = room.control('Boris', vehicle_of(6))
+        anna.send({'type': 'fill'})
+        self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        anna.send({'type': 'invite', 'targets': [boris.id]})
+        boris.send({'type': 'accept', 'platoon': boris.expect('invite')['platoon']})
+        platoon = self.platoon_of(boris, lambda m: m['platoon'] is not None)
+        self.assertEqual(['player', 'bot', 'player'], [row['kind'] for row in platoon['members']])
+
+    def test_room_host_outside_the_platoon_keeps_the_start_button(self):
+        room = self.open()
+        room.worker()
+        host_control = room.control('Host', vehicle_of(6))
+        host = room.player(host_control, team=1)
+        anna, boris, platoon = self.pair(room)
+        anna.send({'type': 'fill'})
+        boris.send({'type': 'ready', 'ready': True})
+        self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'] and len(m['platoon']['members']) == 3)
+        anna.send({'type': 'queue', 'start': True})
+        anna.expect('join_room')
+        game_a = room.player(anna, team=1)
+        game_b = room.player(boris, team=2)
+        self.assertEqual('Host', anna.expect('notice', lambda m: m['code'] == 'waiting_host')['name'])
+        self.assertTrue(game_a.absent('battle_start', 1.0))
+        self.assertEqual('waiting', room.state.phase)
+        host.send({'type': 'start_battle', 'round_id': host.welcome['round_id']})
+        try:
+            start = game_a.expect('battle_start', seconds=15.0)
+        except AssertionError:
+            host.pump(0.5)
+            raise AssertionError([m for m in host.seen if m.get('type') != 'roster'])
+        teams = dict((row['name'], row['team']) for row in start['players'])
+        self.assertEqual(teams['Anna'], teams['Boris'])
+        self.assertEqual('random', start['bot_tier_mode'])
+        group = anna.expect('battle_platoons')['groups'][0]
+        self.assertEqual(1, len(group['bot_ids']))
+        self.assertNotIn(host.id, group['player_ids'])
+
+    def test_two_platoons_meet_on_opposite_teams(self):
+        room = self.open()
+        room.worker()
+        anna, boris, platoon = self.pair(room)
+        clara = room.control('Clara', vehicle_of(7))
+        clara.send({'type': 'fill'})
+        self.platoon_of(clara, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        boris.send({'type': 'ready', 'ready': True})
+        self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+        anna.send({'type': 'queue', 'start': True})
+        clara.send({'type': 'queue', 'start': True})
+        anna.expect('join_room')
+        clara.expect('join_room')
+        game_a = room.player(anna)
+        game_b = room.player(boris)
+        game_c = room.player(clara)
+        start = game_c.expect('battle_start', seconds=15.0)
+        teams = dict((row['name'], row['team']) for row in start['players'])
+        self.assertEqual(teams['Anna'], teams['Boris'])
+        self.assertNotEqual(teams['Anna'], teams['Clara'])
+        groups = clara.expect('battle_platoons')['groups']
+        self.assertEqual(2, len(groups))
+        self.assertEqual(sorted([1, 2]), sorted(group['team'] for group in groups))
+
+    def test_start_without_the_hidden_worker_is_reported_and_retried(self):
+        room = self.open()
+        anna = room.control('Anna', vehicle_of(6))
+        anna.send({'type': 'create'})
+        self.platoon_of(anna)
+        anna.send({'type': 'queue', 'start': True})
+        anna.expect('join_room')
+        game = room.player(anna)
+        denied = anna.expect('notice', lambda m: m['code'] == 'start_denied')
+        self.assertEqual('simulation_worker_required', denied['reason'])
+        self.assertEqual('waiting', room.state.phase)
+        self.assertEqual('random', room.state.bot_tier_mode)
+        room.worker()
+        game.expect('battle_start', seconds=15.0)
+        anna.send({'type': 'queue', 'start': False})
+        self.assertTrue(anna.absent('leave_room', 0.5))
+
+    def test_stopping_the_queue_sends_members_out_of_the_room(self):
+        room = self.open()
+        anna = room.control('Anna', vehicle_of(6))
+        anna.send({'type': 'create'})
+        self.platoon_of(anna)
+        anna.send({'type': 'queue', 'start': True})
+        anna.expect('join_room')
+        anna.send({'type': 'queue', 'start': False})
+        anna.expect('leave_room')
+        self.assertEqual('idle', self.platoon_of(anna, lambda m: m['platoon']['state'] == 'idle')['state'])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--server', default=DEFAULT_SERVER)
+    parser.add_argument('--fixtures', required=True)
+    args, rest = parser.parse_known_args()
+    prepare(os.path.abspath(args.server), os.path.abspath(args.fixtures))
+    unittest.main(argv=[sys.argv[0]] + rest, verbosity=2)
+
+
+if __name__ == '__main__':
+    main()
