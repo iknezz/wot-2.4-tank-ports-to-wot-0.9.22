@@ -14,7 +14,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.4-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
-[![Ultimate All in One v4.5: download coming soon](https://img.shields.io/badge/Ultimate%20All%20in%20One%20v4.5-download%20coming%20soon-f5a623?style=for-the-badge)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5)
+[![Ultimate All in One DLC v5: download coming soon](https://img.shields.io/badge/Ultimate%20All%20in%20One%20DLC%20v5-download%20coming%20soon-f5a623?style=for-the-badge)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)
 [![Download Handpicked 2.4 DLC v5](https://img.shields.io/badge/download-Handpicked%202.4%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.0)
 [![Download New Nations DLC v5](https://img.shields.io/badge/download-New%20Nations%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.0)
 [![Download Retro Pack DLC v5](https://img.shields.io/badge/download-Retro%20Pack%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.0)
@@ -25,13 +25,13 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 <br>
 
-### 🏆 [Ultimate All in One Pack v4.5: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5)
+### 🏆 [Ultimate All in One Pack DLC v5: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)
 
 <sub>The seven packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 13.1 GB archive, one installer, no order to keep. Download link coming soon. Remove any separate pack first.</sub>
 
-### 🆕 All seven packs are DLC v5 for 1.1.4: ready for the offline LAN mod 1.1.4
+### 🆕 Every pack is DLC v5 for 1.1.4: ready for the offline LAN mod 1.1.4
 
-<sub>New in DLC v5 for 1.1.4: the seven packs work with the offline LAN mod 1.1.4, whose LAN server turned ported tanks away, and their archives are back on the release pages. After every update of the offline launcher, run the install script of one installed pack again. The Ultimate pack is v4.5 and its download link is coming soon. New in the Ultimate pack v4.5: the M3A1 Bradley fires its two TOW missiles as a salvo once a battle and its cannon fires on every click, the Leopard 2K-ST's cloth takes paints and camouflages, and the M1A1 Abrams is a heavy tank with a new model. New in v4: artillery bots no longer answer your command wheel orders, and in the Ultimate pack the M1A1 Abrams gun takes paints. Since v2: auto-reloaders and dual guns work as in 2.4, ported tanks earn marks of excellence and Mastery badges, rental tanks bring their own garage slot, owned tanks that are no longer sold show in the tech tree, and the bond shop's 121B and Pz.Kpfw. 58 Mutz leave it. Tier XI gets the BZT-71, a gold XI and personal missions; the Mäusekönig moves up to tier XII. Update every pack you have to DLC v5: they share one installer and the same add-ons.</sub>
+<sub>New in DLC v5 for 1.1.4: every pack works with the offline LAN mod 1.1.4, whose LAN server turned ported tanks away. The seven packs' archives are back on the release pages, and the Ultimate pack's download link is coming soon. After every update of the offline launcher, run the install script of one installed pack again. New in the Ultimate pack v4.5: the M3A1 Bradley fires its two TOW missiles as a salvo once a battle and its cannon fires on every click, the Leopard 2K-ST's cloth takes paints and camouflages, and the M1A1 Abrams is a heavy tank with a new model. New in v4: artillery bots no longer answer your command wheel orders, and in the Ultimate pack the M1A1 Abrams gun takes paints. Since v2: auto-reloaders and dual guns work as in 2.4, ported tanks earn marks of excellence and Mastery badges, rental tanks bring their own garage slot, owned tanks that are no longer sold show in the tech tree, and the bond shop's 121B and Pz.Kpfw. 58 Mutz leave it. Tier XI gets the BZT-71, a gold XI and personal missions; the Mäusekönig moves up to tier XII. Update every pack you have to DLC v5: they share one installer and the same add-ons.</sub>
 
 ### 🎨 [UI Fixes DLC v5: the Wargaming look, login video included, as a pack of its own](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0)
 
@@ -396,7 +396,7 @@ Six packs, the UI Fixes and all of them in one, all out:
 | 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers DLC v5** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0) |
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 DLC v5** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0) |
 | 🎨 | **UI Fixes DLC v5** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0) |
-| 🏆 | **Ultimate All in One Pack v4.5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5) |
+| 🏆 | **Ultimate All in One Pack DLC v5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -462,7 +462,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 Tech Tree Fillers 2 DLC v5 | [**WOT 2.4 Tech Tree Filler 2 Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0) (RAR in two parts, 2.0 GB: download both, extract part1) | `_techtree_filler2_ports` | `install_techtree_filler2_ports.ps1` (after Tech Tree Fillers) |
 | 👑 Tier XI Pack DLC v5 | [**WOT Tier XI Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.0) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
 | 🎨 UI Fixes DLC v5 | [**WoT 0.9.22 UI Fixes DLC v5 for 1.1.4**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
-| 🏆 Ultimate All in One v4.5 | **Ultimate All in One Pack v4.5** (download link coming soon; RAR, 13.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
+| 🏆 Ultimate All in One DLC v5 | **Ultimate All in One Pack DLC v5** (download link coming soon; RAR, 13.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
 > [!TIP]
 > The download link of the Ultimate All in One Pack is coming soon.
