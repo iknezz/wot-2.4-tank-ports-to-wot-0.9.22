@@ -14,7 +14,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.3-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
-[![Download Ultimate All in One v4](https://img.shields.io/badge/download-Ultimate%20All%20in%20One%20v4-f5a623?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1k0IT9k2VTdfPfGhjFUgi3rMSzR5pxmyI/view?usp=sharing)
+[![Ultimate All in One v4.5: download coming soon](https://img.shields.io/badge/Ultimate%20All%20in%20One%20v4.5-download%20coming%20soon-f5a623?style=for-the-badge&logo=googledrive&logoColor=white)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5)
 [![Download Handpicked 2.4 v4](https://img.shields.io/badge/download-Handpicked%202.4%20v4-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-4.0)
 [![Download New Nations v4](https://img.shields.io/badge/download-New%20Nations%20v4-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-4.0)
 [![Download Retro Pack v4](https://img.shields.io/badge/download-Retro%20Pack%20v4-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-4.0)
@@ -25,13 +25,13 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 <br>
 
-### 🏆 [Ultimate All in One Pack v4: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.0)
+### 🏆 [Ultimate All in One Pack v4.5: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5)
 
-<sub>The seven packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 13.1 GB archive on <a href="https://drive.google.com/file/d/1k0IT9k2VTdfPfGhjFUgi3rMSzR5pxmyI/view?usp=sharing">Google Drive</a>, one installer, no order to keep. Remove any separate pack first.</sub>
+<sub>The seven packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 13.1 GB archive, one installer, no order to keep. Remove any separate pack first. The v4.5 download link is coming soon; until then <a href="https://drive.google.com/file/d/1k0IT9k2VTdfPfGhjFUgi3rMSzR5pxmyI/view?usp=sharing">Google Drive</a> still has v3.5.</sub>
 
-### 🆕 All seven packs and the Ultimate pack are now v4
+### 🆕 All seven packs are v4, and the Ultimate pack is now v4.5
 
-<sub>New in v4: artillery bots no longer answer your command wheel orders, and in the Ultimate pack the M1A1 Abrams gun takes paints. Since v2: auto-reloaders and dual guns work as in 2.4, ported tanks earn marks of excellence and Mastery badges, rental tanks bring their own garage slot, owned tanks that are no longer sold show in the tech tree, and the bond shop's 121B and Pz.Kpfw. 58 Mutz leave it. Tier XI gets the BZT-71, a gold XI and personal missions; the Mäusekönig moves up to tier XII. Update every pack you have to v4: they share one installer and the same add-ons.</sub>
+<sub>New in the Ultimate pack v4.5: the M3A1 Bradley fires its two TOW missiles as a salvo once a battle and its cannon fires on every click, the Leopard 2K-ST's cloth takes paints and camouflages, and the M1A1 Abrams is a heavy tank with a new model. New in v4: artillery bots no longer answer your command wheel orders, and in the Ultimate pack the M1A1 Abrams gun takes paints. Since v2: auto-reloaders and dual guns work as in 2.4, ported tanks earn marks of excellence and Mastery badges, rental tanks bring their own garage slot, owned tanks that are no longer sold show in the tech tree, and the bond shop's 121B and Pz.Kpfw. 58 Mutz leave it. Tier XI gets the BZT-71, a gold XI and personal missions; the Mäusekönig moves up to tier XII. Update every pack you have to v4: they share one installer and the same add-ons.</sub>
 
 ### 🎨 [UI Fixes v4: the Wargaming look, login video included, as a pack of its own](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-4.0)
 
@@ -396,7 +396,7 @@ Six packs, the UI Fixes and all of them in one, all out:
 | 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers v4** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-4.0) |
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 v4** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-4.0) |
 | 🎨 | **UI Fixes v4** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-4.0) |
-| 🏆 | **Ultimate All in One Pack v4** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.0) |
+| 🏆 | **Ultimate All in One Pack v4.5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [v4.5 link soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -462,12 +462,12 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 Tech Tree Fillers 2 v4 | [**WOT 2.4 Tech Tree Filler 2 Ports v4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-4.0) (RAR in two parts, 2.0 GB: download both, extract part1) | `_techtree_filler2_ports` | `install_techtree_filler2_ports.ps1` (after Tech Tree Fillers) |
 | 👑 Tier XI Pack v4 | [**WOT Tier XI Ports v4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-4.0) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
 | 🎨 UI Fixes v4 | [**WoT 0.9.22 UI Fixes v4**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-4.0) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
-| 🏆 Ultimate All in One v4 | [**Ultimate All in One Pack v4**](https://drive.google.com/file/d/1k0IT9k2VTdfPfGhjFUgi3rMSzR5pxmyI/view?usp=sharing) (RAR on Google Drive, 13.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
+| 🏆 Ultimate All in One v4.5 | **Ultimate All in One Pack v4.5** (download link coming soon; until then [v3.5 on Google Drive](https://drive.google.com/file/d/1k0IT9k2VTdfPfGhjFUgi3rMSzR5pxmyI/view?usp=sharing), 13.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
 > [!TIP]
 > The Ultimate All in One Pack comes from Google Drive, which can't scan a file this big for viruses and asks once more: click **Download anyway**. If Drive says too many people downloaded the file recently, try again a few hours later.
 >
-> For now the Drive file is still v3.5. Install it, then add the two hotfixes from the [Ultimate All in One Pack v4 post](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.0) on top.
+> The v4.5 download link is coming soon. For now the Drive file is still v3.5: install it, then add the two hotfixes from the [Ultimate All in One Pack post](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5) on top to get v4.
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
