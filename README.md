@@ -25,6 +25,10 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 <br>
 
+### ⏳ Downloads are coming soon
+
+<sub>All archives were taken down while the packs are updated for the offline LAN mod 1.1.4. They will be back on the release pages.</sub>
+
 ### 🏆 [Ultimate All in One Pack v4.5: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5)
 
 <sub>The seven packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 13.1 GB archive, one installer, no order to keep. Download link coming soon. Remove any separate pack first.</sub>
@@ -389,13 +393,13 @@ Six packs, the UI Fixes and all of them in one, all out:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
-| 🇵🇱 🇮🇹 | **New Nations v4** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-4.0) |
-| ⭐ | **Handpicked 2.4 Premiums/Collectors v4** | 17 standout premium and collector tanks from WoT 2.4, ported one by one to 0.9.22, see [Ported tanks](#-ported-tanks). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-4.0) |
-| 🕰️ | **Retro Pack v4** | Four tier X tanks as they were in WoT 0.9.1, see [Retro Pack](#️-retro-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-4.0) |
-| 👑 | **Tier XI Pack v4** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-4.0) |
-| 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers v4** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-4.0) |
-| 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 v4** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-4.0) |
-| 🎨 | **UI Fixes v4** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-4.0) |
+| 🇵🇱 🇮🇹 | **New Nations v4** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ⏳ [Download coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-4.0) |
+| ⭐ | **Handpicked 2.4 Premiums/Collectors v4** | 17 standout premium and collector tanks from WoT 2.4, ported one by one to 0.9.22, see [Ported tanks](#-ported-tanks). | ⏳ [Download coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-4.0) |
+| 🕰️ | **Retro Pack v4** | Four tier X tanks as they were in WoT 0.9.1, see [Retro Pack](#️-retro-pack). | ⏳ [Download coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-4.0) |
+| 👑 | **Tier XI Pack v4** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ⏳ [Download coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-4.0) |
+| 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers v4** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ⏳ [Download coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-4.0) |
+| 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 v4** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ⏳ [Download coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-4.0) |
+| 🎨 | **UI Fixes v4** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ⏳ [Download coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-4.0) |
 | 🏆 | **Ultimate All in One Pack v4.5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5) |
 
 All releases come with the UI fixes below and with full sources.
@@ -465,7 +469,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🏆 Ultimate All in One v4.5 | **Ultimate All in One Pack v4.5** (download link coming soon; RAR, 13.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-4.5)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
 > [!TIP]
-> The download link of the Ultimate All in One Pack is coming soon.
+> The downloads are coming soon: all archives were taken down while the packs are updated for the offline LAN mod 1.1.4. The download link of the Ultimate All in One Pack is coming soon too.
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
