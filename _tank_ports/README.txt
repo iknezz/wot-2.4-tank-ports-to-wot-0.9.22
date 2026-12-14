@@ -1,7 +1,7 @@
 WOT 2.4 Tank Ports to WoT 0.9.22
 ================================
 
-Handpicked tanks taken from the World of Tanks EU Offline 2.3.1.2 client (BZT-70) and the World of Tanks EU 2.4.2.1 client (FV4602 Victorious, AMX 29 Belier, 114 SP2, and since 2026-12-08 the 116-F3, Yongshi, Durendal, Bat.-Chatillon Bourrasque, Gryphon, MBT-B, AHT-7, Object 279 early, Object 780, Object 452K, T-13, Object Veles and ST-62 Version 2) and converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.3).
+Handpicked tanks taken from the World of Tanks EU Offline 2.3.1.2 client (BZT-70) and the World of Tanks EU 2.4.2.1 client (FV4602 Victorious, AMX 29 Belier, 114 SP2, and since 2026-12-08 the 116-F3, Yongshi, Durendal, Bat.-Chatillon Bourrasque, Gryphon, MBT-B, AHT-7, Object 279 early, Object 780, Object 452K, T-13, Object Veles and ST-62 Version 2) and converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.4).
 
 The whole Italian and Polish tech trees with their premiums (the Carro da Combattimento 45 t among them, which was part of this bundle until 2026-12-07) are a separate bundle, "WOT 2.4 Tech Tree Ports to WOT 0.9.22" (folder _techtree_ports). Each bundle works on its own, and both can be installed together, in either order (see "Both bundles" below).
 
@@ -106,7 +106,7 @@ Tanks in this bundle
 
 Needs
 -----
-  WoT 0.9.22 HD with the offline LAN mod 1.1.3 in mods\0.9.22.0.1.
+  WoT 0.9.22 HD with the offline LAN mod 1.1.4 in mods\0.9.22.0.1.
   Without that mod the tanks still load, but they have no price and get no styles.
 
 Install
@@ -176,3 +176,9 @@ What else is in here
 Auto-reloaders and dual guns (since 12 December 2026)
 ------------------------------------------------------
 This pack has 3 auto-reloader tanks (AMX29 Belier, Gryphon, ST 62 var 2). Auto-reloaders now fill their magazine one shell at a time, with each tank's own time per shell (and the boost of the tanks that have one), so they can fire single shots or empty the magazine; a shot restarts the shell being loaded. Dual guns fire one barrel per tap of the fire key, the other barrel after its switch time; hold fire to charge a salvo of both barrels, release early to cancel it; after a salvo the loader waits a moment before it loads again. The reticle sits on the barrel that fires next. A small timer beside the reticle shows the magazine or both barrels. Bots drive these tanks as before. The numbers come from the 2.4 and Lesta files: scripts\client\gui\mods\ported_guns\tank_ports.json, written by tools\gun_systems.py.
+
+Offline mod 1.1.4 (since 14 December 2026)
+------------------------------------------
+This build is for offline LAN mod 1.1.4. That version's LAN server takes every tank's tier from its own list of stock tanks and refuses a tank that is not on it, so a download from before 14 December 2026 cannot start a battle in a ported tank under 1.1.4. The installer now also gives the server the tiers of the ported tanks (tier XI and XII count as tier X there, as before), and the add-on follows the other 1.1.4 changes (bot line-up rules, research, interior layouts).
+After every update of the offline launcher, run the installer of one installed pack again, with the game and the launcher closed: an update replaces the launcher's server files, and the installer's lines in them are gone. Until then the server refuses ported tanks.
+Tested with 1.1.4 on 14 December 2026 (two battles). The files are written to keep working with 1.1.3, but that was not tried again.

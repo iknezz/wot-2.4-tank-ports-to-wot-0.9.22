@@ -1,7 +1,7 @@
 Tier XI Ports to WoT 0.9.22
 ===========================
 
-Every tier XI tank, converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.3), and the tier XI that 0.9.22 lacks: 37 tanks in 11 nations.
+Every tier XI tank, converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.4), and the tier XI that 0.9.22 lacks: 37 tanks in 11 nations.
   27 from the World of Tanks EU 2.4.2.1 client (D:\World_of_Tanks_EU): every real tier XI tank there except the wheeled Executor (0.9.22 has no wheeled tanks) and the 7x7 clan copies.
   10 from the Lesta client ("Мир танков", D:\Tanki): the Object 279, and the Atomic Panzer, Eisbar, JgPz VII WaldKatze, MBT Revised V E2, ARL Projet F, Champion, Albion and Object 430IT (added 2026-12-09), and the BZT-71 (added 2026-12-11: Lesta's tier XI BZT-70, renamed so that it does not clash with the tier X BZT-70 of _tank_ports).
   The Mausekönig moved on 2026-12-11 to "WOT Tier XII Ports to WOT 0.9.22" (folder _tier_xii_ports), as a tier XII researched from the Taschenratte; this pack no longer has it, so a Mausekonig bought before stays in a save only with the tier XII pack installed.
@@ -211,7 +211,7 @@ Where they are in the tech tree
 
 Needs
 -----
-  WoT 0.9.22 HD with the offline LAN mod 1.1.3 in mods\0.9.22.0.1.
+  WoT 0.9.22 HD with the offline LAN mod 1.1.4 in mods\0.9.22.0.1.
   _techtree_ports, _techtree_filler1_ports and _techtree_filler2_ports installed (the installer checks).
   Without the offline mod the tanks still load, but they have no price and get no styles.
 
@@ -229,7 +229,7 @@ Install
 
   Reinstalling _techtree_ports later is fine: this bundle's files still win where both bring one (the Progetto M40 mod. 65 and CS-63 files, which here hold the research lines to the CAV mod. 71 and CS-67 Szakal). The same goes for reinstalling _techtree_filler1_ports: this bundle's Vz. 55, Ho-Ri 3, Type 71 and UDES 15/16 files, with the research lines to the Vz. 63P, the Ho-Ri Shugo, the STK-2 and the BV-111, still win; and for reinstalling _techtree_filler2_ports, whose Kampfpanzer 67, Ares 90 and BZ-75 files here hold the research lines to the Pz.Kpfw. Neu, the Ares 90 C and the BZ-79.
   The installer keeps its bookkeeping in a folder _ported_mods next to WorldOfTanks.exe. Leave it alone; it goes away when the last bundle is removed.
-  If another mod already put a file the bundle needs there, the installer keeps a copy in _ported_mods\stock and puts it back when the bundle is removed. The bundle's lobby.swf is a copy of the offline mod's file, made for offline mod 1.1.3. After updating the offline mod, run tools\refresh_payload.py and install this bundle again.
+  If another mod already put a file the bundle needs there, the installer keeps a copy in _ported_mods\stock and puts it back when the bundle is removed. The bundle's lobby.swf is a copy of the offline mod's file, made for offline mod 1.1.3 and 1.1.4, which ship the same lobby.swf. After an update of the offline mod that changes that file, run tools\refresh_payload.py and install this bundle again.
 
 Remove
 ------
@@ -283,3 +283,9 @@ Tier XI tanks can take the personal missions (the campaign of the Missions scree
 Auto-reloaders and dual guns (since 12 December 2026)
 ------------------------------------------------------
 This pack has 2 auto-reloader tanks (CAV mod 71, Progetto M40 mod 65). Auto-reloaders now fill their magazine one shell at a time, with each tank's own time per shell (and the boost of the tanks that have one), so they can fire single shots or empty the magazine; a shot restarts the shell being loaded. Dual guns fire one barrel per tap of the fire key, the other barrel after its switch time; hold fire to charge a salvo of both barrels, release early to cancel it; after a salvo the loader waits a moment before it loads again. The reticle sits on the barrel that fires next. A small timer beside the reticle shows the magazine or both barrels. Bots drive these tanks as before. The numbers come from the 2.4 and Lesta files: scripts\client\gui\mods\ported_guns\tier_xi_ports.json, written by tools\gun_systems.py.
+
+Offline mod 1.1.4 (since 14 December 2026)
+------------------------------------------
+This build is for offline LAN mod 1.1.4. That version's LAN server takes every tank's tier from its own list of stock tanks and refuses a tank that is not on it, so a download from before 14 December 2026 cannot start a battle in a ported tank under 1.1.4. The installer now also gives the server the tiers of the ported tanks (tier XI and XII count as tier X there, as before), and the add-on follows the other 1.1.4 changes (bot line-up rules, research, interior layouts).
+After every update of the offline launcher, run the installer of one installed pack again, with the game and the launcher closed: an update replaces the launcher's server files, and the installer's lines in them are gone. Until then the server refuses ported tanks.
+Tested with 1.1.4 on 14 December 2026 (two battles). The files are written to keep working with 1.1.3, but that was not tried again.

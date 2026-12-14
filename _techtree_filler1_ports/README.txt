@@ -1,7 +1,7 @@
 WOT 2.4 Tech Tree Filler 1 Ports to WoT 0.9.22
 ==============================================
 
-Four research lines that 0.9.22 does not have, taken from the World of Tanks EU 2.4.2.1 client and converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.3): the Czechoslovak heavy tanks (tiers VII to X), the Japanese tank destroyers and the second line of Japanese heavy tanks (both tiers V to X), and the Swedish UDES medium tanks (tiers VIII to X). 19 tanks, each in its nation's tech tree with its research line, as in 2.4.
+Four research lines that 0.9.22 does not have, taken from the World of Tanks EU 2.4.2.1 client and converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.4): the Czechoslovak heavy tanks (tiers VII to X), the Japanese tank destroyers and the second line of Japanese heavy tanks (both tiers V to X), and the Swedish UDES medium tanks (tiers VIII to X). 19 tanks, each in its nation's tech tree with its research line, as in 2.4.
 Since 2026-12-11 also every Czechoslovak and Swedish premium tank of 2.4 that 0.9.22 does not have: 19 Czechoslovak and 10 Swedish, sold for gold and placed in the premium rows of their tech trees. 48 tanks in all.
 
 This bundle works on its own and together with the other bundles ("WOT 2.4 Tank Ports to WOT 0.9.22", "WOT 2.4 Tech Tree Ports to WOT 0.9.22", "WOT 0.9.1 Retro Ports to WoT 0.9.22", "WOT Tier XI Ports to WOT 0.9.22"), in any order.
@@ -141,7 +141,7 @@ Where they are in the tech tree
 
 Needs
 -----
-  WoT 0.9.22 HD with the offline LAN mod 1.1.3 in mods\0.9.22.0.1.
+  WoT 0.9.22 HD with the offline LAN mod 1.1.4 in mods\0.9.22.0.1.
   Without that mod the tanks still load, but they have no price, no research and no styles.
   About 4 GB of free space in the game folder: 2 GB for the extracted _techtree_filler1_ports folder and 2 GB for the installed copy (10,691 files).
 
@@ -218,3 +218,9 @@ What else is in here
 Auto-reloaders and dual guns (since 12 December 2026)
 ------------------------------------------------------
 This pack has 1 dual-gun tank (SDT 58 Vlkodav). Auto-reloaders now fill their magazine one shell at a time, with each tank's own time per shell (and the boost of the tanks that have one), so they can fire single shots or empty the magazine; a shot restarts the shell being loaded. Dual guns fire one barrel per tap of the fire key, the other barrel after its switch time; hold fire to charge a salvo of both barrels, release early to cancel it; after a salvo the loader waits a moment before it loads again. The reticle sits on the barrel that fires next. A small timer beside the reticle shows the magazine or both barrels. Bots drive these tanks as before. The numbers come from the 2.4 and Lesta files: scripts\client\gui\mods\ported_guns\techtree_filler1_ports.json, written by tools\gun_systems.py.
+
+Offline mod 1.1.4 (since 14 December 2026)
+------------------------------------------
+This build is for offline LAN mod 1.1.4. That version's LAN server takes every tank's tier from its own list of stock tanks and refuses a tank that is not on it, so a download from before 14 December 2026 cannot start a battle in a ported tank under 1.1.4. The installer now also gives the server the tiers of the ported tanks (tier XI and XII count as tier X there, as before), and the add-on follows the other 1.1.4 changes (bot line-up rules, research, interior layouts).
+After every update of the offline launcher, run the installer of one installed pack again, with the game and the launcher closed: an update replaces the launcher's server files, and the installer's lines in them are gone. Until then the server refuses ported tanks.
+Tested with 1.1.4 on 14 December 2026 (two battles). The files are written to keep working with 1.1.3, but that was not tried again.

@@ -1,7 +1,7 @@
 WOT 2.4 Tech Tree Filler 2 Ports to WoT 0.9.22
 ==============================================
 
-Research lines and premium tanks that 0.9.22 does not have, taken from the World of Tanks EU 2.4.2.1 client and converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.3), each in its nation's tech tree as in 2.4:
+Research lines and premium tanks that 0.9.22 does not have, taken from the World of Tanks EU 2.4.2.1 client and converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.4), each in its nation's tech tree as in 2.4:
   USA: the Yoh heavy tanks (Pawlack Tank, tier VI, to M-V-Y, tier X), the Ares medium tanks (Ares 75, tier VIII, to Ares 90, tier X), the tier IV T6 Medium, and 53 premium tanks.
   China: the BZ heavy tanks (BZ-58, tier VII, to BZ-75, tier X) and 23 premium tanks.
   Czechoslovakia: the Tesák light tanks (Škoda T 17, tier VII, to Vz. 71 Tesák, tier X).
@@ -363,7 +363,7 @@ Where they are in the tech tree
 
 Needs
 -----
-  WoT 0.9.22 HD with the offline LAN mod 1.1.3 in mods\0.9.22.0.1.
+  WoT 0.9.22 HD with the offline LAN mod 1.1.4 in mods\0.9.22.0.1.
   "WOT 2.4 Tech Tree Filler 1 Ports to WoT 0.9.22" installed first (the installer checks).
   Without the offline LAN mod the tanks still load, but they have no price, no research and no styles.
   About 8 GB of free space in the game folder: 4.0 GB for the extracted _techtree_filler2_ports folder and 4.0 GB for the installed copy (20,140 files).
@@ -448,3 +448,9 @@ What else is in here
 Auto-reloaders and dual guns (since 12 December 2026)
 ------------------------------------------------------
 This pack has 3 auto-reloader tanks (AMBT, Jezevec, Waffentrager 15) and 2 dual-gun tanks (TS 54, Yong Bing). Auto-reloaders now fill their magazine one shell at a time, with each tank's own time per shell (and the boost of the tanks that have one), so they can fire single shots or empty the magazine; a shot restarts the shell being loaded. Dual guns fire one barrel per tap of the fire key, the other barrel after its switch time; hold fire to charge a salvo of both barrels, release early to cancel it; after a salvo the loader waits a moment before it loads again. The reticle sits on the barrel that fires next. A small timer beside the reticle shows the magazine or both barrels. Bots drive these tanks as before. The numbers come from the 2.4 and Lesta files: scripts\client\gui\mods\ported_guns\techtree_filler2_ports.json, written by tools\gun_systems.py.
+
+Offline mod 1.1.4 (since 14 December 2026)
+------------------------------------------
+This build is for offline LAN mod 1.1.4. That version's LAN server takes every tank's tier from its own list of stock tanks and refuses a tank that is not on it, so a download from before 14 December 2026 cannot start a battle in a ported tank under 1.1.4. The installer now also gives the server the tiers of the ported tanks (tier XI and XII count as tier X there, as before), and the add-on follows the other 1.1.4 changes (bot line-up rules, research, interior layouts).
+After every update of the offline launcher, run the installer of one installed pack again, with the game and the launcher closed: an update replaces the launcher's server files, and the installer's lines in them are gone. Until then the server refuses ported tanks.
+Tested with 1.1.4 on 14 December 2026 (two battles). The files are written to keep working with 1.1.3, but that was not tried again.

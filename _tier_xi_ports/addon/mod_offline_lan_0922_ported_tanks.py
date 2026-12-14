@@ -14,12 +14,19 @@ MODULE_SLOTS = ('chassis', 'engine', 'fuel_tank', 'gun', 'radio', 'turret')
 SERVER_TABLE = ('_internal', 'servers', '0.9.22', 'src', 'res', 'scripts', 'client', 'gui', 'mods',
                 'offline_lan_0922')
 SERVER_HOOK = 'ported_bot_plans'
+SERVER_FILES = ('bot_fitting_data.py', 'credit_coefficients.py')
 SERVER_START = 'Starting the 0.9.22 LAN server from '
 SESSION_LOGS = 50
 RUNTIME_MODULE = 'gui.mods.offline_lan_0922.battle_runtime'
 LAYOUT_ENTITIES = ('ammoBay', 'engine', 'fuelTank', 'radio', 'surveyingDevice', 'turretRotator')
 LAYOUT_PARENTS = ('hull', 'turret')
 LAYOUT_SOURCE = 'ported_template'
+LAYOUT_SHAPES = {'engine': 'engine_compound_box', 'ammoBay': 'ammo_rack_boxes', 'fuelTank': 'capsule_longest',
+                 'radio': 'box', 'turretRotator': 'elliptic_ring_capsules', 'surveyingDevice': 'ellipsoid'}
+CREW_SHAPE = 'crew_capsule_head'
+TIER_MODULE = 'gui.mods.offline_lan_0922.credit_coefficients'
+TIER_TABLE = 'VEHICLE_TIERS'
+MOVED_MODULES = (('gui.mods.offline_lan_0922.ai', 'planner', 'gui.mods.offline_lan_0922.bot_lineup'),)
 STOCK_NATIONS = ('ussr', 'germany', 'usa', 'china', 'france', 'uk', 'japan', 'czech', 'sweden', 'poland')
 TEMPLATE_NATION = 'poland'
 LOCALE_MODULES = ('NATIONS', 'MENU', 'TOOLTIPS', 'DIALOGS', 'RES_ICONS')
@@ -541,8 +548,10 @@ def server_hooked(root=None):
     hooked = False
     for folder in server_folders(root):
         try:
-            with open(os.path.join(folder, 'bot_fitting_data.py'), 'rb') as handle:
-                found = SERVER_HOOK in handle.read()
+            found = True
+            for name in SERVER_FILES:
+                with open(os.path.join(folder, name), 'rb') as handle:
+                    found = found and SERVER_HOOK in handle.read()
         except (IOError, OSError):
             continue
         if found and os.path.isfile(os.path.join(folder, SERVER_HOOK + '.py')):
@@ -760,6 +769,13 @@ def collector_compact_descrs(vehicles, registries):
     return found
 
 
+def research_entries(vehicles, economy, compact_descr):
+    listed = getattr(economy, 'unlock_descriptors', None)
+    if listed is not None:
+        return listed(vehicles, compact_descr)
+    return list(getattr(vehicles.getVehicleType(int(compact_descr)), 'unlocksDescrs', ()) or ())
+
+
 def research_grants(vehicles, economy, registries, career):
     ported = ported_compact_descrs(vehicles, registries)
     sources = vehicles.getUnlocksSources() if career else {}
@@ -775,7 +791,7 @@ def research_grants(vehicles, economy, registries, career):
             starters.append(compact_descr)
         else:
             grants.add(compact_descr)
-            for entry in economy.unlock_descriptors(vehicles, compact_descr):
+            for entry in research_entries(vehicles, economy, compact_descr):
                 grants.add(int(entry[1]))
         grants.update(economy.autounlocked_items(vehicles, compact_descr))
     return grants, starters
@@ -964,6 +980,40 @@ def install_garage_hooks(registries):
     log('style grants, tier outfits and research grants for ported tanks are active')
 
 
+def install_moved_modules(registries):
+    import importlib
+    for package_name, name, target_name in MOVED_MODULES:
+        full_name = '%s.%s' % (package_name, name)
+        try:
+            importlib.import_module(full_name)
+            continue
+        except ImportError:
+            pass
+        package = importlib.import_module(package_name)
+        target = importlib.import_module(target_name)
+        sys.modules[full_name] = target
+        setattr(package, name, target)
+        log('%s answers for %s, which this offline mod no longer has' % (target_name, full_name))
+
+
+def install_tiers(registries):
+    import importlib
+    import items.vehicles as vehicles
+    names = ported_names(registries)
+    table = getattr(importlib.import_module(TIER_MODULE), TIER_TABLE, None)
+    if not isinstance(table, dict):
+        log('battle tiers unchanged: the offline mod keeps no tier table')
+        return
+    for name in names:
+        if name in table:
+            continue
+        try:
+            table[name] = int(vehicles.getVehicleType(vehicles.makeVehicleTypeCompDescrByName(name)).level)
+        except Exception as error:
+            log('%s has no battle tier: %s' % (name, str(error) or error.__class__.__name__))
+    log('battle tiers ready for %d of %d ported vehicle(s)' % (len([name for name in names if name in table]), len(names)))
+
+
 def install_bots(registries):
     PORTED.update(ported_names(registries))
     try:
@@ -1059,7 +1109,38 @@ def register_layouts(registries):
     return sorted(LAYOUTS)
 
 
+def ported_candidates(profile, crew, official_geometry):
+    candidates = []
+    for entity, parent, zone_id, center, half in profile['module_zones']:
+        if entity in official_geometry:
+            continue
+        candidates.append({'entity': entity, 'kind': 'module', 'parent': parent, 'zone_id': zone_id,
+                           'center_fractions': center, 'half_fractions': half, 'role_data': None,
+                           'shape_hint': LAYOUT_SHAPES.get(entity, 'box')})
+    for index, role_data in enumerate(crew):
+        if index >= len(profile['crew_zones']) or role_data['entity'] in official_geometry:
+            continue
+        parent, zone_id, center, half = profile['crew_zones'][index]
+        candidates.append({'entity': role_data['entity'], 'kind': 'crew', 'parent': parent, 'zone_id': zone_id,
+                           'center_fractions': center, 'half_fractions': half, 'role_data': role_data,
+                           'shape_hint': CREW_SHAPE})
+    return candidates, frozenset(), []
+
+
+def hook_candidates(layouts):
+    decoded = getattr(layouts, '_decoded_candidates', None)
+    if decoded is None or _hooked(decoded):
+        return
+
+    def _decoded_candidates(vehicle_descriptor, profile, crew, bounds, official_geometry, *args, **kwargs):
+        if isinstance(profile, dict) and profile.get('confidence') == LAYOUT_SOURCE:
+            return ported_candidates(profile, crew, official_geometry)
+        return decoded(vehicle_descriptor, profile, crew, bounds, official_geometry, *args, **kwargs)
+    layouts._decoded_candidates = _mark(_decoded_candidates)
+
+
 def hook_profiles(layouts):
+    hook_candidates(layouts)
     compiled = layouts._compiled_profile
     if _hooked(compiled):
         return
@@ -1333,7 +1414,9 @@ def install():
     registries = load_registries()
     _state['registries'] = registries
     for label, step in (('nations', install_nations), ('prices', install_prices), ('garage hooks', install_garage_hooks),
-                        ('bot line-ups', install_bots), ('interior layouts', install_layouts)):
+                        ('moved modules', install_moved_modules), ('battle tiers', install_tiers),
+                        ('bot line-ups', install_bots),
+                        ('interior layouts', install_layouts)):
         try:
             step(registries)
         except Exception as error:

@@ -1,9 +1,15 @@
 import json
 import os
+import re
 import sys
 
 TAG = '[Ported Tanks] '
 REGISTRY_PARTS = ('scripts', 'client', 'gui', 'mods', 'ported_vehicles')
+LIST_PARTS = ('scripts', 'item_defs', 'vehicles')
+LIST_FILE = 'list.xml'
+VEHICLE_BLOCK = re.compile(r'<([A-Za-z0-9_\-]+)>\s*<id>\s*\d+\s*</id>(.*?)</\1>', re.S)
+LEVEL = re.compile(r'<level>\s*(\d+)\s*</level>')
+SERVER_TOP_TIER = 10
 TIERS = ('rookie', 'regular', 'veteran', 'elite')
 CLASSES = ('lightTank', 'mediumTank', 'heavyTank', 'SPG', 'AT-SPG')
 ROW_KEYS = ('crew', 'devices', 'directive', 'modules', 'style')
@@ -101,6 +107,70 @@ def keep_artillery_off_radio(classes):
     return True
 
 
+def registries(folder):
+    for file_name in sorted(os.listdir(folder)):
+        if not file_name.lower().endswith('.json'):
+            continue
+        try:
+            with open(os.path.join(folder, file_name), 'r', encoding='utf-8') as handle:
+                registry = json.load(handle)
+        except Exception as error:
+            log('%s skipped: %s' % (file_name, error))
+            continue
+        if isinstance(registry, dict):
+            yield file_name, registry
+
+
+def listed_levels(folder):
+    levels = {}
+    version = folder
+    for part in REGISTRY_PARTS:
+        version = os.path.dirname(version)
+    base = os.path.join(version, *LIST_PARTS)
+    if not os.path.isdir(base):
+        return levels
+    for nation in sorted(os.listdir(base)):
+        path = os.path.join(base, nation, LIST_FILE)
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, 'r', encoding='utf-8', errors='replace') as handle:
+                text = handle.read()
+        except Exception as error:
+            log('%s/%s skipped: %s' % (nation, LIST_FILE, error))
+            continue
+        for block in VEHICLE_BLOCK.finditer(text):
+            level = LEVEL.search(block.group(2))
+            if level:
+                levels['%s:%s' % (nation, block.group(1))] = int(level.group(1))
+    return levels
+
+
+def tiers(table, start=None):
+    root = game_root(start or os.path.dirname(os.path.abspath(__file__)))
+    folder = registry_folder(root) if root else None
+    if folder is None:
+        log('no ported_vehicles folder found; only stock tanks can join a battle')
+        return 0
+    levels = listed_levels(folder)
+    names = set()
+    for file_name, registry in registries(folder):
+        names.update(str(name) for name in (registry.get('vehicles') or {}))
+    added = []
+    missing = []
+    for name in sorted(names):
+        if name in table:
+            continue
+        if name not in levels:
+            missing.append(name)
+            continue
+        table[name] = max(1, min(SERVER_TOP_TIER, levels[name]))
+        added.append(name)
+    log('battle tiers added for %d ported tank(s)%s' % (
+        len(added), ('; no tier found for ' + ', '.join(missing)) if missing else ''))
+    return len(added)
+
+
 def merge(plans, classes, start=None):
     try:
         keep_artillery_off_radio(classes)
@@ -112,16 +182,8 @@ def merge(plans, classes, start=None):
         log('no ported_vehicles folder found; bots drive stock tanks only')
         return 0
     added = []
-    for file_name in sorted(os.listdir(folder)):
-        if not file_name.lower().endswith('.json'):
-            continue
-        try:
-            with open(os.path.join(folder, file_name), 'r', encoding='utf-8') as handle:
-                registry = json.load(handle)
-        except Exception as error:
-            log('%s skipped: %s' % (file_name, error))
-            continue
-        bots = registry.get('bots') if isinstance(registry, dict) else None
+    for file_name, registry in registries(folder):
+        bots = registry.get('bots')
         for name in sorted(bots or {}):
             if name in plans:
                 continue

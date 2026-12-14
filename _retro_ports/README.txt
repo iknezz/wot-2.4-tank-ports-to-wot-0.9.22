@@ -1,7 +1,7 @@
 WOT 0.9.1 Retro Ports to WoT 0.9.22
 ===================================
 
-Four tanks as they were in World of Tanks 0.9.1 (EU client 0.09.01.00.00), taken from that client and converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.3): the Waffenträger auf E-100, the FV215b (183) "Deathstar", the FV4202 and the AMX 50 Foch (155), with their 0.9.1 models, armour, guns and values.
+Four tanks as they were in World of Tanks 0.9.1 (EU client 0.09.01.00.00), taken from that client and converted for WoT 0.9.22 HD with the offline LAN mod (org.colorfulmeans.offline_lan_0922 1.1.4): the Waffenträger auf E-100, the FV215b (183) "Deathstar", the FV4202 and the AMX 50 Foch (155), with their 0.9.1 models, armour, guns and values.
 
 0.9.22 still has these four tanks in its files, with the values later patches gave them, but no one can buy them there. The ported tanks are new vehicles next to them, named "... Restored" (the 183 is the "Deathstar"), so no stock tank changes. They are tech tree tanks: researched with XP and bought for credits, not premiums.
 
@@ -47,7 +47,7 @@ Where they are in the tech tree
 
 Needs
 -----
-  WoT 0.9.22 HD with the offline LAN mod 1.1.3 in mods\0.9.22.0.1.
+  WoT 0.9.22 HD with the offline LAN mod 1.1.4 in mods\0.9.22.0.1.
   Without that mod the tanks still load, but they have no price and get no styles.
 
 Install
@@ -105,3 +105,9 @@ What else is in here
   tools\              The converters and helpers used for the port (Python 3), with tools\docstrings.txt, and tools\loadtest (Python 2.7), which checks without starting the game that it can read every tank.
   tanks\              One file list per tank.
   payload\            The files that get installed.
+
+Offline mod 1.1.4 (since 14 December 2026)
+------------------------------------------
+This build is for offline LAN mod 1.1.4. That version's LAN server takes every tank's tier from its own list of stock tanks and refuses a tank that is not on it, so a download from before 14 December 2026 cannot start a battle in a ported tank under 1.1.4. The installer now also gives the server the tiers of the ported tanks (tier XI and XII count as tier X there, as before), and the add-on follows the other 1.1.4 changes (bot line-up rules, research, interior layouts).
+After every update of the offline launcher, run the installer of one installed pack again, with the game and the launcher closed: an update replaces the launcher's server files, and the installer's lines in them are gone. Until then the server refuses ported tanks.
+Tested with 1.1.4 on 14 December 2026 (two battles). The files are written to keep working with 1.1.3, but that was not tried again.
