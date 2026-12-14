@@ -30,7 +30,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 ### 🏆 [Ultimate All in One Pack DLC v5: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)
 
-<sub>The seven packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 13.1 GB archive, one installer, no order to keep. Download link coming soon. Remove any separate pack first.</sub>
+<sub>The ten packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 13.8 GB archive, one installer, no order to keep. Download link coming soon. Remove any separate pack first.</sub>
 
 ### 🆕 Every pack is DLC v5 for 1.1.4: ready for the offline LAN mod 1.1.4
 
@@ -469,7 +469,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 ## 📦 Install
 
-**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.4, and free space in the game folder for the extracted pack and its installed copy: about 5.5 GB for New Nations, 1.5 GB for Handpicked 2.4, 1 GB for Retro Pack, 4 GB for Tech Tree Fillers, 8 GB for Tech Tree Fillers 2, 7 GB for Tier XI Pack, 0.6 GB for UI Fixes (which needs no offline mod) and 52 GB for the Ultimate All in One Pack.
+**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.4, and free space in the game folder for the extracted pack and its installed copy: about 5.5 GB for New Nations, 1.5 GB for Handpicked 2.4, 1 GB for Retro Pack, 4 GB for Tech Tree Fillers, 8 GB for Tech Tree Fillers 2, 7 GB for Tier XI Pack, 0.6 GB for UI Fixes (which needs no offline mod) and 56 GB for the Ultimate All in One Pack.
 
 | Release | Download | Folder | Install script |
 |---|---|---|---|
@@ -483,7 +483,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🖌️ All Paints & Camos DLC v5 | [**WOT All Paints and Camos DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0) (RAR, 655 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
 | 🤝 Friends and Platoons DLC v5 | [**WOT Friends and Platoons DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0) (RAR, 80 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
 | ⚙️ Engine Updates DLC v5 | [**WOT Engine Updates DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0) (RAR, 80 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
-| 🏆 Ultimate All in One DLC v5 | **Ultimate All in One Pack DLC v5** (download link coming soon; RAR, 13.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
+| 🏆 Ultimate All in One DLC v5 | **Ultimate All in One Pack DLC v5** (download link coming soon; RAR, 13.8 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
 > [!TIP]
 > The download link of the Ultimate All in One Pack is coming soon.
