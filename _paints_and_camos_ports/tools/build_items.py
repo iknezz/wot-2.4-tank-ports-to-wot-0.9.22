@@ -55,6 +55,18 @@ EMISSION = set(('emission', 'emissionMap'))
 FAINT = 0.08
 PLACEHOLDERS = ('', 'placeholder', 'empty')
 OTHER_GROUP = 'Other'
+MERGED = '_AllinOne_Tank_ports'
+UNSEEN = 'hiddenInUI'
+UNSEEN_PRICE = {'paint': 'custom paint notInShop', 'camouflage': 'legacy notInShop'}
+BLACK = 0.06
+SAMPLE = 64
+STYLES = 'styles'
+STYLE_ICON = 'gui/maps/vehicles/styles/ported/%d.png'
+STYLE_ICON_SIZE = (278, 102)
+STYLE_PRICE = 'style gold'
+STYLE_SEASONS = ('winter', 'summer', 'desert', 'event', 'all')
+SOLID = ('c11n3D',)
+PARTS = collections.OrderedDict((('paint', 'paints'), ('camouflage', 'camouflages')))
 BLOCK = {b'DXT1': 8, b'DXT3': 16, b'DXT5': 16}
 LETTERS = {'\u0142': 'l', '\u0141': 'L', '\u00df': 'ss', '\u00f8': 'o', '\u00d8': 'O', '\u0111': 'd', '\u0110': 'D',
            '\u2010': '-', '\u2011': '-', '\u2012': '-', '\u2013': '-', '\u2014': '-', '\u2015': '-',
@@ -255,6 +267,20 @@ def converted_filter(row, vehicles):
     return scope, tuple(includes), tuple(excludes)
 
 
+def foreign(path):
+    path = os.path.abspath(path)
+    return path.startswith(PORTS + os.sep) or path.startswith(os.path.join(GAME, MERGED) + os.sep)
+
+
+def installed_copy(path):
+    live = os.path.join(GAME, 'res_mods', VERSION) + os.sep
+    path = os.path.abspath(path)
+    if not path.startswith(live):
+        return False
+    rel = path[len(live):]
+    return not any(not foreign(other) for other in glob.glob(os.path.join(GAME, '_*', 'payload', 'res_mods', VERSION, rel)))
+
+
 def existing_lists(stock):
     found = collections.OrderedDict()
     for kind, folder in KINDS.items():
@@ -262,7 +288,7 @@ def existing_lists(stock):
         rows = [('stock', read_items(stock.read(rel), kind, rel))]
         pattern = os.path.join(GAME, '_*', 'payload', 'res_mods', VERSION, *rel.split('/'))
         for path in sorted(glob.glob(pattern)) + [os.path.join(GAME, 'res_mods', VERSION, *rel.split('/'))]:
-            if os.path.isfile(path) and not os.path.abspath(path).startswith(PORTS + os.sep):
+            if os.path.isfile(path) and not foreign(path):
                 with open(path, 'rb') as handle:
                     rows.append((os.path.relpath(path, GAME), read_items(handle.read(), kind, path)))
         found[kind] = rows
@@ -274,18 +300,32 @@ def other_ported(kind):
     folder = KINDS[kind]
     pattern = os.path.join(GAME, '_*', 'payload', 'res_mods', VERSION, *(FOLDER + folder).split('/'))
     for base in sorted(glob.glob(pattern)) + [os.path.join(GAME, 'res_mods', VERSION, *(FOLDER + folder).split('/'))]:
-        if os.path.abspath(base).startswith(PORTS + os.sep):
+        if foreign(base):
             continue
         for path in glob.glob(os.path.join(base, 'ported_*.xml')):
             with open(path, 'rb') as handle:
                 data = handle.read()
             own = os.path.join(PAYLOAD, *(FOLDER + folder).split('/') + [os.path.basename(path)])
-            if os.path.isfile(own):
-                with open(own, 'rb') as handle:
-                    if handle.read() == data:
-                        continue
+            if os.path.isfile(own) and installed_copy(path):
+                continue
             used.update(row['id'] for row in read_items(data, kind, path))
     return used
+
+
+def draws_black(client, row, known, palette=None):
+    palette = row['palettes'][0] if palette is None else palette
+    key = (row['source'], row['texture'].lower(), palette)
+    if key not in known:
+        image = Image.open(io.BytesIO(client.read(row['texture'])))
+        image.load()
+        mask = np.asarray(image.convert('RGBA').resize((SAMPLE, SAMPLE)), dtype=np.float64) / 255.0
+        shown = np.zeros((SAMPLE, SAMPLE, 3)) + 0.5
+        for index in range(4):
+            value = [float(part) for part in palette[index].split()]
+            weight = (mask[..., index] * (value[3] / 255.0))[..., None]
+            shown = shown * (1 - weight) + np.array(value[:3]) / 255.0 * weight
+        known[key] = float(shown.mean()) < BLACK
+    return known[key]
 
 
 def faint(data):
@@ -295,14 +335,17 @@ def faint(data):
 
 
 def decide(kind, sources, existing, clients):
-    sold = set()
-    for origin, rows in existing:
+    sold = {}
+    for index, (origin, rows) in enumerate(existing):
         for row in rows:
             if not hidden(row):
-                sold.add(likeness(row) + (include_nations(row),))
+                found = index == 0 and row['id'] or None
+                sold.setdefault(likeness(row) + (include_nations(row),), found)
                 if kind == 'camouflage':
-                    sold.add(likeness(row))
-    kept, seen = [], set()
+                    sold.setdefault(likeness(row), found)
+    kept, seen = [], {}
+    where = {}
+    black = {}
     skipped = collections.OrderedDict()
 
     def skip(source, reason, row):
@@ -310,7 +353,10 @@ def decide(kind, sources, existing, clients):
     for source in SOURCES:
         for row in sources[source]:
             row['source'] = source
+            row['shown'] = UNSEEN not in row['tags']
+            row['used'] = False
             nations = include_nations(row)
+            match = None
             if kind == 'camouflage':
                 if not row['texture'] or not clients[source].has(row['texture']):
                     skip(source, 'no texture in the client', row)
@@ -327,19 +373,234 @@ def decide(kind, sources, existing, clients):
                 if not row['palettes'] or any(len(p) != 4 for p in row['palettes']):
                     skip(source, 'no four-colour palette', row)
                     continue
-                if likeness(row) in sold or likeness(row) + (nations,) in sold:
-                    skip(source, 'already sold in 0.9.22 or by another pack', row)
+                if draws_black(clients[source], row, black):
+                    skip(source, 'a full-colour pattern (2.x fullRGB): 0.9.22 mixes four colours and draws it black', row)
                     continue
+                for key in (likeness(row), likeness(row) + (nations,)):
+                    if key in sold:
+                        match = key
+                        break
             elif likeness(row) + (nations,) in sold:
+                match = likeness(row) + (nations,)
+            if match is not None:
                 skip(source, 'already sold in 0.9.22 or by another pack', row)
+                if sold[match]:
+                    where[(source, row['id'])] = ('stock', sold[match])
                 continue
             key = likeness(row) + (nations, row['season'].lower())
             if key in seen:
                 skip(source, 'same look as an item already taken', row)
+                seen[key]['shown'] = seen[key]['shown'] or row['shown']
+                where[(source, row['id'])] = ('new', seen[key])
                 continue
-            seen.add(key)
+            seen[key] = row
+            where[(source, row['id'])] = ('new', row)
+            kept.append(row)
+    return kept, skipped, where
+
+
+def outfit_parts(node, name):
+    found = node.get(name)
+    return found.all('item') if found is not None else []
+
+
+def read_styles(data, label):
+    root = bwxml.loads(data, label)
+    rows = []
+    for group in root.all('itemGroup'):
+        for item in group.all('style'):
+            def value(name):
+                return text_of(item, name) or text_of(group, name)
+            outfits = []
+            holder = item.get('outfits')
+            for outfit in (holder.all('outfit') if holder is not None else ()):
+                outfits.append({
+                    'season': text_of(outfit, 'season').lower(),
+                    'camouflage': [(int(text_of(part, 'id')), int(text_of(part, 'patternSize') or 1),
+                                    int(text_of(part, 'palette') or 0), int(text_of(part, 'appliedTo') or 0))
+                                   for part in outfit_parts(outfit, 'camouflages')],
+                    'paint': [(int(text_of(part, 'id')), int(text_of(part, 'appliedTo') or 0))
+                              for part in outfit_parts(outfit, 'paints')],
+                    'effects': [int(part.text.strip()) for part in outfit_parts(outfit, 'modifications')
+                                if part.text and part.text.strip().isdigit()],
+                    'left': sorted(child.name for child in outfit.children
+                                   if child.name not in ('season', 'camouflages', 'paints', 'modifications'))})
+            rows.append({'kind': 'style', 'id': int(text_of(item, 'id')), 'title': text_of(item, 'userString'),
+                         'description': text_of(item, 'description'), 'texture': text_of(item, 'texture').replace('\\', '/'),
+                         'group_title': text_of(group, 'userString'), 'group_name': text_of(group, 'name'),
+                         'price_group': value('priceGroup'), 'season': value('season') or 'ALL',
+                         'tags': sorted(set((text_of(group, 'tags') + ' ' + text_of(item, 'tags')).split())),
+                         'solid': item.get('modelsSet') is not None, 'rent': value('isRent').lower() == 'true',
+                         'filter': filter_nodes(item, group), 'outfits': outfits})
+    return rows
+
+
+def existing_styles(stock):
+    rel = FOLDER + STYLES + '/list.xml'
+    rows = list(read_styles(stock.read(rel), rel))
+    pattern = os.path.join(GAME, '_*', 'payload', 'res_mods', VERSION, *rel.split('/'))
+    for path in sorted(glob.glob(pattern)) + [os.path.join(GAME, 'res_mods', VERSION, *rel.split('/'))]:
+        if os.path.isfile(path) and not foreign(path):
+            with open(path, 'rb') as handle:
+                rows.extend(read_styles(handle.read(), path))
+    folder = os.path.join(GAME, 'res_mods', VERSION, *(FOLDER + STYLES).split('/'))
+    for base in sorted(glob.glob(os.path.join(GAME, '_*', 'payload', 'res_mods', VERSION, *(FOLDER + STYLES).split('/')))) + [folder]:
+        if foreign(base):
+            continue
+        for path in glob.glob(os.path.join(base, 'ported_*.xml')):
+            with open(path, 'rb') as handle:
+                data = handle.read()
+            own = os.path.join(PAYLOAD, *(FOLDER + STYLES).split('/') + [os.path.basename(path)])
+            if os.path.isfile(own) and installed_copy(path):
+                continue
+            rows.extend(read_styles(data, path))
+    return rows
+
+
+def decide_styles(sources, existing, where, clients, effects, lists, stock_rows):
+    titles = set(row['title'] for row in existing)
+    kept = []
+    black = {}
+    skipped = collections.OrderedDict()
+
+    def skip(source, reason, row):
+        skipped.setdefault((source, reason), []).append(row['id'])
+    for source in SOURCES:
+        for row in sources[source]:
+            row['source'] = source
+            if row['solid'] or set(row['tags']) & set(SOLID):
+                skip(source, 'a 3D style: it swaps the tank\'s model', row)
+                continue
+            if UNSEEN in row['tags']:
+                skip(source, 'hidden in the client\'s own Exterior screen', row)
+                continue
+            if row['rent']:
+                skip(source, 'a rental style', row)
+                continue
+            if row['title'] in titles:
+                skip(source, 'already in 0.9.22, in another pack, or taken from the 2.4 client', row)
+                continue
+            if not row['texture'] or not clients[source].has(row['texture']):
+                skip(source, 'no picture in the client', row)
+                continue
+            seasons = [outfit['season'] for outfit in row['outfits']]
+            if not seasons or any(season not in STYLE_SEASONS for season in seasons) or len(set(seasons)) != len(seasons):
+                skip(source, 'seasons 0.9.22 cannot read', row)
+                continue
+            if not any(outfit[kind] for outfit in row['outfits'] for kind in PARTS):
+                skip(source, 'neither a camouflage nor a paint in it', row)
+                continue
+            if any(where[kind].get((source, part[0])) is None
+                   for outfit in row['outfits'] for kind in PARTS for part in outfit[kind]):
+                skip(source, 'its camouflage is one 0.9.22 cannot draw', row)
+                continue
+            plans = []
+            fault = None
+            for outfit in row['outfits']:
+                made = {'paint': [], 'camouflage': []}
+                for part in outfit['paint']:
+                    state, target = where['paint'][(source, part[0])]
+                    made['paint'].append((state, target, part[1]))
+                for identifier, size, palette, area in outfit['camouflage']:
+                    state, target = where['camouflage'][(source, identifier)]
+                    origin = lists[source][identifier]
+                    colours = origin['palettes'][palette if 0 <= palette < len(origin['palettes']) else 0]
+                    if draws_black(clients[source], origin, black, colours):
+                        fault = 'its camouflage is one 0.9.22 cannot draw'
+                        break
+                    if state == 'stock' and colours not in stock_rows[target]['palettes']:
+                        fault = 'it uses colours a 0.9.22 camouflage of the same pattern does not have'
+                        break
+                    made['camouflage'].append((state, target, size if 0 <= size <= 2 else 1, colours, area))
+                if fault:
+                    break
+                plans.append(made)
+            if fault:
+                skip(source, fault, row)
+                continue
+            for outfit, made in zip(row['outfits'], plans):
+                for state, target, area in made['paint']:
+                    if state == 'new':
+                        target['used'] = True
+                for state, target, size, colours, area in made['camouflage']:
+                    if state == 'new':
+                        target['used'] = True
+                        if colours not in target['palettes']:
+                            target['palettes'] = tuple(target['palettes']) + (colours,)
+                outfit['plan'] = made
+                outfit['effects'] = [effect for effect in outfit['effects'] if effect in effects[source]]
+            titles.add(row['title'])
             kept.append(row)
     return kept, skipped
+
+
+def stock_effects(clients):
+    found = {}
+    for label, client in clients.items():
+        names = {}
+        rel = FOLDER + 'modifications/list.xml'
+        root = bwxml.loads(client.read(rel), rel)
+        for group in root.all('itemGroup'):
+            for item in group.all('modification'):
+                names[int(text_of(item, 'id'))] = text_of(item, 'userString')
+        found[label] = names
+    return dict((source, set(i for i, name in found[source].items() if found['stock'].get(i) == name)) for source in SOURCES)
+
+
+def style_sections(rows):
+    groups = collections.OrderedDict()
+    for row in rows:
+        groups.setdefault((row['scope'], row['includes'], row['excludes']), []).append(row)
+    files = collections.OrderedDict()
+    for (scope, includes, excludes), members in groups.items():
+        head = [leaf('priceGroup', STYLE_PRICE)]
+        made = filter_section(includes, excludes)
+        if made is not None:
+            head.append(made)
+        for row in members:
+            outfits = []
+            for outfit in row['outfits']:
+                parts = [leaf('season', 'ALL' if outfit['season'] == 'all' else outfit['season'])]
+                if outfit['made']['paint']:
+                    parts.append(section('paints', [section('item', [leaf('id', str(i)), leaf('appliedTo', str(area))])
+                                                    for i, area in outfit['made']['paint']]))
+                if outfit['made']['camouflage']:
+                    parts.append(section('camouflages', [section('item', [
+                        leaf('id', str(i)), leaf('patternSize', str(size)), leaf('palette', str(palette)),
+                        leaf('appliedTo', str(area))]) for i, size, palette, area in outfit['made']['camouflage']]))
+                if outfit['effects']:
+                    parts.append(section('modifications', [leaf('item', str(effect)) for effect in outfit['effects']]))
+                outfits.append(section('outfit', parts))
+            item = [leaf('id', str(row['new_id'])), leaf('userString', row['name'])]
+            if row['text']:
+                item.append(leaf('description', row['text']))
+            item += [leaf('texture', row['icon']), leaf('season', 'ALL'), leaf('historical', 'false'),
+                     section('outfits', outfits)]
+            head.append(section('style', item))
+        files.setdefault(scope, []).append(section('itemGroup', head))
+    return files
+
+
+def write_style_icons(rows, clients, written):
+    width, height = STYLE_ICON_SIZE
+    for row in rows:
+        image = Image.open(io.BytesIO(clients[row['source']].read(row['texture']))).convert('RGBA')
+        scale = max(width / float(image.width), height / float(image.height))
+        size = (max(width, int(round(image.width * scale))), max(height, int(round(image.height * scale))))
+        if size != image.size:
+            image = image.resize(size, Image.LANCZOS)
+        left, top = (image.width - width) // 2, (image.height - height) // 2
+        image = image.crop((left, top, left + width, top + height))
+        buffer = io.BytesIO()
+        image.save(buffer, 'PNG', optimize=True)
+        data = buffer.getvalue()
+        rel = STYLE_ICON % row['new_id']
+        path = os.path.join(PAYLOAD, *rel.split('/'))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as handle:
+            handle.write(data)
+        written[rel.lower()] = sha(data)
+        row['icon'] = rel
 
 
 def allocate(kind, rows, used):
@@ -470,17 +731,17 @@ def group_sections(kind, rows, existing):
     groups = collections.OrderedDict()
     for row in rows:
         key = (row['scope'], row['source'], row['group_text'], season_text(row['season']), row['historical'] == '0',
-               row['includes'], row['excludes'], row.get('invisibility'))
+               row['includes'], row['excludes'], row.get('invisibility'), row['shown'])
         groups.setdefault(key, []).append(row)
     files = collections.OrderedDict()
     for key, members in groups.items():
-        scope, source, title, season, historical, includes, excludes, invisibility = key
+        scope, source, title, season, historical, includes, excludes, invisibility, shown = key
         head = [leaf('userString', title), leaf('season', season), leaf('historical', 'true' if historical else 'false')]
         if kind == 'paint':
-            head.append(leaf('priceGroup', PAINT_PRICE))
+            head.append(leaf('priceGroup', PAINT_PRICE if shown else UNSEEN_PRICE[kind]))
             head.append(section('usages', [section('item', [leaf('componentType', 'ALL'), leaf('cost', '1')])]))
         else:
-            head.append(leaf('priceGroup', camo_price(includes, existing)))
+            head.append(leaf('priceGroup', camo_price(includes, existing) if shown else UNSEEN_PRICE[kind]))
             head.append(leaf('invisibilityFactor', invisibility))
         made = filter_section(includes, excludes)
         if made is not None:
@@ -541,7 +802,7 @@ def game_texture(client, path):
 def other_files(rel):
     found = []
     for path in glob.glob(os.path.join(GAME, '_*', 'payload', 'res_mods', VERSION, *rel.split('/'))):
-        if not os.path.abspath(path).startswith(PORTS + os.sep):
+        if not foreign(path):
             found.append(path)
     return found
 
@@ -639,9 +900,9 @@ def write_icons(rows, model, written):
 def write_definitions(kind, files, written):
     made = []
     for scope, groups in files.items():
-        rel = OUTPUT % (KINDS[kind], scope)
+        rel = OUTPUT % (KINDS.get(kind, STYLES), scope)
         data = strip_props.encode(strip_props.MAGIC + b'\0', [], section('root', groups))
-        again = read_items(data, kind, rel)
+        again = read_styles(data, rel) if kind == 'style' else read_items(data, kind, rel)
         if strip_props.encode(*strip_props.parse(data)) != data:
             raise SystemExit('%s does not round trip' % rel)
         path = os.path.join(PAYLOAD, *rel.split('/'))
@@ -670,6 +931,16 @@ def remove_stale(written):
     return removed
 
 
+def named(texts, row, kind, folder):
+    fallback = re.sub(r'[_/]+', ' ', row['title'].replace(DOMAIN, '').replace('/label', '').replace('/name', ''))
+    name = texts.english(row['source'], row['title'], fallback.strip()) or fallback.strip()
+    if '?' in name or name.lower() in PLACEHOLDERS:
+        name = fallback.replace('repaint ', '').replace('camouflage ', '').strip()
+    if name.lower() in PLACEHOLDERS:
+        name = re.sub(r'[_/]+', ' ', row['group_name']).strip() or '%s %d' % (kind.capitalize(), row['id'])
+    return name
+
+
 def main(argv):
     os.makedirs(BUILD, exist_ok=True)
     report = []
@@ -684,27 +955,41 @@ def main(argv):
     written = {}
     texture_log = []
     plan = collections.OrderedDict()
+    found = collections.OrderedDict()
+    where = {}
     for kind, folder in KINDS.items():
         rel = FOLDER + folder + '/list.xml'
         sources = dict((source, read_items(clients[source].read(rel), kind, source + ' ' + rel)) for source in SOURCES)
         used = set(row['id'] for origin, rows in existing[kind] for row in rows) | other_ported(kind)
-        kept, skipped = decide(kind, sources, existing[kind], clients)
+        candidates, skipped, where[kind] = decide(kind, sources, existing[kind], clients)
+        found[kind] = (sources, used, candidates, skipped)
+    rel = FOLDER + STYLES + '/list.xml'
+    style_sources = dict((source, read_styles(clients[source].read(rel), source + ' ' + rel)) for source in SOURCES)
+    known_styles = existing_styles(clients['stock'])
+    lists = dict((source, dict((row['id'], row) for row in found['camouflage'][0][source])) for source in SOURCES)
+    stock_rows = dict((row['id'], row) for row in existing['camouflage'][0][1])
+    styles, style_skipped = decide_styles(style_sources, known_styles, where, clients, stock_effects(clients), lists,
+                                          stock_rows)
+    final = {}
+    for kind, folder in KINDS.items():
+        sources, used, candidates, skipped = found[kind]
+        kept = [row for row in candidates if row['shown'] or row['used']]
+        final[kind] = kept
         say('%s: 0.9.22 has %d; the game folder\'s lists and other packs use %d ids (%d to %d)' % (
             folder, len(existing[kind][0][1]), len(used), min(used), max(used)))
         for source in SOURCES:
-            say('  %s list: %d, taken %d' % (LABELS[source], len(sources[source]),
-                                             sum(1 for row in kept if row['source'] == source)))
+            mine = [row for row in candidates if row['source'] == source]
+            say('  %s list: %d; %d shown in the Exterior screen, %d more kept unseen as parts of preset styles' % (
+                LABELS[source], len(sources[source]), sum(1 for row in mine if row['shown']),
+                sum(1 for row in mine if not row['shown'] and row['used'])))
+            say('    skipped %d: hidden in the client\'s own Exterior screen (hiddenInUI) and in no style taken' % sum(
+                1 for row in mine if not row['shown'] and not row['used']))
             for (origin, reason), ids in skipped.items():
                 if origin == source:
                     say('    skipped %d: %s' % (len(ids), reason))
         for row in kept:
             row['scope'], row['includes'], row['excludes'] = converted_filter(row, vehicles)
-            fallback = re.sub(r'[_/]+', ' ', row['title'].replace(DOMAIN, '').replace('/label', '').replace('/name', ''))
-            row['name'] = texts.english(row['source'], row['title'], fallback.strip()) or fallback.strip()
-            if '?' in row['name'] or row['name'].lower() in PLACEHOLDERS:
-                row['name'] = fallback.replace('repaint ', '').replace('camouflage ', '').strip()
-            if row['name'].lower() in PLACEHOLDERS:
-                row['name'] = re.sub(r'[_/]+', ' ', row['group_name']).strip() or '%s %d' % (kind.capitalize(), row['id'])
+            row['name'] = named(texts, row, kind, folder)
             row['text'] = texts.describe(row)
             title = texts.english(row['source'], row['group_title'], row['group_name'] or folder) if row['group_title'] \
                 else (row['group_name'] or folder)
@@ -712,7 +997,7 @@ def main(argv):
                 title = re.sub(r'[_/]+', ' ', row['group_name']).strip() or OTHER_GROUP
             row['group_text'] = '%s (%s)' % (title, LABELS[row['source']])
         ids = allocate(kind, kept, used)
-        say('  new ids %d to %d (%d items)' % (min(ids), max(ids), len(ids)))
+        say('  ids %d to %d (%d items)' % (min(ids), max(ids), len(ids)))
         if kind == 'paint':
             write_icons(kept, icon_model(clients['stock'], existing), written)
             say('  %d paint icons drawn from the stock paint can' % len(kept))
@@ -729,7 +1014,38 @@ def main(argv):
         scopes = collections.Counter((row['source'], row['scope']) for row in kept)
         say('  by scope: %s' % ', '.join('%s %s %d' % (LABELS[s], scope, n) for (s, scope), n in sorted(scopes.items())))
         plan[kind] = [dict((k, row[k]) for k in ('source', 'id', 'new_id', 'name', 'scope', 'season', 'price_group', 'tags',
-                                                'texture', 'title')) for row in kept]
+                                                'texture', 'title', 'shown')) for row in kept]
+    used = set(row['id'] for row in known_styles)
+    say('%s: 0.9.22 and other packs have %d' % (STYLES, len(known_styles)))
+    for source in SOURCES:
+        say('  %s list: %d, taken %d' % (LABELS[source], len(style_sources[source]),
+                                         sum(1 for row in styles if row['source'] == source)))
+        for (origin, reason), ids in style_skipped.items():
+            if origin == source:
+                say('    skipped %d: %s' % (len(ids), reason))
+    left = collections.Counter()
+    for row in styles:
+        row['scope'], row['includes'], row['excludes'] = converted_filter(row, vehicles)
+        row['name'] = named(texts, row, 'style', STYLES)
+        row['text'] = texts.describe(row)
+        for outfit in row['outfits']:
+            made = {'paint': [(target['new_id'] if state == 'new' else target, area)
+                              for state, target, area in outfit['plan']['paint']], 'camouflage': []}
+            for state, target, size, colours, area in outfit['plan']['camouflage']:
+                palettes = target['palettes'] if state == 'new' else stock_rows[target]['palettes']
+                made['camouflage'].append((target['new_id'] if state == 'new' else target, size,
+                                           list(palettes).index(colours), area))
+            outfit['made'] = made
+            left.update(outfit['left'])
+    if styles:
+        ids = allocate('style', styles, used)
+        say('  ids %d to %d (%d styles)' % (min(ids), max(ids), len(ids)))
+        write_style_icons(styles, clients, written)
+        for rel_out, groups, items in write_definitions('style', style_sections(styles), written):
+            say('  %s: %d groups, %d styles' % (rel_out, groups, items))
+        say('  taken without what 0.9.22 cannot show: %s' % ', '.join('%s in %d outfits' % (key, left[key]) for key in sorted(left)))
+    plan['style'] = [dict((k, row[k]) for k in ('source', 'id', 'new_id', 'name', 'scope', 'tags', 'texture', 'title'))
+                     for row in styles]
     removed = remove_stale(written)
     say('%d payload files of this tool, %d stale files removed' % (len(written), removed))
     say('%d Lesta texts without an English entry in %s (written in Latin letters), %d text keys in neither client' % (

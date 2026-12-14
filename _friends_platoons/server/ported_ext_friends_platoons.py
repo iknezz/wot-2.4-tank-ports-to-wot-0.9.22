@@ -497,18 +497,130 @@ class Service(object):
         platoon = self.platoons.get(message.get('platoon'))
         if platoon is None or platoon.id not in link.invites:
             return self.error(link, 'accept', 'invite_gone')
-        if platoon.state != 'idle':
+        group = None
+        player = None
+        if platoon.state == 'battle':
+            player = self.room_player(link)
+            group = self.battle_group(platoon)
+            if player is None or group is None or player.team != group['team']:
+                return self.error(link, 'accept', 'busy')
+        elif platoon.state != 'idle':
             return self.error(link, 'accept', 'busy')
         if len(platoon.humans()) >= PLATOON_SIZE:
             return self.error(link, 'accept', 'full')
+        own = self.platoons.get(link.platoon)
+        if group is not None and own is not None and own.state == 'battle':
+            return self.error(link, 'accept', 'in_platoon')
+        fielded = set(group['bots']) if group is not None else set()
+        spare = [row for row in platoon.bots() if row['name'] not in fielded]
+        if len(platoon.members) - len(spare) >= PLATOON_SIZE:
+            return self.error(link, 'accept', 'full')
         if link.platoon is not None:
             self.leave(link)
-        while len(platoon.members) >= PLATOON_SIZE and platoon.bots():
-            platoon.members.remove(platoon.bots()[-1])
+        while len(platoon.members) >= PLATOON_SIZE and spare:
+            platoon.members.remove(spare.pop())
         link.invites.discard(platoon.id)
         link.platoon = platoon.id
         platoon.members.append({'kind': 'player', 'id': link.id})
+        if group is not None:
+            group['players'].append(player.name)
+            group['player_ids'].append(player.player_id)
+            self.send_groups()
         self.notice(platoon, 'joined', name=link.name)
+        self.publish(platoon)
+
+    def battle_group(self, platoon):
+        if self.groups_round != self.state.round_id:
+            return None
+        for group in self.groups:
+            if group['platoon'] == platoon.id:
+                return group
+        return None
+
+    def send_groups(self):
+        message = {'type': 'battle_platoons', 'round_id': self.groups_round, 'groups': self.groups}
+        for link in list(self.links.values()):
+            link.send(message)
+
+    def enter_battle(self, platoon, player):
+        state = self.state
+        if self.groups_round != state.round_id:
+            self.groups = []
+            self.groups_round = state.round_id
+        group = self.battle_group(platoon)
+        if group is None:
+            group = {'platoon': platoon.id, 'team': player.team, 'players': [player.name],
+                     'player_ids': [player.player_id], 'bots': [], 'bot_ids': [],
+                     'commander_id': player.player_id}
+            self.groups.append(group)
+        if platoon.state == 'idle':
+            platoon.state = 'battle'
+            platoon.team = player.team
+            platoon.ready.clear()
+        return group
+
+    def player_link(self, player):
+        for link in self.links.values():
+            if self.room_player(link) is player:
+                return link
+        return None
+
+    def on_battle_invite(self, link, message):
+        state = self.state
+        player = self.room_player(link)
+        if player is None or state.phase == 'waiting':
+            return self.error(link, 'battle_invite', 'not_in_battle')
+        kind = message.get('kind')
+        ident = message.get('id')
+        if kind not in ('player', 'bot') or not isinstance(ident, int):
+            return self.error(link, 'battle_invite', 'bad_request')
+        platoon = self.platoons.get(link.platoon)
+        if platoon is not None and platoon.commander != link.id:
+            return self.error(link, 'battle_invite', 'commander_only')
+        if platoon is not None and platoon.state not in ('idle', 'battle'):
+            return self.error(link, 'battle_invite', 'busy')
+        group = self.battle_group(platoon) if platoon is not None else None
+        fielded = set(group['bots']) if group is not None else set()
+        spare = [row for row in platoon.bots() if row['name'] not in fielded] if platoon is not None else []
+        if platoon is not None and len(platoon.members) - len(spare) >= PLATOON_SIZE:
+            return self.error(link, 'battle_invite', 'full')
+        if kind == 'bot':
+            row = next((item for item in state.bot_roster if item['id'] == ident), None)
+            if row is None or row['team'] != player.team:
+                return self.error(link, 'battle_invite', 'other_team')
+            if any(ident in other.get('bot_ids', ()) for other in self.groups) and self.groups_round == state.round_id:
+                return self.error(link, 'battle_invite', 'in_platoon')
+            vehicle = clean_text(state._actor_vehicle_name('bot', ident), 96)
+            if not vehicle:
+                vehicle = (self.pick_bots(link.vehicle, 1, set()) or [''])[0]
+            platoon = self.create(link)
+            group = self.enter_battle(platoon, player)
+            while len(platoon.members) >= PLATOON_SIZE and spare:
+                platoon.members.remove(spare.pop())
+            platoon.members.append({'kind': 'bot', 'key': 'b%d' % platoon.next_bot, 'name': row['name'],
+                                    'vehicle': vehicle})
+            platoon.next_bot += 1
+            group['bots'].append(row['name'])
+            group['bot_ids'].append(ident)
+            self.send_groups()
+            self.notice(platoon, 'joined', name=row['name'])
+            self.publish(platoon)
+            log('platoon %d: %s took the bot %s in battle' % (platoon.id, link.name, row['name']))
+            return
+        other = state.players.get(ident)
+        if other is None or other is player or not other.connected or other.team != player.team:
+            return self.error(link, 'battle_invite', 'other_team')
+        target = self.player_link(other)
+        if target is None:
+            return self.error(link, 'battle_invite', 'no_pack')
+        if target.platoon is not None:
+            return self.error(link, 'battle_invite', 'in_platoon')
+        platoon = self.create(link)
+        self.enter_battle(platoon, player)
+        target.invites.add(platoon.id)
+        target.send({'type': 'invite', 'platoon': platoon.id, 'from': link.id, 'name': link.name,
+                     'vehicle': link.vehicle, 'battle': True, 'player_id': player.player_id})
+        link.send({'type': 'invited', 'names': [target.name], 'battle': True, 'player_id': other.player_id})
         self.publish(platoon)
 
     def on_decline(self, link, message):
@@ -518,7 +630,9 @@ class Service(object):
             return
         commander = self.links.get(platoon.commander)
         if commander is not None:
-            commander.send({'type': 'notice', 'code': 'declined', 'name': link.name})
+            player = self.room_player(link)
+            commander.send({'type': 'notice', 'code': 'declined', 'name': link.name,
+                            'player_id': player.player_id if player is not None else 0})
 
     def on_leave(self, link, message):
         self.leave(link)
@@ -771,7 +885,7 @@ class Service(object):
             group = {'platoon': platoon.id, 'team': team,
                      'players': [player.name for player in players],
                      'player_ids': [player.player_id for player in players],
-                     'bots': [], 'slots': []}
+                     'bots': [], 'slots': [], 'commander_id': commander.player_id}
             bots = platoon.bots()
             if bots and state.lineup_locked:
                 self.notice(platoon, 'custom_lineup', once=True)
@@ -819,7 +933,8 @@ class Service(object):
         for group in token['groups']:
             ids = [roster[(group['team'], slot)]['id'] for slot in group['slots'] if (group['team'], slot) in roster]
             groups.append({'platoon': group['platoon'], 'team': group['team'], 'players': group['players'],
-                           'player_ids': group['player_ids'], 'bots': group['bots'], 'bot_ids': ids})
+                           'player_ids': group['player_ids'], 'bots': group['bots'], 'bot_ids': ids,
+                           'commander_id': group['commander_id']})
         self.groups = groups
         self.groups_round = start.get('round_id')
         message = {'type': 'battle_platoons', 'round_id': self.groups_round, 'groups': groups}

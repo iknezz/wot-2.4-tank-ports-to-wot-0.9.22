@@ -15,6 +15,9 @@ ADDON = ('scripts', 'client', 'gui', 'mods', 'mod_offline_lan_0922_paints_camos.
 ID_BASE = 40000
 FORMATS = ('DXT1', 'DXT3', 'DXT5')
 KINDS = (('paints', 1), ('camouflages', 2))
+STYLES = 'styles'
+STYLE_PRICE = 'style gold'
+UNSEEN = ('custom paint notInShop', 'legacy notInShop')
 PNG = '\x89PNG\r\n\x1a\n'
 
 
@@ -123,7 +126,7 @@ def check_items(payload, game, nations, vehicles, added):
             price = catalogue.CUSTOMIZATION_GROUP_PRICES.get(item.priceGroup)
             if price is None:
                 problems.append('%s: the offline mod has no price for group %r' % (label, item.priceGroup))
-            elif price[2] or not (price[0] or price[1]):
+            elif (price[2] and item.priceGroup not in UNSEEN) or not (price[0] or price[1]):
                 problems.append('%s: price group %r is hidden or free (%r)' % (label, item.priceGroup, price))
             if cache.itemToPriceGroup.get(item.compactDescr) is None:
                 problems.append('%s: the game has no price group entry' % label)
@@ -158,6 +161,66 @@ def check_items(payload, game, nations, vehicles, added):
         if fitting:
             print '%s: %d new items checked; they fit %d to %d of the %d sample vehicles' % (
                 kind, len(fitting), min(fitting), max(fitting), len(sample))
+    problems += check_styles(payload, catalogue, cache, customizations, c11n_constants, sample, added)
+    return problems
+
+
+def check_styles(payload, catalogue, cache, customizations, constants, sample, added):
+    problems = []
+    fitting = []
+    parts = 0
+    unseen = 0
+    for identifier in sorted(added[STYLES]):
+        item = cache.styles[identifier]
+        label = 'style %d' % identifier
+        if identifier < ID_BASE or identifier > 65535:
+            problems.append('%s: id outside this pack\'s range' % label)
+        price = catalogue.CUSTOMIZATION_GROUP_PRICES.get(item.priceGroup)
+        if item.priceGroup != STYLE_PRICE or price is None or price[2] or not (price[0] or price[1]):
+            problems.append('%s: price group %r (%r)' % (label, item.priceGroup, price))
+        if cache.itemToPriceGroup.get(item.compactDescr) is None:
+            problems.append('%s: the game has no price group entry' % label)
+        if not item.userString or item.userString.startswith('#'):
+            problems.append('%s: name %r' % (label, item.userString))
+        data = read_file(payload, item.texture) if item.texture else None
+        if not data or data[:8] != PNG:
+            problems.append('%s: picture %r is not a PNG in the payload' % (label, item.texture))
+        if item.isRent or item.tags:
+            problems.append('%s: rental %r tags %r' % (label, item.isRent, sorted(item.tags)))
+        matching = [v for v in sample if item.filter is None or item.filter.matchVehicleType(v)]
+        fitting.append(len(matching))
+        if not matching:
+            problems.append('%s: fits none of the sample vehicles' % label)
+        if not item.outfits:
+            problems.append('%s: no outfit' % label)
+        for season, outfit in sorted(item.outfits.items()):
+            try:
+                if not (outfit.paints or outfit.camouflages) and season in constants.SeasonType.COMMON_SEASONS:
+                    problems.append('%s: the outfit of season %r is empty' % (label, season))
+                for component, storage in [(c, cache.paints) for c in outfit.paints] + [(c, cache.camouflages) for c in outfit.camouflages]:
+                    parts += 1
+                    if component.id not in storage:
+                        problems.append('%s: part %d is not in the game' % (label, component.id))
+                        continue
+                    part = storage[component.id]
+                    if part.priceGroup in UNSEEN:
+                        unseen += 1
+                    if hasattr(component, 'palette') and not 0 <= component.palette < len(part.palettes):
+                        problems.append('%s: palette %d of camouflage %d' % (label, component.palette, component.id))
+                    if hasattr(component, 'patternSize') and not 0 <= component.patternSize < len(part.scales):
+                        problems.append('%s: pattern size %d of camouflage %d' % (label, component.patternSize, component.id))
+                for effect in outfit.modifications:
+                    if effect not in cache.modifications:
+                        problems.append('%s: effect %d is not in the game' % (label, effect))
+                back = customizations.parseOutfitDescr(outfit.makeCompDescr())
+                if sorted(c.id for c in back.camouflages) != sorted(c.id for c in outfit.camouflages) or \
+                        sorted(c.id for c in back.paints) != sorted(c.id for c in outfit.paints):
+                    problems.append('%s: the outfit of season %r does not read back' % (label, season))
+            except Exception:
+                problems.append('%s: %s' % (label, traceback.format_exc().rstrip()[-500:]))
+    if fitting:
+        print 'styles: %d new styles checked; they fit %d to %d of the %d sample vehicles; %d parts in their outfits, %d of them unseen items' % (
+            len(fitting), min(fitting), max(fitting), len(sample), parts, unseen)
     return problems
 
 
@@ -180,9 +243,10 @@ def offline_prices(game, vehicles, added):
             count += 1
     mine = [getattr(cache, kind)[identifier].compactDescr for kind in added for identifier in added[kind]]
     sold = [cd for cd in mine if cd in prices and cd not in hidden]
-    print 'offline mod price loop: %d items priced, %d of this pack\'s %d on sale (%s)' % (
-        count, len(sold), len(mine), ', '.join(sorted(set(repr(prices[cd]) for cd in sold))))
-    return [] if len(sold) == len(mine) else ['%d items of this pack are not on sale' % (len(mine) - len(sold))]
+    kept = [cd for cd in mine if cd in prices and cd in hidden]
+    print 'offline mod price loop: %d items priced; of this pack\'s %d, %d are on sale (%s) and %d are unseen parts of styles' % (
+        count, len(mine), len(sold), ', '.join(sorted(set(repr(prices[cd]) for cd in sold))), len(kept))
+    return [] if len(sold) + len(kept) == len(mine) else ['%d items of this pack have no price' % (len(mine) - len(sold) - len(kept))]
 
 
 def hook_problems(addon, vehicles):
@@ -248,7 +312,7 @@ def main(argv):
     from items import vehicles
     vehicles.init(False, None)
     cache = vehicles.g_cache.customization20()
-    before = dict((kind, set(getattr(cache, kind))) for kind, type_id in KINDS)
+    before = dict((kind, set(getattr(cache, kind))) for kind in [k for k, t in KINDS] + [STYLES])
     print 'before: %d paints, %d camouflages, nations %s' % (len(before['paints']), len(before['camouflages']), ', '.join(nations.NAMES))
     fake_resmgr.OVERLAYS.insert(0, payload)
     addon = imp.load_compiled('paints_camos_addon', os.path.join(payload, *ADDON))
@@ -257,10 +321,11 @@ def main(argv):
     counts = addon.inject()
     for line in lines:
         print 'add-on: %s' % line
-    added = dict((kind, set(getattr(cache, kind)) - before[kind]) for kind, type_id in KINDS)
-    print 'after: %d paints (+%d), %d camouflages (+%d)' % (len(cache.paints), len(added['paints']), len(cache.camouflages), len(added['camouflages']))
+    added = dict((kind, set(getattr(cache, kind)) - before[kind]) for kind in before)
+    print 'after: %d paints (+%d), %d camouflages (+%d), %d styles (+%d)' % (
+        len(cache.paints), len(added['paints']), len(cache.camouflages), len(added['camouflages']), len(cache.styles), len(added[STYLES]))
     problems = list(addon._state['problems'])
-    for kind, type_id in KINDS:
+    for kind in sorted(added):
         if counts.get(kind) != len(added[kind]) or not added[kind]:
             problems.append('%s: the add-on reports %r, the cache gained %d' % (kind, counts.get(kind), len(added[kind])))
     try:
@@ -273,7 +338,7 @@ def main(argv):
         print 'problem: %s' % problem
     if len(problems) > 60:
         print '... and %d more' % (len(problems) - 60)
-    print 'RESULT: %s' % ('every new paint and camouflage loads, is priced and can be put on a tank' if not problems
+    print 'RESULT: %s' % ('every new paint, camouflage and preset style loads, is priced and can be put on a tank' if not problems
                           else '%d problem(s)' % len(problems))
     return 1 if problems else 0
 

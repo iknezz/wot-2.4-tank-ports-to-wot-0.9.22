@@ -488,6 +488,110 @@ class PlatoonTests(Base):
         self.assertEqual('idle', self.platoon_of(anna, lambda m: m['platoon']['state'] == 'idle')['state'])
 
 
+class BattleInviteTests(Base):
+
+    def battle(self, room, names):
+        controls = [room.control(name, vehicle_of(6)) for name in names]
+        games = [room.player(control, team=1) for control in controls]
+        games[0].send({'type': 'start_battle', 'round_id': games[0].welcome['round_id']})
+        start = games[0].expect('battle_start', seconds=15.0)
+        return controls, games, start
+
+    def test_player_and_bot_join_a_platoon_during_the_battle(self):
+        room = self.open()
+        room.worker()
+        (anna, boris), (game_a, game_b), start = self.battle(room, ['Anna', 'Boris'])
+        teams = dict((row['id'], row['team']) for row in start['players'])
+        self.assertEqual(teams[game_a.id], teams[game_b.id])
+        allies = [row for row in start['bots'] if row['team'] == teams[game_a.id]]
+        enemies = [row for row in start['bots'] if row['team'] != teams[game_a.id]]
+        anna.send({'type': 'battle_invite', 'kind': 'bot', 'id': enemies[0]['id']})
+        self.assertEqual('other_team', anna.expect('error')['code'])
+        anna.send({'type': 'battle_invite', 'kind': 'player', 'id': game_b.id})
+        invite = boris.expect('invite')
+        self.assertTrue(invite['battle'])
+        self.assertEqual(game_a.id, invite['player_id'])
+        sent = anna.expect('invited')
+        self.assertEqual((['Boris'], game_b.id), (sent['names'], sent['player_id']))
+        boris.send({'type': 'accept', 'platoon': invite['platoon']})
+        groups = boris.expect('battle_platoons', lambda m: any(len(g['player_ids']) == 2 for g in m['groups']))
+        self.assertEqual(start['round_id'], groups['round_id'])
+        group = [g for g in groups['groups'] if g['platoon'] == invite['platoon']][0]
+        self.assertEqual([game_a.id, game_b.id], group['player_ids'])
+        self.assertEqual(game_a.id, group['commander_id'])
+        platoon = self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 2)
+        self.assertEqual('battle', platoon['state'])
+        boris.send({'type': 'battle_invite', 'kind': 'bot', 'id': allies[1]['id']})
+        self.assertEqual('commander_only', boris.expect('error')['code'])
+        anna.send({'type': 'battle_invite', 'kind': 'bot', 'id': allies[1]['id']})
+        groups = anna.expect('battle_platoons', lambda m: any(g['bot_ids'] == [allies[1]['id']] for g in m['groups']))
+        self.assertEqual('joined', anna.expect('notice')['code'])
+        full = self.platoon_of(boris, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        self.assertEqual(allies[1]['name'], full['members'][2]['name'])
+        self.assertTrue(full['members'][2]['vehicle'])
+        anna.send({'type': 'battle_invite', 'kind': 'bot', 'id': allies[2]['id']})
+        self.assertEqual('full', anna.expect('error')['code'])
+        with room.state.lock:
+            room.state._reset_round()
+        after = self.platoon_of(anna, lambda m: m['platoon']['state'] == 'idle')
+        self.assertEqual(3, len(after['members']))
+
+    def test_alone_in_a_battle_a_bot_becomes_the_mate(self):
+        room = self.open()
+        room.worker()
+        (anna,), (game,), start = self.battle(room, ['Anna'])
+        team = [row for row in start['players'] if row['id'] == game.id][0]['team']
+        allies = [row for row in start['bots'] if row['team'] == team]
+        anna.send({'type': 'battle_invite', 'kind': 'bot', 'id': allies[0]['id']})
+        groups = anna.expect('battle_platoons')
+        self.assertEqual(start['round_id'], groups['round_id'])
+        group = groups['groups'][0]
+        self.assertEqual(([game.id], [allies[0]['id']], game.id),
+                         (group['player_ids'], group['bot_ids'], group['commander_id']))
+        platoon = self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 2)
+        self.assertEqual(('battle', team), (platoon['state'], platoon['team']))
+        anna.send({'type': 'battle_invite', 'kind': 'bot', 'id': 999999})
+        self.assertEqual('other_team', anna.expect('error')['code'])
+        anna.send({'type': 'battle_invite', 'kind': 'bot', 'id': allies[0]['id']})
+        self.assertEqual('in_platoon', anna.expect('error')['code'])
+
+    def test_refused_outside_a_battle_and_for_a_player_without_the_pack(self):
+        room = self.open()
+        room.worker()
+        anna = room.control('Anna', vehicle_of(6))
+        anna.send({'type': 'battle_invite', 'kind': 'bot', 'id': 1})
+        self.assertEqual('not_in_battle', anna.expect('error')['code'])
+        game = room.player(anna, team=1)
+        plain = type('Plain', (), {'name': 'Carl', 'vehicle': vehicle_of(6)})()
+        carl = room.player(plain, team=1)
+        game.send({'type': 'start_battle', 'round_id': game.welcome['round_id']})
+        game.expect('battle_start', seconds=15.0)
+        anna.send({'type': 'battle_invite', 'kind': 'player', 'id': carl.id})
+        self.assertEqual('no_pack', anna.expect('error')['code'])
+        anna.send({'type': 'battle_invite', 'kind': 'player', 'id': game.id})
+        self.assertEqual('other_team', anna.expect('error')['code'])
+
+    def test_decline_and_a_commander_of_his_own_battle_platoon(self):
+        room = self.open()
+        room.worker()
+        (anna, boris), (game_a, game_b), start = self.battle(room, ['Anna', 'Boris'])
+        team = [row for row in start['players'] if row['id'] == game_a.id][0]['team']
+        allies = [row for row in start['bots'] if row['team'] == team]
+        anna.send({'type': 'battle_invite', 'kind': 'player', 'id': game_b.id})
+        invite = boris.expect('invite')
+        boris.send({'type': 'decline', 'platoon': invite['platoon']})
+        declined = anna.expect('notice', lambda m: m['code'] == 'declined')
+        self.assertEqual(('Boris', game_b.id), (declined['name'], declined['player_id']))
+        anna.send({'type': 'battle_invite', 'kind': 'player', 'id': game_b.id})
+        invite = boris.expect('invite')
+        boris.send({'type': 'battle_invite', 'kind': 'bot', 'id': allies[0]['id']})
+        self.assertEqual(2, len(boris.expect('battle_platoons')['groups']))
+        boris.send({'type': 'accept', 'platoon': invite['platoon']})
+        self.assertEqual('invite_gone', boris.expect('error')['code'])
+        anna.send({'type': 'battle_invite', 'kind': 'player', 'id': game_b.id})
+        self.assertEqual('in_platoon', anna.expect('error')['code'])
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--server', default=DEFAULT_SERVER)

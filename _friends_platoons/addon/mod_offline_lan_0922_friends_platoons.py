@@ -4,6 +4,7 @@ import socket
 import sys
 import threading
 import time
+import weakref
 
 TAG = '[Friends and Platoons] '
 MARK = '_friends_platoons_hook'
@@ -23,6 +24,11 @@ PLATOON_SIZE = 3
 BOOTSTRAP = 'gui.mods.offline_lan_0922.bootstrap'
 RUNTIME = 'gui.mods.offline_lan_0922.battle_runtime'
 WORKER_MODE = 'simulation_worker'
+INVITATIONS = 'gui.battle_control.arena_info.invitations'
+AVATAR = 'PlayerAvatar'
+STATUS_RECEIVED = 4
+STATUS_SENT = 16
+STATUS_ALL = 4 | 8 | 16 | 32
 TITLE = 'Platoon'
 TEXTS = {
     'no_service': 'Platoons need the Friends and Platoons part on the LAN server. On the PC that hosts the server, '
@@ -53,13 +59,24 @@ TEXTS = {
     'search_text': 'Fill the free seats with bot players picked for your tank, or invite players from the LAN server?',
     'search': 'Search players',
     'invite': 'Invite LAN players',
+    'battle_invite': '%(name)s invites you to a platoon. Hold Ctrl and click the button beside that name in the '
+                     'team list to accept.',
+    'battle_unknown': 'That tank is not known to the LAN server, no invitation was sent.',
+    'error_commander_only': 'Only the platoon commander can invite.',
+    'error_full': 'The platoon is full.',
+    'error_other_team': 'Only tanks of your own team can be invited.',
+    'error_no_pack': 'That player does not have Friends and Platoons installed.',
+    'error_in_platoon': 'That tank is already in a platoon.',
+    'error_not_in_battle': 'The LAN server does not see you in a battle.',
+    'error_busy': 'The platoon cannot take anybody right now.',
+    'error_invite_gone': 'That invitation is no longer open.',
 }
 QUIET_ERRORS = ('not_ready', 'tier_spread')
 _state = {
     'installed': False, 'channel': None, 'callback': None, 'link_id': 0, 'presence': [], 'friends': set(),
     'platoon': None, 'unit': None, 'unit_id': 0, 'unit_mgr': None, 'slots': {}, 'model': None,
     'pending': None, 'vehicle': None, 'joined_room': False, 'groups': [], 'groups_round': None,
-    'told': {}, 'invites': {}, 'last_ping': 0.0, 'tier_spread': 1,
+    'told': {}, 'invites': {}, 'last_ping': 0.0, 'tier_spread': 1, 'runtime': None, 'battle_invites': {},
 }
 
 
@@ -131,11 +148,30 @@ def tell(key, kind='Information', **fields):
     except Exception:
         pass
     try:
-        from gui import SystemMessages
-        SystemMessages.pushMessage(text, type=getattr(SystemMessages.SM_TYPE, kind))
+        if in_battle():
+            say(text)
+        else:
+            from gui import SystemMessages
+            SystemMessages.pushMessage(text, type=getattr(SystemMessages.SM_TYPE, kind))
     except Exception:
         log(text)
     return text
+
+
+def in_battle():
+    try:
+        import BigWorld
+        player = BigWorld.player()
+        arena = getattr(player, 'arena', None)
+        return arena is not None and hasattr(arena, 'vehicles') and (
+            player.__class__.__name__ == AVATAR or hasattr(player, 'playerVehicleID'))
+    except Exception:
+        return False
+
+
+def say(text):
+    from messenger import MessengerEntry
+    MessengerEntry.g_instance.gui.addClientMessage(text, True)
 
 
 def tell_once(key, seconds, kind='Warning', **fields):
@@ -881,6 +917,7 @@ def hook_runtime():
 
     def _lan_prebattle_id(self, state, kind):
         try:
+            keep_runtime(self)
             found = platoon_mark(self, state, kind)
             if found is not None:
                 return found
@@ -890,6 +927,136 @@ def hook_runtime():
 
     runtime._lan_prebattle_id = _mark(_lan_prebattle_id)
     return True
+
+
+def keep_runtime(runtime):
+    held = _state['runtime']
+    if held is not None and held() is runtime:
+        return
+    try:
+        _state['runtime'] = weakref.ref(runtime)
+    except TypeError:
+        _state['runtime'] = lambda: runtime
+    _state['battle_invites'] = {}
+
+
+def battle_runtime():
+    held = _state['runtime']
+    return held() if held is not None else None
+
+
+def actor(entity_id):
+    runtime = battle_runtime()
+    for key, record in (getattr(runtime, '_records', None) or {}).items():
+        if record.get('engine_id') == entity_id and not record.get('tombstone'):
+            kind, _, ident = str(key).partition(':')
+            if kind in ('player', 'bot') and ident.isdigit():
+                return kind, int(ident)
+    return None
+
+
+def entity_of(kind, ident):
+    runtime = battle_runtime()
+    record = (getattr(runtime, '_records', None) or {}).get('%s:%d' % (kind, int(ident)))
+    return record.get('engine_id') if record else None
+
+
+def invite_status(entity_id, include=0, exclude=0):
+    if not entity_id:
+        return False
+    from helpers import dependency
+    from skeletons.gui.battle_session import IBattleSessionProvider
+    provider = dependency.instance(IBattleSessionProvider)
+    arena_dp = provider.getArenaDP()
+    if arena_dp is None:
+        return False
+    flags, row = arena_dp.updateInvitationStatus(entity_id, include=include, exclude=exclude)
+    if row is None or not flags:
+        return False
+    listeners = getattr(provider, '_BattleSessionProvider__arenaListeners', None)
+    target = getattr(listeners, '_ListenersCollection__invitations', None)
+    if target is not None:
+        target._invokeListenersMethod('invalidateInvitationsStatuses', [row], arena_dp)
+    return True
+
+
+def battle_send(entity_id):
+    found = actor(entity_id)
+    if found is None:
+        tell('battle_unknown', 'Warning')
+        return True
+    return bool(send({'type': 'battle_invite', 'kind': found[0], 'id': found[1]}))
+
+
+def battle_answer(entity_id, accepted):
+    found = actor(entity_id)
+    platoon = _state['battle_invites'].pop(found[1], None) if found is not None and found[0] == 'player' else None
+    if platoon is None:
+        return False
+    invite_status(entity_id, exclude=STATUS_ALL)
+    return bool(send({'type': 'accept' if accepted else 'decline', 'platoon': platoon}))
+
+
+def battle_accept(entity_id):
+    return battle_answer(entity_id, True)
+
+
+def battle_reject(entity_id):
+    return battle_answer(entity_id, False)
+
+
+def hook_invitations():
+    module = __import__(INVITATIONS, fromlist=['_SquadInvitationsHandler'])
+    handler = module._SquadInvitationsHandler
+
+    def wrap(previous, action):
+        def method(self, playerID):
+            try:
+                if online() and in_battle() and action(int(playerID)):
+                    return None
+            except Exception as error:
+                log('battle invitation fell back: %r' % (error,))
+            return previous(self, playerID)
+        return _mark(method)
+
+    for name, action in (('send', battle_send), ('accept', battle_accept), ('reject', battle_reject)):
+        previous = raw(handler, name)
+        if not _hooked(previous):
+            setattr(handler, name, wrap(previous, action))
+    return True
+
+
+def apply_marks():
+    runtime = battle_runtime()
+    groups = _state['groups']
+    if runtime is None or not groups or not in_battle():
+        return 0
+    if (getattr(runtime, '_start_message', None) or {}).get('round_id') != _state['groups_round']:
+        return 0
+    import BigWorld
+    arena = BigWorld.player().arena
+    changed = 0
+    for group in groups:
+        mark = PREBATTLE_BASE + int(group.get('platoon') or 0)
+        rows = [('player', ident) for ident in group.get('player_ids') or ()]
+        rows += [('bot', ident) for ident in group.get('bot_ids') or ()]
+        for kind, ident in rows:
+            entity_id = entity_of(kind, ident)
+            info = arena.vehicles.get(entity_id) if entity_id else None
+            if info is None:
+                continue
+            creator = kind == 'player' and ident == group.get('commander_id')
+            if info.get('prebattleID') == mark and bool(info.get('isPrebattleCreator')) == creator:
+                continue
+            info['prebattleID'] = mark
+            info['isPrebattleCreator'] = creator
+            arena.onVehicleUpdated(entity_id)
+            try:
+                invite_status(entity_id, exclude=STATUS_ALL)
+            except Exception as error:
+                log('invitation mark not cleared: %r' % (error,))
+            changed += 1
+    return changed
 
 
 def join_room():
@@ -960,6 +1127,12 @@ def on_platoon(message):
 def on_invite(message):
     platoon = message.get('platoon')
     name = message.get('name') or ''
+    if message.get('battle') and in_battle():
+        sender = message.get('player_id')
+        _state['battle_invites'][sender] = platoon
+        invite_status(entity_of('player', sender), include=STATUS_RECEIVED)
+        tell('battle_invite', name=name)
+        return
 
     def chosen(accepted):
         if accepted:
@@ -972,6 +1145,8 @@ def on_invite(message):
 
 def on_invited(message):
     names = message.get('names') or []
+    if message.get('battle') and in_battle():
+        invite_status(entity_of('player', message.get('player_id')), include=STATUS_SENT)
     if names:
         tell('invited', names=', '.join(names))
 
@@ -982,6 +1157,8 @@ def on_notice(message):
     fields.pop('type', None)
     if isinstance(fields.get('names'), list):
         fields['names'] = ', '.join(fields['names'])
+    if code == 'declined' and fields.get('player_id') and in_battle():
+        invite_status(entity_of('player', fields['player_id']), exclude=STATUS_ALL)
     if code in TEXTS:
         tell(code, 'Warning' if code not in ('joined', 'queue_stopped') else 'Information', **fields)
 
@@ -990,7 +1167,9 @@ def on_error(message):
     if _state['pending'] is not None and message.get('request') in ('create', 'accept'):
         settle_pending(False)
     code = message.get('code')
-    if code not in QUIET_ERRORS:
+    if 'error_%s' % code in TEXTS and message.get('request') in ('battle_invite', 'accept'):
+        tell('error_%s' % code, 'Warning')
+    elif code not in QUIET_ERRORS:
         tell('error', 'Warning', code=code)
 
 
@@ -1005,6 +1184,7 @@ def on_leave_room(message):
 def on_battle_platoons(message):
     _state['groups'] = message.get('groups') or []
     _state['groups_round'] = message.get('round_id')
+    apply_marks()
 
 
 def on_closed(message):
@@ -1044,7 +1224,7 @@ def drain():
 
 
 def ensure_hooks():
-    for hook in (hook_unit_manager, hook_header, hook_squad_view, hook_contacts, hook_runtime):
+    for hook in (hook_unit_manager, hook_header, hook_squad_view, hook_contacts, hook_runtime, hook_invitations):
         try:
             hook()
         except Exception as error:
@@ -1084,6 +1264,7 @@ def tick():
         ensure_hooks()
         drain()
         watch_account()
+        apply_marks()
         if online():
             send_vehicle()
             now = time.time()

@@ -80,3 +80,38 @@ build_items.py, changes of 2026-12-14 (evening, after the first look in the game
   line 418  Texts.describe(row)   A description that is only a placeholder ("?empty?" in the 2.4 texts, 1,488 camouflages and 427 paints) is left out instead of shown.
   line 710  main(), group title   A title with "?" or a placeholder becomes the group's name or OTHER_GROUP; one 2.4 camouflage group was shown as "?empty? (2.4)", now "Other (2.4)".
   Seen in the game: both tabs list the new items with pictures and prices; a stock-style and a 2.4 camouflage ("Thundery sky") drawn on the hull and turret of the Leo 2K-ST like their pictures; bought for 50 gold; still on the tank after a restart.
+
+build_items.py, changes of 2026-12-15 (black boxes and hidden items out, preset styles in)
+  The line numbers in the blocks above are those of the first build; the file grew by about 280 lines. Current lines of what is new or changed:
+  line 58   MERGED, UNSEEN, UNSEEN_PRICE, BLACK, SAMPLE, STYLES, STYLE_ICON, STYLE_ICON_SIZE, STYLE_PRICE, STYLE_SEASONS, SOLID, PARTS
+                                  The All in One folder's name; the source tag of an item the client hides; the price groups that keep an item out of the tabs; the brightness under which a drawn pattern counts as black (0.06) and the size it is drawn at (64); the styles folder, picture path and size (278x102, the size of the stock style pictures), price group, the seasons an outfit may have, the tag of a 3D style, the two kinds of parts a style keeps.
+  line 270  foreign(path)         Whether a path is this pack's own folder or the All in One folder; such lists are not "another pack".
+  line 275  installed_copy(path)  Whether a ported_*.xml in the game's res_mods is this pack's installed file: it has this pack's file name and no other pack's payload brings it. Replaces the byte comparison of the first build, which failed as soon as the build's output changed.
+  line 315  draws_black(client, row, known, palette=None)
+                                  Draws the pattern as 0.9.22 does, 64x64: a grey base, then for each of the four texture channels a pull towards that palette colour, weighted by the channel and the colour's alpha. True when the mean is under BLACK. The 2.x full colour patterns (palette pure red, green, blue, black; opaque alpha channel) end black this way, which is what the game showed as black boxes. Results are kept per texture and palette.
+  line 337  decide(kind, sources, existing, clients)
+                                  New: marks every row "shown" (no hiddenInUI tag) and "used" (set later by a style); skips a camouflage that draws black; no longer drops hidden rows here (main does, once the styles are known). Returns a third value, where: (source, source id) to ('new', the row taken for that look) or ('stock', the id of the equal item already in the game). A double of a shown and a hidden item counts as shown.
+  line 402  outfit_parts, 407 read_styles(data, label)
+                                  A client's styles\list.xml: id, name key, picture, tags, whether it has a modelsSet (3D), whether it is a rental, the filter, and per outfit its season, camouflages (id, pattern size, palette, area), paints (id, area), effects and the names of the parts 0.9.22 cannot take.
+  line 438  existing_styles(stock) The styles of 0.9.22 and of the other packs, to leave out what is there already.
+  line 460  decide_styles(sources, existing, where, clients, effects, lists, stock_rows)
+                                  Which styles are taken; skip (466) counts the reasons (3D, hidden, rental, name key already present, no picture, unreadable seasons, no camouflage or paint, a camouflage that cannot be drawn, colours a stock camouflage of that pattern lacks). For a taken style every part is resolved through "where", the target row is marked used, and the colour set the style names is added to the target camouflage when it lacks it. Effects are kept only where the id has the same name in 0.9.22.
+  line 537  stock_effects(clients) The effect ids whose name key is the same in the source client and in 0.9.22.
+  line 550  style_sections(rows)   The styles as itemGroups: price group, filter, then each style with id, name, picture, season ALL, historical false and its outfits.
+  line 584  write_style_icons      The client's style picture, scaled to cover 278x102 and cut to it, to gui\maps\vehicles\styles\ported\<id>.png.
+  line 730  group_sections         Groups also by "shown"; an unseen group gets the price group of UNSEEN_PRICE.
+  line 900  write_definitions      Also writes the styles files (kind "style").
+  line 934  named(texts, row, kind, folder)
+                                  The English name of an item or style, taken out of main.
+  line 944  main()                 Order now: decide paints and camouflages, read and decide styles, then keep per kind the rows that are shown or used by a style, write them, then write the styles. plan.json has a "style" list and a "shown" value per item.
+  Last run (build\build_items_run.txt): paints 192 (2.4) + 55 (Lesta), 157 shown; camouflages 615 + 86, 555 shown; styles 241 + 79; 281 textures (258.7 MB), 247 paint pictures, 320 style pictures; 856 files written.
+  The note above on the 820 "fullRGB" camouflages is settled: in the game they are black, and they are out.
+
+tools\lesta_names.json, 2026-12-15: five style names added (Fire Falcon, Another Anniversary, Our Shared Holiday, One More Year Together, Festival Outfit).
+
+tools\loadtest\check_items.py, changes of 2026-12-15 (current lines)
+  line 18   STYLES, STYLE_PRICE, UNSEEN   The styles collection, the price group a style must have, the two price groups an unseen part may have.
+  line 103  check_items           A new paint or camouflage may be hidden only when its price group is one of UNSEEN.
+  line 168  check_styles          For every new style: id range, price group "style gold" on sale, the game's price group entry, name, PNG picture in the payload, no rental and no tags, fits a sample tank, has outfits; every part of every outfit is in the game, its palette and pattern size exist on the camouflage, its effects exist, and the outfit packs and reads back. An empty outfit is allowed only for the event season (the stock styles have that too).
+  line 227  offline_prices        Counts on-sale and unseen items apart; an item with no price is the only fault.
+  line 290  main()                Also counts styles before and after.

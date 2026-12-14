@@ -458,6 +458,84 @@ class B_FlowTests(unittest.TestCase):
         self.assertEqual(teams['Anna'], mark(later, {'id': anna_id, 'team': teams['Anna']}, 'player'))
         self.assertEqual(0, mark(later, {'id': group['bot_ids'][0]}, 'bot'))
 
+    def test_4b_the_battle_buttons_reach_the_server_and_marks_follow(self):
+        module = addon()
+        from gui.battle_control.arena_info.invitations import _SquadInvitationsHandler
+        self.assertTrue(module._hooked(module.raw(_SquadInvitationsHandler, 'send')))
+        self.assertTrue(module._hooked(module.raw(_SquadInvitationsHandler, 'accept')))
+        self.assertTrue(module._hooked(module.raw(_SquadInvitationsHandler, 'reject')))
+        group = module._state['groups'][0]
+        anna_id, boris_id = group['player_ids']
+        self.assertEqual(anna_id, group['commander_id'])
+        records = {'player:%d' % anna_id: {'engine_id': 101}, 'player:%d' % boris_id: {'engine_id': 102},
+                   'bot:%d' % group['bot_ids'][0]: {'engine_id': 103}, 'bot:4242': {'engine_id': 104},
+                   'bot:4243': {'engine_id': 105, 'tombstone': True}}
+        runtime = type('Runtime', (), {
+            '_start_message': {'round_id': module._state['groups_round']}, '_records': records})()
+        module.keep_runtime(runtime)
+        self.assertIs(runtime, module.battle_runtime())
+        self.assertEqual(('bot', 4242), module.actor(104))
+        self.assertIsNone(module.actor(105))
+        self.assertEqual(102, module.entity_of('player', boris_id))
+        updated = []
+        rows = dict((entity, {'prebattleID': 0, 'isPrebattleCreator': False}) for entity in (101, 102, 103, 104))
+        arena = type('Arena', (), {'vehicles': rows, 'onVehicleUpdated': staticmethod(updated.append)})()
+        account = ENV['account']
+        statuses = []
+        real_status = module.invite_status
+        module.invite_status = lambda entity, include=0, exclude=0: statuses.append((entity, include, exclude))
+        self.assertFalse(module.in_battle())
+        self.assertEqual(0, module.apply_marks())
+        ENV['account'] = type('Avatar', (), {'arena': arena, 'playerVehicleID': 101})()
+        try:
+            self.assertTrue(module.in_battle())
+            self.assertEqual(3, module.apply_marks())
+            mark = module.PREBATTLE_BASE + group['platoon']
+            self.assertEqual([101, 102, 103], sorted(updated))
+            self.assertEqual({'prebattleID': mark, 'isPrebattleCreator': True}, rows[101])
+            self.assertEqual({'prebattleID': mark, 'isPrebattleCreator': False}, rows[102])
+            self.assertEqual({'prebattleID': mark, 'isPrebattleCreator': False}, rows[103])
+            self.assertEqual({'prebattleID': 0, 'isPrebattleCreator': False}, rows[104])
+            self.assertEqual(0, module.apply_marks())
+            del ENV['messages'][:]
+            call(_SquadInvitationsHandler, 'send', object(), 104)
+            self.assertTrue(pump(5.0, lambda: ('error_full', {}) in ENV['messages']))
+            call(_SquadInvitationsHandler, 'send', object(), 999)
+            self.assertEqual(('battle_unknown', {}), ENV['messages'][-1])
+            del statuses[:]
+            module.on_invite({'type': 'invite', 'battle': True, 'player_id': boris_id, 'platoon': 987, 'name': 'Boris'})
+            self.assertEqual([(102, module.STATUS_RECEIVED, 0)], statuses)
+            self.assertEqual(('battle_invite', {'name': 'Boris'}), ENV['messages'][-1])
+            self.assertEqual({boris_id: 987}, module._state['battle_invites'])
+            call(_SquadInvitationsHandler, 'accept', object(), 102)
+            self.assertEqual((102, 0, module.STATUS_ALL), statuses[-1])
+            self.assertEqual({}, module._state['battle_invites'])
+            self.assertTrue(pump(5.0, lambda: ('error_invite_gone', {}) in ENV['messages']))
+            module.on_invited({'type': 'invited', 'battle': True, 'player_id': boris_id, 'names': ['Boris']})
+            self.assertEqual((102, module.STATUS_SENT, 0), statuses[-1])
+            module.on_notice({'type': 'notice', 'code': 'declined', 'name': 'Boris', 'player_id': boris_id})
+            self.assertEqual((102, 0, module.STATUS_ALL), statuses[-1])
+            module.invite_status = real_status
+            from helpers import dependency
+            seen = []
+            row = object()
+            arena_dp = type('ArenaDP', (), {'updateInvitationStatus': lambda self, entity, include=0, exclude=0:
+                                            (seen.append((entity, include, exclude)) or 1, row)})()
+            target = type('Target', (), {'_invokeListenersMethod': lambda self, *args: seen.append(args)})()
+            provider = type('Provider', (), {'getArenaDP': lambda self: arena_dp})()
+            provider._BattleSessionProvider__arenaListeners = type('Listeners', (), {})()
+            provider._BattleSessionProvider__arenaListeners._ListenersCollection__invitations = target
+            real_instance = dependency.instance
+            dependency.instance = lambda kind: provider
+            try:
+                self.assertTrue(module.invite_status(102, include=module.STATUS_SENT))
+            finally:
+                dependency.instance = real_instance
+            self.assertEqual([(102, module.STATUS_SENT, 0), ('invalidateInvitationsStatuses', [row], arena_dp)], seen)
+        finally:
+            module.invite_status = real_status
+            ENV['account'] = account
+
     def test_5_the_platoon_comes_back_in_the_new_account_after_the_battle(self):
         module = addon()
         from constants import PREBATTLE_TYPE

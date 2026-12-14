@@ -60,3 +60,16 @@ In-game test 2026-12-14 (evening) and what it changed in ported_ext_friends_plat
   line 186  Service.tiers()    The server's VEHICLE_TIERS caps ported tanks at tier X (the credit table), so a tier XII commander got tier X bot mates. tiers() now returns that table with the true tier wherever the list holds a higher one; kept in true_tiers until the table grows.
   line 851  patch(module)      The handler carries the Service itself (handle.friends_platoons). A second copy of this module (the bundle's and the installed one loaded in one process, as the tests do) takes that Service over instead of staying without one.
   Seen in the game: a Leo 2K-ST (XII) got Leo 1A6A1 and M60A1 (XII) as mates; before the change Coccodrillo and STB-1 (X).
+
+In-battle platoon invitation (2026-12-15), ported_ext_friends_platoons.py, current lines
+  line 496  on_accept            Also for a platoon in state "battle": the accepting player must be in that battle on the platoon's team; he is added to the round's group and the groups are sent again. Somebody who commands a battle platoon of his own is refused (in_platoon). Only bot mates that are not in the battle (not in the group) give up their seat; with none left the platoon is full.
+  line 532  battle_group(platoon)   The platoon's entry in the running round's groups, None for another round.
+  line 540  send_groups()        battle_platoons {round_id, groups} to every link, as after a start.
+  line 545  enter_battle(platoon, player)   Makes sure the round has a group for the platoon (starts the list anew when it belongs to an older round) and turns an idle platoon to "battle" on the player's team. tick_waiting turns it back to idle after the round, as for a platoon that started together.
+  line 562  player_link(player)  The control link of a room player (the reverse of room_player); None for a player without the pack.
+  line 568  on_battle_invite     Message battle_invite {kind: "player" | "bot", id: the LAN server's player or bot id}. Refusals (error codes): not_in_battle, bad_request, commander_only, busy (platoon queued), full, other_team (enemy, unknown id, oneself), in_platoon, no_pack. A bot joins at once: member row with its name and its tank (the server's _actor_vehicle_name, or a picked tank when the server has none yet), added to the group, groups sent, notice joined. A player gets invite {platoon, from, name, vehicle, battle: true, player_id: the inviter's player id}; the inviter gets invited {names, battle: true, player_id: the invited player's id}.
+  line 626  on_decline           The notice "declined" also carries the declining player's id (0 outside the room).
+  Groups now carry commander_id (the commander's player id), from a start (before_start / after_start) and from enter_battle.
+  create() empties the creator's open invitations, as before; so somebody who forms his own platoon in battle answers an older invitation with invite_gone.
+  Messages client -> server: + battle_invite. Error codes: + not_in_battle, other_team, in_platoon, no_pack.
+  Checked 2026-12-15 with tools\test_server.py: 18 tests passed.

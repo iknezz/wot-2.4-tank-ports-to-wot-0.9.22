@@ -9,6 +9,7 @@ Real platoons for the offline LAN mod 1.1.4:
   - "Search players": the platoon window's invite button offers to fill the free seats with bot players. They are picked for the commander's tank: the same class and tier first, then one tier up or down. They fight on the commander's team with the platoon mark. When nobody else is online the seats are filled right away.
   - Battles are simulated matchmaking: all bots are within one tier of the commander's tank.
   - It also works alone: one player, Create Platoon, invite button, Battle.
+  - In a battle (since 15 December 2026): hold Ctrl and click the platoon button beside an ally's name in the team list. A bot ally joins at once, a LAN player gets the invitation and accepts it the same way, beside your name. The platoon mark shows right away and the platoon is still there in the garage after the battle.
 
 Needs
 -----
@@ -38,12 +39,20 @@ How to use
   If somebody who is not in a platoon already waits in the LAN room, he runs the room and starts the battle; the platoon still stays together on one team.
   After the battle the platoon is still there, back in the garage.
 
+  In a battle
+    Hold Ctrl (the cursor appears) and click the platoon button beside an ally in the team list on the left; this is the game's own button for platoons formed in battle.
+    A bot: it becomes your platoon mate at once and keeps that seat, with its tank, for the next battles.
+    A LAN player: a line in the battle chat tells him who invites him, and the accept button appears beside your name in his team list. Both PCs and the host need this pack.
+    You command the platoon you form. Only the commander can invite, the platoon holds three tanks, and only tanks of your own team can join.
+    A bot mate from the garage that is not in this battle gives up its seat to whoever joins in the battle.
+
 Good to know
 ------------
   - Platoon size is three. Bot mates never drive artillery; an artillery commander gets medium tanks.
   - Bot mates do not follow the commander around; they fight like the other bots.
   - A room whose line-up was fixed in the launcher keeps that line-up, and bot mates stay out of that battle.
   - Chat with friends, friend groups and notes are not part of this; the list is only there to see and invite players.
+  - The in-battle invitation was tried in the game on 15 December 2026 with a bot: with Ctrl held the button shows beside the ally in the wide team list, one click and the game says "Platoon 1 created" and "<name> joined the platoon", both rows get the platoon mark, and after the battle the platoon window in the garage holds the bot with its tank. Inviting a second human was not tried.
   - Tried in the game on 14 December 2026 with one player and two bot mates (platoon window, start, one team, platoon marks, the platoon after the battle). Inviting a second player and a LAN game between two PCs were not tried yet.
 
 Remove

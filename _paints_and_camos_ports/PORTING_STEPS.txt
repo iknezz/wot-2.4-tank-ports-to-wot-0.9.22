@@ -10,11 +10,13 @@ Needs: Python 3.12 with Pillow and numpy, Python 2.7 (C:\Python27), the WoT 2.4 
      scripts\item_defs\customization\camouflages\ported_<scope>.xml
      vehicles\...\*.dds                           the camouflage textures the game does not have
      gui\maps\vehicles\repaints\ported\<id>.png   the paint pictures
+     scripts\item_defs\customization\styles\ported_<scope>.xml
+     gui\maps\vehicles\styles\ported\<id>.png     the style pictures (the clients' own, fitted to 278x102)
    <scope> is "all", or the name of a nation only a tank pack adds (italy, intunion).
    It also writes build\build_items_run.txt (the counts, as printed), build\plan.json (every item taken, with its source id and new id), build\textures.txt (every texture and what was done to it), build\untranslated.json (Lesta names with no entry in tools\lesta_names.json; should be empty).
    About 30 seconds once build\index_*.pickle exist (the first run indexes the clients' packages).
 
-   tools\ids.json keeps the id of every item ever given one ("paint" / "camouflage", key "<wg|lesta>:<source id>"). Never delete it once the pack is out: saves hold these ids. New items of a later client version get the next free ids.
+   tools\ids.json keeps the id of every item ever given one ("paint" / "camouflage" / "style", key "<wg|lesta>:<source id>"). Never delete it once the pack is out: saves hold these ids. New items of a later client version get the next free ids.
    tools\lesta_names.json holds the English names of the Lesta items: "names" (Russian text to English) and "parts" (words of the numbered or seasonal endings). Add the texts build\untranslated.json lists and run the step again.
 
 2. Compile the add-on and write the file list
@@ -26,21 +28,25 @@ Needs: Python 3.12 with Pillow and numpy, Python 2.7 (C:\Python27), the WoT 2.4 
        the pack on the stock game alone
      C:\Python27\python.exe -E -s -B tools\loadtest\check_items.py "E:\WOT 0.9.22 HD" "E:\WOT 0.9.22 HD\res_mods\0.9.22.0.1" "E:\WOT 0.9.22 HD\_paints_and_camos_ports\payload\res_mods\0.9.22.0.1"
        the pack on top of what is installed (the tank packs)
-   Both must end with "RESULT: every new paint and camouflage loads, is priced and can be put on a tank".
+   Both must end with "RESULT: every new paint, camouflage and preset style loads, is priced and can be put on a tank".
      C:\Python27\python.exe -E -s -B tools\loadtest\check_load.py "E:\WOT 0.9.22 HD" "<payload res_mods folder>"
      C:\Python27\python.exe -E -s -B tools\loadtest\check_textures.py "E:\WOT 0.9.22 HD" "<payload res_mods folder>"
    The two shared checks of the tank packs. They do not see this pack's items (the add-on adds them, the checks read the lists and the tank models); they show that the payload breaks nothing the game loads by itself.
 
 4. Install (with the game and the launcher closed)
      powershell -ExecutionPolicy Bypass -File install_paints_and_camos_ports.ps1
-   Then, in the game: garage, Exterior, Paints / Camouflages. python.log has a line "[Paints and Camos] N paints and M camouflages added to the Exterior screen"; any other line starting "[Paints and Camos]" names a file that was refused and why.
+   Then, in the game: garage, Exterior, Paints / Camouflages / Styles. python.log has a line "[Paints and Camos] N paints, M camouflages and K preset styles added to the Exterior screen"; any other line starting "[Paints and Camos]" names a file that was refused and why.
 
 Rules the build follows
 -----------------------
   - No list.xml of the game is replaced. The installer copies such files whole, the last installed pack wins, and two packs (Tech Tree Ports, Lesta United Nations) and the All in One pack already bring camouflages\list.xml. Own files plus the add-on avoid that.
-  - Ids: 40000 and up for both kinds; the game uses 128 to 286 (paints) and 512 to 15919 (camouflages), the tank packs up to 31278. The game's limit is 65535.
+  - Ids: 40000 and up for all three kinds (styles: the game uses up to 136); the game uses 128 to 286 (paints) and 512 to 15919 (camouflages), the tank packs up to 31278. The game's limit is 65535.
   - Only what the 0.9.22 reader knows is written: texture, tiling, scales, palettes, season, historical, price group, vehicle filter (nations, levels, vehicles). No tags (the old reader refuses unknown ones).
   - An item restricted to a nation the stock game does not have goes into that nation's file, which the add-on reads only when the nation exists (an unknown nation in a filter stops the reader).
   - Tank names in filters are kept only for stock 0.9.22 tanks (an unknown tank name stops the reader).
   - Textures: BC7 is converted to DXT5; a texture split into a small file and a "_hd" file is joined; a texture the game already has byte for byte is not shipped; a same-named but different file goes into a folder ported_<source> beside it.
   - Price groups are the offline mod's own ("custom paint", "legacy camo <nation>"); a new group would stop the offline mod's price pass.
+  - Since 15 December 2026: a camouflage is taken only if it does not come out black when drawn the 0.9.22 way (draws_black), and an item the source client marks hiddenInUI is taken only as a part of a style, under the price groups "custom paint notInShop" / "legacy notInShop", which keep it out of the tabs.
+  - Styles: 2D only, not hiddenInUI, not rentals, with a picture, every camouflage drawable. Written with price group "style gold" (750 gold), season ALL, one outfit per season as in the source, only paints, camouflages and the ageing effects 0.9.22 also has. A style's camouflage keeps the exact colours the style names: when the item taken for that look lacks the colour set, the set is added to the item as a further palette.
+  - A style whose name key 0.9.22, a tank pack or the 2.4 list already has is not taken again.
+  - The All in One pack's copy of this pack's files is not counted as "another pack" (folder _AllinOne_Tank_ports is skipped), and neither is this pack's own installed copy in the game's res_mods.

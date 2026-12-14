@@ -2,7 +2,7 @@ import sys
 
 TAG = '[Paints and Camos] '
 FOLDER = 'scripts/item_defs/customization/'
-KINDS = (('paint', 'paints', 'PaintItem'), ('camouflage', 'camouflages', 'CamouflageItem'))
+KINDS = (('paint', 'paints', 'PaintItem'), ('camouflage', 'camouflages', 'CamouflageItem'), ('style', 'styles', 'StyleItem'))
 FILE = FOLDER + '%s/ported_%s.xml'
 COMMON = 'all'
 MARK = '_paints_and_camos_hook'
@@ -79,7 +79,8 @@ def inject(cache=None):
     _state['cache'] = cache
     _state['counts'] = counts
     _state['problems'] = problems
-    log('%d paints and %d camouflages added to the Exterior screen' % (counts.get('paints', 0), counts.get('camouflages', 0)))
+    log('%d paints, %d camouflages and %d preset styles added to the Exterior screen'
+        % (counts.get('paints', 0), counts.get('camouflages', 0), counts.get('styles', 0)))
     for problem in problems:
         log('not added: %s' % problem)
     return counts
