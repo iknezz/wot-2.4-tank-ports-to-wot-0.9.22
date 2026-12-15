@@ -30,7 +30,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 ### 🏆 [Ultimate All in One Pack DLC v6: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-6.0)
 
-<sub>The ten packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 16.1 GB archive, one installer, no order to keep. It holds every change of 15 December: the reworked paints, camouflages and preset styles, the platoon chat, orders for bots and the other platoon additions, and the Engine Updates' higher frame limit. Download link coming soon. Remove any separate pack first.</sub>
+<sub>The ten packs below and six that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams), 20 tanks from WoT HEAT and Custom Maps (seven maps of the WoT 2.3 map maker). One 14.3 GB archive, one installer, no order to keep. It holds every change of 15 December: the reworked paints, camouflages and preset styles, the platoon chat, orders for bots and the other platoon additions, platoon battles in your last LAN room's settings, the Engine Updates' higher frame limit and the seven custom maps. Download link coming soon. Remove any separate pack first.</sub>
 
 ### 🆕 Every pack is DLC v6 for 1.1.4: ready for the offline LAN mod 1.1.4
 
@@ -414,7 +414,7 @@ Six tank packs, the UI Fixes, three add-on packs and all of them in one:
 | 🖌️ | **All Paints & Camos DLC v6** | 157 paints, 555 camouflages and 320 preset styles of WoT 2.4 and the Lesta client for the Exterior screen of every tank. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-6.0) |
 | 🤝 | **Friends and Platoons DLC v6** | A friends list of the players on the LAN server and real platoons, with bot mates for the free seats. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-6.0) |
 | ⚙️ | **Engine Updates DLC v6** | A first round of performance work on the offline mod's bot battles, and a garage slot for every tank won for good. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-6.0) |
-| 🏆 | **Ultimate All in One Pack DLC v6** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-6.0) |
+| 🏆 | **Ultimate All in One Pack DLC v6** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII, 20 tanks from WoT HEAT and seven custom maps, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-6.0) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -483,7 +483,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🖌️ All Paints & Camos DLC v6 | [**WOT All Paints and Camos DLC v6 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-6.0) (RAR, 125 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
 | 🤝 Friends and Platoons DLC v6 | [**WOT Friends and Platoons DLC v6 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-6.0) (RAR, 134 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
 | ⚙️ Engine Updates DLC v6 | [**WOT Engine Updates DLC v6 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-6.0) (RAR, 90 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
-| 🏆 Ultimate All in One DLC v6 | **Ultimate All in One Pack DLC v6** (download link coming soon; RAR, 16.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-6.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
+| 🏆 Ultimate All in One DLC v6 | **Ultimate All in One Pack DLC v6** (download link coming soon; RAR, 14.3 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-6.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
 > [!TIP]
 > The download link of the Ultimate All in One Pack is coming soon.
