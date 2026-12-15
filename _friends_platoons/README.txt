@@ -5,11 +5,17 @@ Real platoons for the offline LAN mod 1.1.4:
   - The contacts list (friends) shows every player who is online on the LAN server right now. Nobody has to add anybody.
   - "Create Platoon" opens the game's own platoon window instead of the LAN room. Invite players from the platoon window's invite button, or right-click a player in the contacts list and choose to create a platoon or invite.
   - The invited player gets a question on screen: Accept or Decline.
-  - Every member selects a tank and presses Ready (the Battle button). The commander presses Battle and the whole platoon enters the same battle on the same team. There is no lobby to configure.
+  - Every member selects a tank and presses Ready in the platoon window. The commander presses Battle and the whole platoon enters the same battle on the same team. There is no lobby to configure.
+  - In an open platoon the Battle button belongs to the commander: it is disabled for the other members, and for the commander until everybody is ready. The lamp on the platoon tab in the bottom bar turns green when everybody is ready.
   - "Search players": the platoon window's invite button offers to fill the free seats with bot players. They are picked for the commander's tank: the same class and tier first, then one tier up or down. They fight on the commander's team with the platoon mark. When nobody else is online the seats are filled right away.
   - Battles are simulated matchmaking: all bots are within one tier of the commander's tank.
   - It also works alone: one player, Create Platoon, invite button, Battle.
   - In a battle (since 15 December 2026): hold Ctrl and click the platoon button beside an ally's name in the team list. A bot ally joins at once, a LAN player gets the invitation and accepts it the same way, beside your name. The platoon mark shows right away and the platoon is still there in the garage after the battle.
+  - Bot orders in a battle (since 15 December 2026; the T order's chat line, ground circle and minimap square were seen in the game, the driving itself was not watched to the end):
+      * Press T while the crosshair is on the ground (no tank under it): the three tanks of your team nearest to you, never artillery, drive to that spot and hold there for two minutes. A green circle marks the spot for eight seconds, the map square lights up on the minimap, and the chat names the square and the tanks. A new press, or any order from the command wheel, replaces it.
+      * The bots of your platoon follow the commander from the start of the battle. When they fight they stop following and come back afterwards. An order from the wheel or a T press goes first while it lasts.
+      * Help (the wheel's Help! or F7): the tanks that answer follow you for two minutes, also after a fight on the way.
+      * Tanks that follow you (helpers and platoon bots) shoot at the enemy you damaged last or that damaged you last (the newer of the two, for 20 seconds), as soon as they have a clear shot themselves.
 
 Needs
 -----
@@ -34,8 +40,8 @@ How to use
 ----------
   Friends list: open the contacts list in the garage. Everybody on the LAN server is listed as an online friend.
   Platoon: press Create Platoon (next to the Battle button), or right-click a friend. In the platoon window press the invite button: "Search players" fills the free seats with bots, "Invite LAN players" opens the invitation list.
-  Members: choose a tank within one tier of the commander's and press Battle to get ready (press again to take it back). Changing the tank takes Ready away.
-  Commander: press Battle when everybody is ready. Pressing it again before the battle starts cancels. The commander's bot mates change with his tank.
+  Members: choose a tank within one tier of the commander's and press Ready in the platoon window (press again to take it back). Changing the tank takes Ready away. The Battle button is disabled for members.
+  Commander: press Battle when everybody is ready. Pressing it again before the battle starts cancels. Bot mates keep their tanks; a bot mate whose tank is more than one tier away from the commander's (after the commander picked another tier, or a mate taken in a battle) gets a fitting tank while the platoon is in the garage.
   If somebody who is not in a platoon already waits in the LAN room, he runs the room and starts the battle; the platoon still stays together on one team.
   After the battle the platoon is still there, back in the garage.
 
@@ -49,7 +55,7 @@ How to use
 Good to know
 ------------
   - Platoon size is three. Bot mates never drive artillery; an artillery commander gets medium tanks.
-  - Bot mates do not follow the commander around; they fight like the other bots.
+  - Bot mates follow the commander; when they fight they stop following and come back afterwards.
   - A room whose line-up was fixed in the launcher keeps that line-up, and bot mates stay out of that battle.
   - Chat with friends, friend groups and notes are not part of this; the list is only there to see and invite players.
   - The in-battle invitation was tried in the game on 15 December 2026 with a bot: with Ctrl held the button shows beside the ally in the wide team list, one click and the game says "Platoon 1 created" and "<name> joined the platoon", both rows get the platoon mark, and after the battle the platoon window in the garage holds the bot with its tank. Inviting a second human was not tried.

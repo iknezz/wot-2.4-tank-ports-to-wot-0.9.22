@@ -337,7 +337,34 @@ class Service(object):
         return {'id': platoon.id, 'commander': platoon.commander, 'state': platoon.state,
                 'team': platoon.team, 'size': PLATOON_SIZE, 'members': members}
 
+    def settle_bots(self, platoon):
+        if platoon.state != 'idle':
+            return 0
+        bots = platoon.bots()
+        commander = self.links.get(platoon.commander)
+        tier = self.tier_of(commander.vehicle) if commander is not None else 0
+        if not bots or tier <= 0:
+            return 0
+        fits = [abs(self.tier_of(row['vehicle']) - tier) <= TIER_SPREAD for row in bots]
+        taken = set(row['vehicle'] for row, fit in zip(bots, fits) if fit)
+        changed = 0
+        for row, fit in zip(bots, fits):
+            if fit:
+                continue
+            picked = self.pick_bots(commander.vehicle, 1, taken)
+            if picked:
+                row['vehicle'] = picked[0]
+                taken.add(picked[0])
+                changed += 1
+        if changed:
+            log('platoon %d: %d bot tank(s) changed to fit tier %d' % (platoon.id, changed, tier))
+        return changed
+
     def publish(self, platoon):
+        try:
+            self.settle_bots(platoon)
+        except Exception as error:
+            log('platoon bot tiers not settled: %r' % (error,))
         wire = self.platoon_wire(platoon)
         for link_id in platoon.humans():
             link = self.links.get(link_id)
@@ -462,10 +489,6 @@ class Service(object):
         if platoon is not None:
             if platoon.state == 'idle' and link.id != platoon.commander:
                 platoon.ready.discard(link.id)
-            if platoon.state == 'idle' and link.id == platoon.commander and platoon.bots():
-                bots = platoon.bots()
-                for row, name in zip(bots, self.pick_bots(vehicle, len(bots), set())):
-                    row['vehicle'] = name
             self.publish(platoon)
 
     def on_create(self, link, message):

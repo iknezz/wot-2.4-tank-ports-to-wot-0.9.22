@@ -208,12 +208,12 @@ class LoaderTests(Base):
 
     def test_extension_loaded_after_the_server_classes_appear(self):
         extension = ENV['extension']
-        self.assertEqual(1, ENV['count'])
+        self.assertEqual(2, ENV['count'])
         self.assertTrue(ENV['deferred'])
         self.assertIsNotNone(extension.SERVICE)
         self.assertTrue(ENV['server'].ClientHandler.handle.friends_platoons)
         self.assertTrue(extension.install())
-        self.assertEqual(1, ENV['plans'].extensions())
+        self.assertEqual(2, ENV['plans'].extensions())
 
     def test_stock_probe_and_stock_refusal_still_answer(self):
         room = self.open()
@@ -486,6 +486,139 @@ class PlatoonTests(Base):
         anna.send({'type': 'queue', 'start': False})
         anna.expect('leave_room')
         self.assertEqual('idle', self.platoon_of(anna, lambda m: m['platoon']['state'] == 'idle')['state'])
+
+
+class BotOrderTests(Base):
+
+    def battle(self, room):
+        control = room.control('Anna', vehicle_of(6))
+        game = room.player(control, team=1)
+        game.send({'type': 'start_battle', 'round_id': game.welcome['round_id']})
+        start = game.expect('battle_start', seconds=15.0)
+        team = [row for row in start['players'] if row['id'] == game.id][0]['team']
+        allies = [row for row in start['bots'] if row['team'] == team]
+        enemies = [row for row in start['bots'] if row['team'] != team]
+        state = room.state
+        with state.lock:
+            player = state.players[game.id]
+            player.x, player.z, player.alive, player.client_position = 0.0, 0.0, True, True
+            for index, row in enumerate(allies + enemies):
+                pose = dict(state.bot_states.get(row['id']) or {})
+                pose.update(id=row['id'], team=row['team'], alive=True, world_pose=True,
+                            x=10.0 * (index + 1), y=0.0, z=5.0)
+                state.bot_states[row['id']] = pose
+            state.bot_manifest = [{'id': row['id'], 'team': row['team'],
+                                   'profile': {'class_tag': 'SPG' if row is allies[0] else MEDIUM}}
+                                  for row in allies + enemies]
+        return control, game, team, allies, enemies
+
+    def orders(self):
+        return sys.modules['ported_ext_platoon_orders']
+
+    def test_ground_order_sends_the_three_nearest_tanks_without_artillery(self):
+        room = self.open()
+        room.worker()
+        control, game, team, allies, enemies = self.battle(room)
+        state = room.state
+        expected = [row['id'] for row in allies[1:4]]
+        control.send({'type': 'ground_order', 'x': 'left', 'z': 3})
+        self.assertEqual('bad_request', control.expect('error')['code'])
+        control.send({'type': 'ground_order', 'x': 120.5, 'z': -40.25})
+        answer = control.expect('ground_order')
+        self.assertEqual(expected, answer['bot_ids'])
+        self.assertEqual(3, len([name for name in answer['names'] if name]))
+        with state.lock:
+            active = state._active_team_commands_locked()
+        ground = [row for row in active if 'ported_point' in row]
+        self.assertEqual(1, len(ground))
+        self.assertEqual(('ATTENTIONTOCELL', game.id, expected, {'x': 120.5, 'z': -40.25}),
+                         (ground[0]['command'], ground[0]['issuer_id'], ground[0]['recipient_bot_ids'],
+                          ground[0]['ported_point']))
+        planner = type(state.bot_planner)
+        order = {'move_position': {'x': 0.0, 'y': 0.0, 'z': 0.0}, 'combat_mode': 'route'}
+        bot = {'id': expected[0], 'team': team, 'state': {'x': 10.0, 'y': 7.5, 'z': 5.0}, 'profile': {}}
+        planner._apply_team_order(order, bot, ground[0], [], {'arena_bounds': None}, None, None)
+        self.assertEqual(('team_attention_cell', {'x': 120.5, 'y': 7.5, 'z': -40.25}, [100.5, -60.25, 140.5, -20.25]),
+                         (order['combat_mode'], order['move_position'], order['move_area_bounds']))
+        control.send({'type': 'ground_order', 'x': 5.0, 'z': 5.0})
+        control.expect('ground_order')
+        with state.lock:
+            active = state._active_team_commands_locked()
+        self.assertEqual([{'x': 5.0, 'z': 5.0}], [row['ported_point'] for row in active if 'ported_point' in row])
+
+    def test_platoon_bots_follow_the_commander_and_take_his_target(self):
+        room = self.open()
+        room.worker()
+        control, game, team, allies, enemies = self.battle(room)
+        state = room.state
+        mate = allies[0]['id']
+        control.send({'type': 'battle_invite', 'kind': 'bot', 'id': mate})
+        control.expect('battle_platoons')
+        with state.lock:
+            active = state._active_team_commands_locked()
+        follow = [row for row in active if row['command'] == 'FOLLOWME']
+        self.assertEqual([(game.id, [mate])], [(row['issuer_id'], row['recipient_bot_ids']) for row in follow])
+        self.assertNotIn('ported_focus', follow[0])
+        with state.lock:
+            self.orders().ORDERS.note_damage(state, ('player', game.id), ('bot', enemies[0]['id']))
+            self.orders().ORDERS.note_damage(state, ('bot', allies[1]['id']), ('player', game.id))
+            active = state._active_team_commands_locked()
+        follow = [row for row in active if row['command'] == 'FOLLOWME'][0]
+        self.assertEqual({'target_kind': 'bot', 'target_id': enemies[0]['id']}, follow['ported_focus'])
+        with state.lock:
+            state.tick += 1
+            self.orders().ORDERS.note_damage(state, ('bot', enemies[1]['id']), ('player', game.id))
+            active = state._active_team_commands_locked()
+        follow = [row for row in active if row['command'] == 'FOLLOWME'][0]
+        self.assertEqual(enemies[1]['id'], follow['ported_focus']['target_id'])
+        planner = state.bot_planner
+        planner._ported_focus = {mate: follow['ported_focus']}
+        contact = {'target_kind': 'bot', 'id': enemies[1]['id'], 'visible': True, 'shootable_by_bot_ids': [mate]}
+        stock = type(planner)._contacts_for_bot
+        type(planner)._contacts_for_bot = classmethod(lambda cls, bot, contacts, now=None: [contact])
+        try:
+            bot = {'id': mate, 'team': team, 'state': {'x': 0.0, 'z': 0.0, 'alive': True, 'ammo_remaining': [5]}, 'profile': {}}
+            assigned = planner._assign_targets([bot], [], 0.0)
+            self.assertEqual({mate: contact}, assigned)
+            planner._ported_focus = {}
+            self.assertEqual({}, planner._assign_targets([bot], [], 0.0))
+            wrapped = sys.modules['ported_ext_platoon_orders']
+            self.assertTrue(getattr(type(planner), wrapped.MARK))
+        finally:
+            type(planner)._contacts_for_bot = stock
+        with state.lock:
+            state.bot_states[enemies[1]['id']]['alive'] = False
+            active = state._active_team_commands_locked()
+        follow = [row for row in active if row['command'] == 'FOLLOWME'][0]
+        self.assertEqual(enemies[0]['id'], follow['ported_focus']['target_id'])
+
+    def test_helpers_keep_following_after_the_call_and_a_ground_order_takes_them(self):
+        room = self.open()
+        room.worker()
+        control, game, team, allies, enemies = self.battle(room)
+        state = room.state
+        helpers = [allies[0]['id'], allies[1]['id']]
+        with state.lock:
+            state.team_commands['1:1:1'] = {
+                'command_id': '1:1:1', 'command_seq': 1, 'round_id': state.round_id, 'command': 'HELPME',
+                'team': team, 'issuer_id': game.id, 'issued_tick': state.tick,
+                'expires_tick': state.tick + 5, 'recipient_bot_ids': list(helpers)}
+            first = state._active_team_commands_locked()
+            state.team_commands.clear()
+            second = state._active_team_commands_locked()
+        self.assertEqual(2, len([row for row in first if row['recipient_bot_ids'] == helpers]))
+        kept = [row for row in second if row['command'] == 'FOLLOWME']
+        self.assertEqual([(game.id, helpers)], [(row['issuer_id'], row['recipient_bot_ids']) for row in kept])
+        control.send({'type': 'ground_order', 'x': 50.0, 'z': 50.0})
+        answer = control.expect('ground_order')
+        with state.lock:
+            third = state._active_team_commands_locked()
+        left = [row for row in third if row['command'] == 'FOLLOWME']
+        self.assertEqual([], [ident for row in left for ident in row['recipient_bot_ids'] if ident in answer['bot_ids']])
+        with state.lock:
+            state.players[game.id].alive = False
+            last = state._active_team_commands_locked()
+        self.assertEqual([], last)
 
 
 class BattleInviteTests(Base):

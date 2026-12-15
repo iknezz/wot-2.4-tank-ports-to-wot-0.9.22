@@ -90,3 +90,93 @@ In-battle platoon invitation (2026-12-15)
   In the game 2026-12-15 00:42 (single player, T-72A, bot "kaiserf" in an M1R): the stock button with its stock tooltip shows beside the ally (widest team list mode, Ctrl held); the click gave the game's own lines "Platoon 1 created. Platoon chat now available." and "kaiserf joined the platoon.", the platoon marks on both rows, the server lines "platoon 1 created by ..." and "... took the bot kaiserf in battle", no traceback in the client log for the whole run, and after the battle the platoon window with both members. Not checked: a second human.
   The traceback the stock button gave before this change (seen in the log of 00:16, the user's own click): AvatarServerBridge has no attribute doCmdIntArrStrArr.
   The All in One pack's copy of the service and add-on is the older one until that pack is rebuilt.
+
+Bot orders (2026-12-15): ground order with T, platoon bots follow, helpers share the target
+  Server side: server\ported_ext_platoon_orders.py, described in server\docstrings.txt.
+  addon\mod_offline_lan_0922_friends_platoons.py:
+  CHAT_COMMANDS, GROUND_COMMAND, CELL_ROWS, CELL_COLUMNS (after STATUS_ALL): the game's chat command controller module, the command the T key sends ("ATTACKENEMY", key CMD_CHAT_SHORTCUT_ATTACK_MY_TARGET), and the minimap cell letters and digits (rows A-H, J, K; columns 1-9, 0) as the game's minimap_utils.getCellName writes them.
+  TEXTS: error_no_tanks, ground_order.
+  aim_point(): where the gun marker points on the ground (the input handler's getDesiredShotPoint), as (x, z); None when it points at the sky.
+  ground_send(): sends ground_order {x, z}.
+  hook_ground(): wraps ChatCommandsController.sendTargetedCommand. The stock key handler calls it with targetID None when T is pressed with no tank under the crosshair (stock then only logs "Targeted command is not found"); that call becomes the ground order while the service is online and a battle runs. With a tank under the crosshair nothing changes. The radial menu always passes a target.
+  cell_name(index), on_ground_order(message): the chat line "Moving to E3: name, name, name."
+  on_error: refusals of ground_order use their own texts. HANDLERS: + ground_order. ensure_hooks: hook_ground is the seventh hook.
+  tools\test_server.py, class BotOrderTests: battle() starts a LAN battle with one player, gives every bot a pose and a manifest row (the first ally is artillery); three tests: the ground order picks the three nearest non-artillery allies, refuses a bad coordinate, shows up in the server's order list with its point, moves the bot's order to the point, and a second press replaces the first; a bot invited in battle follows the commander, takes the enemy he damaged, then the enemy that damaged him, falls back when that one dies, and the planner gives the bot that contact; helpers of a HELPME call keep a follow order after the stock order is gone, a ground order takes them out, a dead player has no orders.
+  tools\test_client.py, test_4b: + the wrap is installed, cell 24 is "E3", a T press without a target reaches the service (which refuses there), the answer becomes the chat line. test_4 no longer fails when the bare test client does not know the bot mate's tank (it happened about one run in five with a ported tank picked at random).
+  Checked 2026-12-15 outside the game: test_server.py 21 passed, test_client.py 9 passed (eight runs in a row).
+
+Additions of 2026-12-15 (later): member Battle button, ready light, T key
+  mod_offline_lan_0922_friends_platoons.py
+    all_ready(platoon)
+        True when every human member except the commander has pressed Ready (bot mates always are).
+    fight_blocked()
+        True when the header's Battle button has to stay disabled: for every member who is not the
+        commander, and for the commander while the platoon is idle and somebody is not ready. So an open
+        platoon never leads into the usual LAN room ("sandbox") through that button.
+    hook_header(): LobbyHeader.as_disableFightButtonS wrapper
+        Remembers the header (weak reference) and the state the stock code asked for, and passes
+        True instead whenever fight_blocked() says so.
+    hook_header(): fightClick
+        A member's click does nothing any more (it used to toggle Ready); members use the Ready button
+        of the platoon window (SquadView.toggleReadyStateRequest, unchanged).
+    refresh_fight_button()
+        Re-sends the remembered stock state through the wrapper, called whenever the platoon changes
+        or the link to the server is lost.
+    show_team_ready()
+        Lights the lamp on the platoon tab of the bottom bar (channel carousel) through the stock
+        g_eventDispatcher.setSquadTeamReadyInCarousel. The stock squad code switches it off because the
+        commander of the stand-in unit is never "ready", so it is set 0.3 s after every platoon update.
+    hook_ground_key()
+        Stock ChatCommandsController.handleShortcutChatCommand drops the attack key (T) when no tank is
+        under the crosshair, so sendTargetedCommand, where hook_ground() sits, was never reached and the
+        ground order of 15 December never left the client. This wrapper catches the key itself: attack
+        command fired, BigWorld.target() is None -> ground_send().
+  ported_ext_friends_platoons.py
+    Service.settle_bots(platoon), called at the start of publish()
+        While the platoon is idle every bot mate whose tank is more than TIER_SPREAD tiers away from the
+        commander's tank gets a new one from pick_bots(); mates already in range keep theirs. Covers the
+        cases on_vehicle() missed: a bot taken in a battle with its own tank, and a commander who changed
+        tank while the server still had the platoon in the battle state.
+  tools\test_client.py test 7 now checks that a member's Battle click changes nothing and that Ready
+  comes from the platoon window. The source of the fixtures (offline mod 1.1.4 tests folder) used so far:
+  %TEMP%\claude\s\661286012634\scratchpad\src114\wot-0.9.22-offline-battles-1.1.4\tests
+  Checked: test_server.py 21 passed; test_client.py 9 passed in most runs, in about one run of three
+  the ground-order step of test 4b gets no answer within 5 s (code path not changed here).
+
+Additions of 2026-12-15 (after the first try in the game, 09:50)
+  hook_ground_key(), ground_key, cursor_target(function)
+      The offline mod rebuilds handleShortcutChatCommand from its code object (tactical_radio.
+      team_command_reader) and hands it a BigWorld whose target() is the tank the mod itself found
+      under the cursor; the engine's BigWorld.target() knows nothing about the mod's tanks. The
+      wrapper is therefore named ground_key and recognised by that name too (a rebuilt copy loses the
+      MARK attribute, which would stack a new wrapper every tick), and cursor_target() asks the
+      engine first and then the mod's own getter found in the wrapped function's globals. Every
+      attack key press writes one log line with what was decided.
+  ported_ext_friends_platoons.py on_vehicle()
+      No longer gives all bot mates new tanks on every tank change of the commander (they also
+      changed after each battle, when the client reports its tank again). settle_bots() alone decides:
+      only mates more than one tier away change.
+      cursor_target(function, own): "own" is the BigWorld found in ground_key's own globals, which is
+      the mod's stand-in when the mod rebuilt ground_key itself (the mod then wraps us, not we it).
+      ground_key reads both attack commands: CMD_CHAT_SHORTCUT_ATTACK_MY_TARGET is the T key,
+      CMD_CHAT_SHORTCUT_ATTACK is F2 (the first build only looked at F2's command, so T never
+      matched). hook_ground_key() writes one log line each time it puts the wrapper in place.
+
+Additions of 2026-12-15 (10:10, user: tank names in the order message)
+  tank_name(ident, fallback), on_ground_order(message)
+      The chat line "Moving to K6: ..." lists the tanks' short names (arena vehicle type
+      shortUserString, found through the server's bot_ids) instead of the bot players' names; the
+      player name stays as the fallback when the tank is not known to the client.
+  GROUND_REPEAT_SECONDS, ground_key
+      One T press reached handleShortcutChatCommand twice (seen in game 10:01, two orders 0.2 s
+      apart). A ground order within one second of the last sent one is swallowed.
+  show_ground_mark(), drop_ground_mark(), GROUND_MARK_* (user: marker where T was pressed)
+      A green circle (stock CombatSelectedArea with the check point ring, 14 m, laid on the terrain)
+      is put at the aim point the moment the order is sent and removed after 8 s or when the next
+      order is given. Only the player who gave the order sees it.
+  blink_cell(cell), on_ground_order
+      When the server confirms the order, the order's minimap cell blinks through the stock
+      feedback call markCellOnMinimap (the same blink a minimap click gives).
+      blink_cell reaches the feedback through dependency.instance(IBattleSessionProvider); 0.9.22 has
+      no gui.battle_control.g_sessionProvider (seen in game 10:08). GROUND_REPEAT_SECONDS is 2.0:
+      the repeated call came 1.1 s after the first in that battle.

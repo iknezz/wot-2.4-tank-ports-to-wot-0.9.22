@@ -29,6 +29,10 @@ AVATAR = 'PlayerAvatar'
 STATUS_RECEIVED = 4
 STATUS_SENT = 16
 STATUS_ALL = 4 | 8 | 16 | 32
+CHAT_COMMANDS = 'gui.battle_control.controllers.chat_cmd_ctrl'
+GROUND_COMMAND = 'ATTACKENEMY'
+CELL_ROWS = 'ABCDEFGHJK'
+CELL_COLUMNS = '1234567890'
 TITLE = 'Platoon'
 TEXTS = {
     'no_service': 'Platoons need the Friends and Platoons part on the LAN server. On the PC that hosts the server, '
@@ -70,6 +74,8 @@ TEXTS = {
     'error_not_in_battle': 'The LAN server does not see you in a battle.',
     'error_busy': 'The platoon cannot take anybody right now.',
     'error_invite_gone': 'That invitation is no longer open.',
+    'error_no_tanks': 'No tank nearby can take that order.',
+    'ground_order': 'Moving to %(cell)s: %(names)s.',
 }
 QUIET_ERRORS = ('not_ready', 'tier_spread')
 _state = {
@@ -77,6 +83,7 @@ _state = {
     'platoon': None, 'unit': None, 'unit_id': 0, 'unit_mgr': None, 'slots': {}, 'model': None,
     'pending': None, 'vehicle': None, 'joined_room': False, 'groups': [], 'groups_round': None,
     'told': {}, 'invites': {}, 'last_ping': 0.0, 'tier_spread': 1, 'runtime': None, 'battle_invites': {},
+    'header': None, 'fight_disabled': False,
 }
 
 
@@ -370,6 +377,52 @@ def my_row():
         if row.get('kind') == 'player' and row.get('id') == _state['link_id']:
             return row
     return None
+
+
+def all_ready(platoon):
+    commander = platoon.get('commander')
+    for row in platoon.get('members') or ():
+        if row.get('kind') == 'player' and row.get('id') != commander and not row.get('ready'):
+            return False
+    return True
+
+
+def fight_blocked():
+    platoon = _state['platoon']
+    if platoon is None or not online():
+        return False
+    if not is_commander():
+        return True
+    return platoon.get('state') == 'idle' and not all_ready(platoon)
+
+
+def refresh_fight_button():
+    held = _state['header']
+    header = held() if held is not None else None
+    if header is None:
+        return False
+    try:
+        header.as_disableFightButtonS(_state['fight_disabled'])
+    except Exception as error:
+        log('battle button not refreshed: %r' % (error,))
+        return False
+    return True
+
+
+def show_team_ready():
+    platoon = _state['platoon']
+    if platoon is None:
+        return False
+    from constants import PREBATTLE_TYPE
+    from gui.prb_control.dispatcher import g_prbLoader
+    from gui.prb_control.events_dispatcher import g_eventDispatcher
+    dispatcher = g_prbLoader.getDispatcher()
+    entity = dispatcher.getEntity() if dispatcher is not None else None
+    kind = entity.getEntityType() if entity is not None else PREBATTLE_TYPE.SQUAD
+    if kind not in PREBATTLE_TYPE.SQUAD_PREBATTLES:
+        return False
+    g_eventDispatcher.setSquadTeamReadyInCarousel(kind, all_ready(platoon))
+    return True
 
 
 def unit_manager():
@@ -822,14 +875,27 @@ def hook_header():
                 if in_platoon() and online():
                     if is_commander():
                         start_battle()
-                    else:
-                        toggle_ready()
                     return None
             except Exception as error:
                 log('platoon battle button fell back: %r' % (error,))
             return previous_fight(self, mapID, actionName)
 
         LobbyHeader.fightClick = _mark(fightClick)
+    previous_disable = raw(LobbyHeader, 'as_disableFightButtonS')
+    if not _hooked(previous_disable):
+        def as_disableFightButtonS(self, isDisabled):
+            blocked = False
+            try:
+                held = _state['header']
+                if held is None or held() is not self:
+                    _state['header'] = weakref.ref(self)
+                _state['fight_disabled'] = bool(isDisabled)
+                blocked = fight_blocked()
+            except Exception as error:
+                log('battle button state fell back: %r' % (error,))
+            return previous_disable(self, True if blocked else isDisabled)
+
+        LobbyHeader.as_disableFightButtonS = _mark(as_disableFightButtonS)
 
 
 def hook_squad_view():
@@ -1026,6 +1092,177 @@ def hook_invitations():
     return True
 
 
+def aim_point():
+    import BigWorld
+    handler = getattr(BigWorld.player(), 'inputHandler', None)
+    point = handler.getDesiredShotPoint() if handler is not None else None
+    if point is None:
+        return None
+    return float(point.x), float(point.z)
+
+
+GROUND_REPEAT_SECONDS = 2.0
+
+
+GROUND_MARK_SECONDS = 8.0
+GROUND_MARK_SIZE = 14.0
+GROUND_MARK_COLOUR = 0xFF40FF40
+
+
+def drop_ground_mark():
+    area = _state.get('ground_mark')
+    _state['ground_mark'] = None
+    if area is None:
+        return
+    try:
+        area.destroy()
+    except Exception:
+        pass
+
+
+def show_ground_mark():
+    import BigWorld
+    import Math
+    import CombatSelectedArea
+    handler = getattr(BigWorld.player(), 'inputHandler', None)
+    point = handler.getDesiredShotPoint() if handler is not None else None
+    if point is None:
+        return False
+    drop_ground_mark()
+    area = CombatSelectedArea.CombatSelectedArea()
+    area.setup(Math.Vector3(point), Math.Vector3(0.0, 0.0, 1.0), Math.Vector2(GROUND_MARK_SIZE, GROUND_MARK_SIZE),
+               CombatSelectedArea.DEFAULT_RADIUS_MODEL, GROUND_MARK_COLOUR, None)
+    _state['ground_mark'] = area
+    serial = _state['ground_serial'] = _state.get('ground_serial', 0) + 1
+
+    def expire():
+        if _state.get('ground_serial') == serial:
+            drop_ground_mark()
+
+    BigWorld.callback(GROUND_MARK_SECONDS, expire)
+    return True
+
+
+def blink_cell(cell):
+    from helpers import dependency
+    from skeletons.gui.battle_session import IBattleSessionProvider
+    feedback = dependency.instance(IBattleSessionProvider).shared.feedback
+    if feedback is not None:
+        feedback.markCellOnMinimap(int(cell))
+
+
+def ground_send():
+    point = aim_point()
+    if point is None:
+        return False
+    sent = bool(send({'type': 'ground_order', 'x': round(point[0], 2), 'z': round(point[1], 2)}))
+    if sent:
+        try:
+            show_ground_mark()
+        except Exception as error:
+            log('ground mark not shown: %r' % (error,))
+    return sent
+
+
+def hook_ground():
+    module = __import__(CHAT_COMMANDS, fromlist=['ChatCommandsController'])
+    controller = module.ChatCommandsController
+    previous = raw(controller, 'sendTargetedCommand')
+    if _hooked(previous):
+        return True
+
+    def sendTargetedCommand(self, cmdName, targetID):
+        try:
+            if targetID is None and cmdName == GROUND_COMMAND and online() and in_battle() and ground_send():
+                return None
+        except Exception as error:
+            log('ground order fell back: %r' % (error,))
+        return previous(self, cmdName, targetID)
+
+    controller.sendTargetedCommand = _mark(sendTargetedCommand)
+    return True
+
+
+def cursor_target(function, own):
+    import BigWorld
+    found = BigWorld.target()
+    if found is not None:
+        return found
+    for world in (own, (getattr(function, 'func_globals', None) or {}).get('BigWorld')):
+        getter = getattr(getattr(world, 'target', None), '_target_getter', None)
+        if callable(getter):
+            return getter()
+    return None
+
+
+def hook_ground_key():
+    module = __import__(CHAT_COMMANDS, fromlist=['ChatCommandsController'])
+    controller = module.ChatCommandsController
+    previous = raw(controller, 'handleShortcutChatCommand')
+    if _hooked(previous) or getattr(previous, '__name__', '') == 'ground_key':
+        return True
+
+    def ground_key(self, key):
+        try:
+            import CommandMapping
+            fired = CommandMapping.g_instance.isFired
+            if (fired(CommandMapping.CMD_CHAT_SHORTCUT_ATTACK_MY_TARGET, key)
+                    or fired(CommandMapping.CMD_CHAT_SHORTCUT_ATTACK, key)):
+                target = cursor_target(previous, globals().get('BigWorld'))
+                import time
+                now = time.time()
+                if target is None and now - _state.get('ground_time', 0.0) < GROUND_REPEAT_SECONDS:
+                    return None
+                sent = target is None and online() and in_battle() and ground_send()
+                if sent:
+                    _state['ground_time'] = now
+                log('attack key: tank under the crosshair %s, link %s, in battle %s, ground order sent %s' % (
+                    target is not None, online(), in_battle(), bool(sent)))
+                if sent:
+                    return None
+        except Exception as error:
+            log('ground order key fell back: %r' % (error,))
+        return previous(self, key)
+
+    controller.handleShortcutChatCommand = _mark(ground_key)
+    log('attack keys are read for the ground order (over %s)' % getattr(previous, '__name__', '?'))
+    return True
+
+
+def cell_name(index):
+    column, row = divmod(int(index), 10)
+    return '%s%s' % (CELL_ROWS[row], CELL_COLUMNS[column])
+
+
+def tank_name(ident, fallback):
+    try:
+        import BigWorld
+        entity_id = entity_of('bot', ident)
+        info = BigWorld.player().arena.vehicles.get(entity_id) if entity_id else None
+        return info['vehicleType'].type.shortUserString or fallback
+    except Exception:
+        return fallback
+
+
+def on_ground_order(message):
+    players = list(message.get('names') or ())
+    idents = list(message.get('bot_ids') or ())
+    if len(idents) == len(players):
+        names = [tank_name(ident, name) for ident, name in zip(idents, players)]
+    else:
+        names = players
+    names = [name for name in names if name]
+    try:
+        blink_cell(message.get('cell') or 0)
+    except Exception as error:
+        log('minimap cell not marked: %r' % (error,))
+    try:
+        cell = cell_name(message.get('cell') or 0)
+    except Exception:
+        cell = '?'
+    tell('ground_order', cell=cell, names=', '.join(names))
+
+
 def apply_marks():
     runtime = battle_runtime()
     groups = _state['groups']
@@ -1122,6 +1359,9 @@ def on_platoon(message):
         tell('queued')
     if after is None:
         leave_room()
+    refresh_fight_button()
+    if after is not None:
+        later(0.3, show_team_ready)
 
 
 def on_invite(message):
@@ -1167,7 +1407,7 @@ def on_error(message):
     if _state['pending'] is not None and message.get('request') in ('create', 'accept'):
         settle_pending(False)
     code = message.get('code')
-    if 'error_%s' % code in TEXTS and message.get('request') in ('battle_invite', 'accept'):
+    if 'error_%s' % code in TEXTS and message.get('request') in ('battle_invite', 'accept', 'ground_order'):
         tell('error_%s' % code, 'Warning')
     elif code not in QUIET_ERRORS:
         tell('error', 'Warning', code=code)
@@ -1194,6 +1434,7 @@ def on_closed(message):
     if _state['platoon'] is not None:
         _state['platoon'] = None
         publish_unit()
+    refresh_fight_button()
     if _state['presence']:
         apply_presence([])
 
@@ -1201,7 +1442,7 @@ def on_closed(message):
 HANDLERS = {
     'welcome': on_welcome, 'presence': on_presence, 'platoon': on_platoon, 'invite': on_invite,
     'invited': on_invited, 'notice': on_notice, 'error': on_error, 'join_room': on_join_room,
-    'leave_room': on_leave_room, 'battle_platoons': on_battle_platoons, '_closed': on_closed,
+    'leave_room': on_leave_room, 'battle_platoons': on_battle_platoons, 'ground_order': on_ground_order, '_closed': on_closed,
 }
 
 
@@ -1224,7 +1465,8 @@ def drain():
 
 
 def ensure_hooks():
-    for hook in (hook_unit_manager, hook_header, hook_squad_view, hook_contacts, hook_runtime, hook_invitations):
+    for hook in (hook_unit_manager, hook_header, hook_squad_view, hook_contacts, hook_runtime, hook_invitations,
+                 hook_ground, hook_ground_key):
         try:
             hook()
         except Exception as error:

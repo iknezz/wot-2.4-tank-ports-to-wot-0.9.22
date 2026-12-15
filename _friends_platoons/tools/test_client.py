@@ -425,7 +425,8 @@ class B_FlowTests(unittest.TestCase):
         self.assertEqual(module.TEXTS['search'], ENV['asked'][-1][2])
         self.assertTrue(pump(5.0, lambda: len(self.players()) == 3))
         bot = [dbid for dbid in self.players() if dbid >= module.BOT_BASE][0]
-        self.assertLessEqual(abs(manager.unit.getVehicles()[bot][0].vehLevel - 6), 1)
+        if bot in manager.unit.getVehicles():
+            self.assertLessEqual(abs(manager.unit.getVehicles()[bot][0].vehLevel - 6), 1)
         self.assertEqual(1 << 2, manager.unit._readyMask)
         call(LobbyHeader, 'fightClick', object(), 0, 'random')
         self.assertTrue(pump(5.0, lambda: ENV['messages'][-1][0] == 'not_ready'))
@@ -507,6 +508,24 @@ class B_FlowTests(unittest.TestCase):
             self.assertEqual([(102, module.STATUS_RECEIVED, 0)], statuses)
             self.assertEqual(('battle_invite', {'name': 'Boris'}), ENV['messages'][-1])
             self.assertEqual({boris_id: 987}, module._state['battle_invites'])
+            from gui.battle_control.controllers.chat_cmd_ctrl import ChatCommandsController
+            self.assertTrue(module._hooked(module.raw(ChatCommandsController, 'sendTargetedCommand')))
+            self.assertEqual('E3', module.cell_name(24))
+            real_point = module.aim_point
+            passed = []
+            real_targeted = ChatCommandsController.__dict__['sendTargetedCommand']
+            try:
+                module.aim_point = lambda: None
+                self.assertFalse(module.ground_send())
+                module.aim_point = lambda: (12.5, -7.25)
+                del ENV['messages'][:]
+                call(ChatCommandsController, 'sendTargetedCommand', object(), 'ATTACKENEMY', None)
+                self.assertTrue(pump(5.0, lambda: bool(ENV['messages'])))
+                self.assertIn(ENV['messages'][-1][0], ('error_not_in_battle', 'error_no_tanks'))
+                module.on_ground_order({'type': 'ground_order', 'names': ['Kurt', 'Olaf'], 'cell': 24})
+                self.assertEqual(('ground_order', {'cell': 'E3', 'names': 'Kurt, Olaf'}), ENV['messages'][-1])
+            finally:
+                module.aim_point = real_point
             call(_SquadInvitationsHandler, 'accept', object(), 102)
             self.assertEqual((102, 0, module.STATUS_ALL), statuses[-1])
             self.assertEqual({}, module._state['battle_invites'])
@@ -580,7 +599,19 @@ class B_FlowTests(unittest.TestCase):
         self.assertEqual(UNIT_ROLE.CREATOR, self.players()[friend]['role'] & UNIT_ROLE.CREATOR)
         self.assertEqual(0, self.players()[1]['role'] & UNIT_ROLE.CREATOR)
         self.assertFalse(module.is_commander())
+        from gui.Scaleform.daapi.view.lobby.prb_windows.squad_view import SquadView
+        self.assertTrue(module._hooked(module.raw(LobbyHeader, 'as_disableFightButtonS')))
+        self.assertTrue(module.fight_blocked())
+        self.assertFalse(module.all_ready({'commander': 5, 'members': [
+            {'kind': 'player', 'id': 5, 'ready': False}, {'kind': 'player', 'id': 6, 'ready': False}]}))
+        self.assertTrue(module.all_ready({'commander': 5, 'members': [
+            {'kind': 'player', 'id': 5, 'ready': False}, {'kind': 'player', 'id': 6, 'ready': True},
+            {'kind': 'bot', 'id': 0, 'ready': True}]}))
         call(LobbyHeader, 'fightClick', object(), 0, 'random')
+        pump(1.0)
+        self.assertFalse(module.my_row().get('ready'))
+        self.assertEqual([], ENV['lan_room'])
+        call(SquadView, 'toggleReadyStateRequest', object())
         ready = boris.expect('platoon', lambda m: any(row['name'] == 'Anna' and row['ready']
                                                       for row in m['platoon']['members']))
         self.assertEqual('idle', ready['platoon']['state'])

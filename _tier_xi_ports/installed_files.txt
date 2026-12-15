@@ -3,6 +3,7 @@ gui/flash/atlases/battleAtlas.xml
 gui/flash/atlases/vehicleMarkerAtlas.png
 gui/flash/atlases/vehicleMarkerAtlas.xml
 gui/flash/battle.swf
+gui/flash/csControls.swf
 gui/flash/FlagsLib.swf
 gui/flash/fontconfig.xml
 gui/flash/guiControlsLobby.swf
@@ -272,6 +273,7 @@ scripts/client/gui/mods/mod_offline_lan_0922_ping_cooldown.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_ported_badges.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_ported_tanks.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_rental_slots.pyc
+scripts/client/gui/mods/mod_offline_lan_0922_reward_slots.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_store_layout.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_tier_xi.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_tier_xi_parts.pyc

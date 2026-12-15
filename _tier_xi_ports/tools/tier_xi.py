@@ -52,7 +52,8 @@ ALPHA = 60
 TINT = ((1.0, 0.80, 0.30), (10, 4, 0))
 SWF_CLIPS = (('gui/flash/techtree.swf', 'techtree_fla.levels_11'),
              ('gui/flash/nodesLib.swf', 'nodesLib_fla.LevelIcon_15'),
-             ('gui/flash/IconLibrary.swf', 'VehicleLevelIconUI'))
+             ('gui/flash/IconLibrary.swf', 'VehicleLevelIconUI'),
+             ('gui/flash/csControls.swf', 'csControls_fla.TankLevelsDouble_2'))
 ICONS = ('gui/maps/icons/filters/levels/level_%d.png',
          'gui/maps/icons/levels/tank_level_%d.png',
          'gui/maps/icons/levels/tank_level_big_%d.png',
