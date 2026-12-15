@@ -14,65 +14,65 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.4-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
-[![Ultimate All in One DLC v5: download coming soon](https://img.shields.io/badge/Ultimate%20All%20in%20One%20DLC%20v5-download%20coming%20soon-f5a623?style=for-the-badge)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)
-[![Download Handpicked 2.4 DLC v5](https://img.shields.io/badge/download-Handpicked%202.4%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.0)
-[![Download New Nations DLC v5](https://img.shields.io/badge/download-New%20Nations%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.0)
-[![Download Retro Pack DLC v5](https://img.shields.io/badge/download-Retro%20Pack%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.0)
-[![Download Tier XI Pack DLC v5](https://img.shields.io/badge/download-Tier%20XI%20Pack%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.0)
-[![Download Tech Tree Fillers DLC v5](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0)
-[![Download Tech Tree Fillers 2 DLC v5](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%202%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0)
-[![Download UI Fixes DLC v5](https://img.shields.io/badge/download-UI%20Fixes%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0)
-[![Download All Paints & Camos DLC v5](https://img.shields.io/badge/download-All%20Paints%20%26%20Camos%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0)
-[![Download Friends and Platoons DLC v5](https://img.shields.io/badge/download-Friends%20and%20Platoons%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0)
-[![Download Engine Updates DLC v5](https://img.shields.io/badge/download-Engine%20Updates%20DLC%20v5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0)
+[![Ultimate All in One DLC v5.5: download coming soon](https://img.shields.io/badge/Ultimate%20All%20in%20One%20DLC%20v5.5-download%20coming%20soon-f5a623?style=for-the-badge)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.5)
+[![Download Handpicked 2.4 DLC v5.5](https://img.shields.io/badge/download-Handpicked%202.4%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.5)
+[![Download New Nations DLC v5.5](https://img.shields.io/badge/download-New%20Nations%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.5)
+[![Download Retro Pack DLC v5.5](https://img.shields.io/badge/download-Retro%20Pack%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.5)
+[![Download Tier XI Pack DLC v5.5](https://img.shields.io/badge/download-Tier%20XI%20Pack%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.5)
+[![Download Tech Tree Fillers DLC v5.5](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.5)
+[![Download Tech Tree Fillers 2 DLC v5.5](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%202%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5)
+[![Download UI Fixes DLC v5.5](https://img.shields.io/badge/download-UI%20Fixes%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5)
+[![Download All Paints & Camos DLC v5.5](https://img.shields.io/badge/download-All%20Paints%20%26%20Camos%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.5)
+[![Download Friends and Platoons DLC v5.5](https://img.shields.io/badge/download-Friends%20and%20Platoons%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5)
+[![Download Engine Updates DLC v5.5](https://img.shields.io/badge/download-Engine%20Updates%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5)
 
 <br>
 
-### 🏆 [Ultimate All in One Pack DLC v5: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)
+### 🏆 [Ultimate All in One Pack DLC v5.5: every pack in one download, 599 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.5)
 
 <sub>The ten packs below and five that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler, Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams) and 20 tanks from WoT HEAT. One 13.8 GB archive, one installer, no order to keep. Download link coming soon. Remove any separate pack first.</sub>
 
-### 🆕 Every pack is DLC v5 for 1.1.4: ready for the offline LAN mod 1.1.4
+### 🆕 Every pack is DLC v5.5 for 1.1.4: ready for the offline LAN mod 1.1.4
 
-<sub>New in DLC v5 for 1.1.4: every pack works with the offline LAN mod 1.1.4, whose LAN server turned ported tanks away. The seven packs' archives are back on the release pages, and the Ultimate pack's download link is coming soon. After every update of the offline launcher, run the install script of one installed pack again. New in the Ultimate pack v4.5: the M3A1 Bradley fires its two TOW missiles as a salvo once a battle and its cannon fires on every click, the Leopard 2K-ST's cloth takes paints and camouflages, and the M1A1 Abrams is a heavy tank with a new model. New in v4: artillery bots no longer answer your command wheel orders, and in the Ultimate pack the M1A1 Abrams gun takes paints. Since v2: auto-reloaders and dual guns work as in 2.4, ported tanks earn marks of excellence and Mastery badges, rental tanks bring their own garage slot, owned tanks that are no longer sold show in the tech tree, and the bond shop's 121B and Pz.Kpfw. 58 Mutz leave it. Tier XI gets the BZT-71, a gold XI and personal missions; the Mäusekönig moves up to tier XII. Update every pack you have to DLC v5: they share one installer and the same add-ons.</sub>
+<sub>New in DLC v5.5 for 1.1.4: every pack works with the offline LAN mod 1.1.4, whose LAN server turned ported tanks away. The seven packs' archives are back on the release pages, and the Ultimate pack's download link is coming soon. After every update of the offline launcher, run the install script of one installed pack again. New in the Ultimate pack v4.5: the M3A1 Bradley fires its two TOW missiles as a salvo once a battle and its cannon fires on every click, the Leopard 2K-ST's cloth takes paints and camouflages, and the M1A1 Abrams is a heavy tank with a new model. New in v4: artillery bots no longer answer your command wheel orders, and in the Ultimate pack the M1A1 Abrams gun takes paints. Since v2: auto-reloaders and dual guns work as in 2.4, ported tanks earn marks of excellence and Mastery badges, rental tanks bring their own garage slot, owned tanks that are no longer sold show in the tech tree, and the bond shop's 121B and Pz.Kpfw. 58 Mutz leave it. Tier XI gets the BZT-71, a gold XI and personal missions; the Mäusekönig moves up to tier XII. Update every pack you have to DLC v5.5: they share one installer and the same add-ons.</sub>
 
-### 🖌️ [All Paints & Camos DLC v5: paints, camouflages and 320 preset styles from WoT 2.4 and the Lesta client](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0)
+### 🖌️ [All Paints & Camos DLC v5.5: paints, camouflages and 320 preset styles from WoT 2.4 and the Lesta client](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.5)
 
 <sub>The paints, camouflages and preset styles the WoT 2.4 and Lesta clients show their players and 0.9.22 can draw, on the Exterior screen of every tank: 157 paints for 20 gold a part, 555 camouflages for 50, 320 styles for 750. Reworked on 15 December: no more black boxes. No tank pack needed.</sub>
 
-### 🤝 [Friends and Platoons DLC v5: real platoons with the players on your LAN server, or with bot mates](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0)
+### 🤝 [Friends and Platoons DLC v5.5: real platoons with the players on your LAN server, or with bot mates](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5)
 
 <sub>The contacts list shows everybody online on the LAN server, Create Platoon opens the game's own platoon window, everybody presses Ready and the commander starts the battle. Free seats can be filled with bots picked for your tank. New on 15 December: hold Ctrl in a battle and click the platoon button beside an ally to invite. Tried with one player and bot mates so far.</sub>
 
-### ⚙️ [Engine Updates DLC v5: less overhead in the offline mod's bot battles, and the garage slot fix](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0)
+### ⚙️ [Engine Updates DLC v5.5: less overhead in the offline mod's bot battles, and the garage slot fix](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5)
 
 <sub>Takes the measuring overhead out of the offline mod's battle code (about 2% less work per round of bot control, measured outside the game), offers three switches for the bot game, and gives tanks won for good a garage slot of their own.</sub>
 
-### 🎨 [UI Fixes DLC v5: the Wargaming look, login video included, as a pack of its own](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0)
+### 🎨 [UI Fixes DLC v5.5: the Wargaming look, login video included, as a pack of its own](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5)
 
 <sub>All 143 files of the WoT 0.9.22 UI Fixes 1.1, with the Wargaming login video and start logos and the personal missions pictures. The same UI files as v1.1. Works alone or next to any pack, installed with the same installer, no offline mod needed.</sub>
 
-### 🇺🇸 🇨🇳 🇨🇿 🇩🇪 [Tech Tree Fillers 2 DLC v5: the US and Chinese trees as full as in 2.4, 96 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0)
+### 🇺🇸 🇨🇳 🇨🇿 🇩🇪 [Tech Tree Fillers 2 DLC v5.5: the US and Chinese trees as full as in 2.4, 96 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5)
 
-<sub>The Yoh, Ares and BZ lines, the T6 Medium, the Tesák line, the Pz.Kpfw. 55 line, and all 76 US and Chinese premium tanks 0.9.22 lacks. Since v2: the Stinger and Fireborn in their dark blue 3D style, the stock Chrysler K with its own look, and a two-part download. Needs Tech Tree Fillers DLC v5.</sub>
+<sub>The Yoh, Ares and BZ lines, the T6 Medium, the Tesák line, the Pz.Kpfw. 55 line, and all 76 US and Chinese premium tanks 0.9.22 lacks. Since v2: the Stinger and Fireborn in their dark blue 3D style, the stock Chrysler K with its own look, and a two-part download. Needs Tech Tree Fillers DLC v5.5.</sub>
 
-### 🇨🇿 🇯🇵 🇸🇪 [Tech Tree Fillers DLC v5: four research lines and 29 premium tanks from WoT 2.4](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0)
+### 🇨🇿 🇯🇵 🇸🇪 [Tech Tree Fillers DLC v5.5: four research lines and 29 premium tanks from WoT 2.4](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.5)
 
 <sub>The Czechoslovak heavy tanks up to the Vz. 55, the Japanese tank destroyers up to the Ho-Ri 3, the second Japanese heavy line up to the Type 71, the Swedish UDES medium tanks up to the UDES 15/16, and every Czechoslovak and Swedish premium tank 0.9.22 lacks.</sub>
 
-### 👑 [Tier XI Pack DLC v5: all 37 tier XI tanks, and a tier XI for 0.9.22](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.0)
+### 👑 [Tier XI Pack DLC v5.5: all 37 tier XI tanks, and a tier XI for 0.9.22](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.5)
 
-<sub>27 from WoT 2.4 and 10 from the Lesta client, in a new XI column of every tech tree. Since v2: the BZT-71 premium, personal missions up to tier XI and a gold XI; the Mäusekönig moved up to tier XII. Needs New Nations DLC v5 and both Tech Tree Fillers.</sub>
+<sub>27 from WoT 2.4 and 10 from the Lesta client, in a new XI column of every tech tree. Since v2: the BZT-71 premium, personal missions up to tier XI and a gold XI; the Mäusekönig moved up to tier XII. Needs New Nations DLC v5.5 and both Tech Tree Fillers.</sub>
 
-### 🕰️ [Retro Pack DLC v5: four tanks as they were in 0.9.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.0)
+### 🕰️ [Retro Pack DLC v5.5: four tanks as they were in 0.9.1](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.5)
 
 <sub>The Waffenträger auf E-100, FV215b (183) Deathstar, FV4202 and AMX 50 Foch (155), restored next to their stock versions.</sub>
 
-### 🇮🇹 🇵🇱 [New Nations DLC v5: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.0)
+### 🇮🇹 🇵🇱 [New Nations DLC v5.5: the full Italian and Polish tech trees, 70 tanks](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.5)
 
 <sub>The Italian camouflages, national styles for Poland and Italy, camouflaged elite bots, the Italian ration's own picture and running tracks for the CC-46 Pancernik. Since v2: the 14 Italian auto-reloaders and the Serpente's dual gun work as in 2.4.</sub>
 
-### ⭐ [Handpicked 2.4 Premiums/Collectors DLC v5: 17 handpicked tanks from WoT 2.4](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.0)
+### ⭐ [Handpicked 2.4 Premiums/Collectors DLC v5.5: 17 handpicked tanks from WoT 2.4](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.5)
 
 <sub>The Object 780, Object 279 early, T-13, Object Veles, Yongshi, 116-F3, Gryphon, Durendal, AHT-7, MBT-B and seven more, each in the Store for gold.</sub>
 
@@ -125,7 +125,7 @@ This mod fixes that. It takes tanks that only exist in **World of Tanks 2.4** (a
 
 ## 🚜 Ported tanks
 
-**17 handpicked premiums**, available now in [Handpicked 2.4 Premiums/Collectors](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.0). Each is sold in the Store for its 2.4 gold price and sells for credits like a stock premium: 22,500 gold and 4,500,000 credits for the tier X tanks, 7,200 gold and 1,440,000 credits for the tier VIII Bourrasque. Each also stands at the bottom of its tier column in its nation's tech tree.
+**17 handpicked premiums**, available now in [Handpicked 2.4 Premiums/Collectors](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.5). Each is sold in the Store for its 2.4 gold price and sells for credits like a stock premium: 22,500 gold and 4,500,000 credits for the tier X tanks, 7,200 gold and 1,440,000 credits for the tier VIII Bourrasque. Each also stands at the bottom of its tier column in its nation's tech tree.
 
 | Tank | Nation | Tier | Class | Gun | Shells |
 |---|---|:---:|---|---|---|
@@ -172,7 +172,7 @@ More tanks are on the way. Every port is built with the same toolchain.
 
 ## 🌳 Ported tech trees
 
-Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [New Nations DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.0).**
+Two whole nations, research tanks and premiums, **70 tanks** in total. **Available now in [New Nations DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.5).**
 
 | Nation | Research tanks | Premium tanks | Total | What is new in 0.9.22 |
 |---|:---:|:---:|:---:|---|
@@ -285,7 +285,7 @@ Italian tanks get the six Italian camouflages of 2.4, and both nations get a nat
 
 ## 🧩 Tech Tree Fillers
 
-**Four research lines that 2.4 has and 0.9.22 never got**, 19 tanks in the Czechoslovak, Japanese and Swedish trees, and since v1.1 **29 premium tanks**: every Czechoslovak and Swedish premium tank of 2.4 that 0.9.22 lacks. **Available now in [Tech Tree Fillers DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0).** It works on its own, next to any other pack. Tech Tree Fillers 2 and Tier XI Pack need it.
+**Four research lines that 2.4 has and 0.9.22 never got**, 19 tanks in the Czechoslovak, Japanese and Swedish trees, and since v1.1 **29 premium tanks**: every Czechoslovak and Swedish premium tank of 2.4 that 0.9.22 lacks. **Available now in [Tech Tree Fillers DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.5).** It works on its own, next to any other pack. Tech Tree Fillers 2 and Tier XI Pack need it.
 
 | Line | Tiers | Tanks | Starts from |
 |---|:---:|---|---|
@@ -307,13 +307,13 @@ Research costs and prices are those of 2.4, and every tank is researched from th
 - **No 3D styles.** Projekt ION, Šotek and Vz. 55 Gothic Warrior, which 2.4 shows only as 3D styles, use those styles' models as their own.
 - **Not ported:** the Japanese premium tanks.
 
-The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0) and in `_techtree_filler1_ports/README.txt`.
+The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.5) and in `_techtree_filler1_ports/README.txt`.
 
 </details>
 
 ## 🧩 Tech Tree Fillers 2
 
-**The US and Chinese trees as full as in 2.4**, plus the Tesák line and the Pz.Kpfw. 55 line: 96 tanks. **Available now in [Tech Tree Fillers 2 DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0).** It needs [Tech Tree Fillers DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0), which has to be installed first. Tier XI Pack DLC v5 needs it.
+**The US and Chinese trees as full as in 2.4**, plus the Tesák line and the Pz.Kpfw. 55 line: 96 tanks. **Available now in [Tech Tree Fillers 2 DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5).** It needs [Tech Tree Fillers DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.5), which has to be installed first. Tier XI Pack DLC v5.5 needs it.
 
 | Line | Tiers | Tanks | Starts from |
 |---|:---:|---|---|
@@ -339,13 +339,13 @@ Research costs and prices are those of 2.4. In the German tree the Pz.Kpfw. 55 l
 - **Left out:** the Pz.Kpfw. 55 line's extra-chamber mode, the BZ rocket boosters and choosable 3D styles.
 - **Flat tracks** on the 14 tanks with two track loops per side, so both loops run.
 
-The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0) and in `_techtree_filler2_ports/README.txt`.
+The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5) and in `_techtree_filler2_ports/README.txt`.
 
 </details>
 
 ## 👑 Tier XI Pack
 
-**All 37 tier XI tanks** from 11 nations, 27 from WoT 2.4 and 10 from the Lesta client, with a tier XI that 0.9.22 never had. **Available now in [Tier XI Pack DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.0).** It needs [New Nations DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.0), [Tech Tree Fillers DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0) and [Tech Tree Fillers 2 DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0), which have to be installed first.
+**All 37 tier XI tanks** from 11 nations, 27 from WoT 2.4 and 10 from the Lesta client, with a tier XI that 0.9.22 never had. **Available now in [Tier XI Pack DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.5).** It needs [New Nations DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.5), [Tech Tree Fillers DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.5) and [Tech Tree Fillers 2 DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5), which have to be installed first.
 
 | Nation | Tier XI tanks |
 |---|---|
@@ -381,13 +381,13 @@ Every tier XI tank is researched with 325,000 XP from a tier X of its nation and
 - **Left out:** shell switching, low-charge shots, gun heating, the propellant afterburner and the Lesta tanks' special abilities.
 - **Not ported:** the wheeled GB158 Executor (0.9.22 has no wheeled tanks) and 2.4's 7x7 clan copies.
 
-The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.0) and in `_tier_xi_ports/README.txt`.
+The full list per tank is in the [release notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.5) and in `_tier_xi_ports/README.txt`.
 
 </details>
 
 ## 🕰️ Retro Pack
 
-**Four tanks as they were in World of Tanks 0.9.1**, with their 0.9.1 models, armour, guns and values. **Available now in [Retro Pack DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.0).** 0.9.22 still has these tanks in its files with later values, but nobody can buy them there. The restored tanks are new vehicles next to them, so no stock tank changes.
+**Four tanks as they were in World of Tanks 0.9.1**, with their 0.9.1 models, armour, guns and values. **Available now in [Retro Pack DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.5).** 0.9.22 still has these tanks in its files with later values, but nobody can buy them there. The restored tanks are new vehicles next to them, so no stock tank changes.
 
 | Tank | Nation | Tier | Class | Researched from | Price |
 |---|---|:---:|---|---|---:|
@@ -404,17 +404,17 @@ Six tank packs, the UI Fixes, three add-on packs and all of them in one:
 
 | | Release | What is in it | Status |
 |:---:|---|---|:---:|
-| 🇵🇱 🇮🇹 | **New Nations DLC v5** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.0) |
-| ⭐ | **Handpicked 2.4 Premiums/Collectors DLC v5** | 17 standout premium and collector tanks from WoT 2.4, ported one by one to 0.9.22, see [Ported tanks](#-ported-tanks). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.0) |
-| 🕰️ | **Retro Pack DLC v5** | Four tier X tanks as they were in WoT 0.9.1, see [Retro Pack](#️-retro-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.0) |
-| 👑 | **Tier XI Pack DLC v5** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.0) |
-| 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers DLC v5** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0) |
-| 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 DLC v5** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0) |
-| 🎨 | **UI Fixes DLC v5** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0) |
-| 🖌️ | **All Paints & Camos DLC v5** | 157 paints, 555 camouflages and 320 preset styles of WoT 2.4 and the Lesta client for the Exterior screen of every tank. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0) |
-| 🤝 | **Friends and Platoons DLC v5** | A friends list of the players on the LAN server and real platoons, with bot mates for the free seats. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0) |
-| ⚙️ | **Engine Updates DLC v5** | A first round of performance work on the offline mod's bot battles, and a garage slot for every tank won for good. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0) |
-| 🏆 | **Ultimate All in One Pack DLC v5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0) |
+| 🇵🇱 🇮🇹 | **New Nations DLC v5.5** | The full **Polish** and **Italian** tech trees, 70 tanks, see [Ported tech trees](#-ported-tech-trees). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.5) |
+| ⭐ | **Handpicked 2.4 Premiums/Collectors DLC v5.5** | 17 standout premium and collector tanks from WoT 2.4, ported one by one to 0.9.22, see [Ported tanks](#-ported-tanks). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.5) |
+| 🕰️ | **Retro Pack DLC v5.5** | Four tier X tanks as they were in WoT 0.9.1, see [Retro Pack](#️-retro-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.5) |
+| 👑 | **Tier XI Pack DLC v5.5** | All 37 tier XI tanks from WoT 2.4 and the Lesta client, and a tier XI for a client that stops at tier X, see [Tier XI Pack](#-tier-xi-pack). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.5) |
+| 🇨🇿 🇯🇵 🇸🇪 | **Tech Tree Fillers DLC v5.5** | Four research lines from WoT 2.4 that 0.9.22 never got and 29 premium tanks, 48 tanks, see [Tech Tree Fillers](#-tech-tree-fillers). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.5) |
+| 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 DLC v5.5** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5) |
+| 🎨 | **UI Fixes DLC v5.5** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5) |
+| 🖌️ | **All Paints & Camos DLC v5.5** | 157 paints, 555 camouflages and 320 preset styles of WoT 2.4 and the Lesta client for the Exterior screen of every tank. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.5) |
+| 🤝 | **Friends and Platoons DLC v5.5** | A friends list of the players on the LAN server and real platoons, with bot mates for the free seats. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5) |
+| ⚙️ | **Engine Updates DLC v5.5** | A first round of performance work on the offline mod's bot battles, and a garage slot for every tank won for good. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5) |
+| 🏆 | **Ultimate All in One Pack DLC v5.5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.5) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -453,7 +453,7 @@ Every pack also installs the WoT 0.9.22 UI Fixes, which give the Chinese 0.9.22 
 
 The packs merge these files with their own texts and nation lists, so any mix of packs gives the same result. Since 11 December no tank pack carries the two videos of the UI Fixes, the Wargaming login video and start logos (263 MB).
 
-All 143 files, both videos included, are a release of their own: [**UI Fixes DLC v5**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0). It installs with the same installer, on its own or next to any pack, and needs neither the offline LAN mod nor another pack. Without it the game plays its own login video and start logos.
+All 143 files, both videos included, are a release of their own: [**UI Fixes DLC v5.5**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5). It installs with the same installer, on its own or next to any pack, and needs neither the offline LAN mod nor another pack. Without it the game plays its own login video and start logos.
 
 Don't copy the UI Fixes zip into `res_mods` by hand on top of a pack: a hand-copied text file would hide the ported tanks' names.
 
@@ -473,17 +473,17 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 | Release | Download | Folder | Install script |
 |---|---|---|---|
-| 🇮🇹 🇵🇱 New Nations DLC v5 | [**WOT 2.4 Tech Tree Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.0) (RAR, 1.3 GB) | `_techtree_ports` | `install_techtree_ports.ps1` |
-| ⭐ Handpicked 2.4 DLC v5 | [**WOT 2.4 Tank Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.0) (RAR, 404 MB) | `_tank_ports` | `install_tank_ports.ps1` |
-| 🕰️ Retro Pack DLC v5 | [**WOT Retro Pack DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.0) (RAR, 232 MB) | `_retro_ports` | `install_retro_ports.ps1` |
-| 🇨🇿 🇯🇵 🇸🇪 Tech Tree Fillers DLC v5 | [**WOT 2.4 Tech Tree Filler 1 Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.0) (RAR, 985 MB) | `_techtree_filler1_ports` | `install_techtree_filler1_ports.ps1` |
-| 🇺🇸 🇨🇳 🇨🇿 🇩🇪 Tech Tree Fillers 2 DLC v5 | [**WOT 2.4 Tech Tree Filler 2 Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.0) (RAR in two parts, 2.0 GB: download both, extract part1) | `_techtree_filler2_ports` | `install_techtree_filler2_ports.ps1` (after Tech Tree Fillers) |
-| 👑 Tier XI Pack DLC v5 | [**WOT Tier XI Ports DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.0) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
-| 🎨 UI Fixes DLC v5 | [**WoT 0.9.22 UI Fixes DLC v5 for 1.1.4**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
-| 🖌️ All Paints & Camos DLC v5 | [**WOT All Paints and Camos DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.0) (RAR, 125 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
-| 🤝 Friends and Platoons DLC v5 | [**WOT Friends and Platoons DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.0) (RAR, 89 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
-| ⚙️ Engine Updates DLC v5 | [**WOT Engine Updates DLC v5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.0) (RAR, 90 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
-| 🏆 Ultimate All in One DLC v5 | **Ultimate All in One Pack DLC v5** (download link coming soon; RAR, 13.8 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.0)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
+| 🇮🇹 🇵🇱 New Nations DLC v5.5 | [**WOT 2.4 Tech Tree Ports DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-5.5) (RAR, 1.3 GB) | `_techtree_ports` | `install_techtree_ports.ps1` |
+| ⭐ Handpicked 2.4 DLC v5.5 | [**WOT 2.4 Tank Ports DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-5.5) (RAR, 404 MB) | `_tank_ports` | `install_tank_ports.ps1` |
+| 🕰️ Retro Pack DLC v5.5 | [**WOT Retro Pack DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-5.5) (RAR, 232 MB) | `_retro_ports` | `install_retro_ports.ps1` |
+| 🇨🇿 🇯🇵 🇸🇪 Tech Tree Fillers DLC v5.5 | [**WOT 2.4 Tech Tree Filler 1 Ports DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-5.5) (RAR, 985 MB) | `_techtree_filler1_ports` | `install_techtree_filler1_ports.ps1` |
+| 🇺🇸 🇨🇳 🇨🇿 🇩🇪 Tech Tree Fillers 2 DLC v5.5 | [**WOT 2.4 Tech Tree Filler 2 Ports DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5) (RAR in two parts, 2.0 GB: download both, extract part1) | `_techtree_filler2_ports` | `install_techtree_filler2_ports.ps1` (after Tech Tree Fillers) |
+| 👑 Tier XI Pack DLC v5.5 | [**WOT Tier XI Ports DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.5) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
+| 🎨 UI Fixes DLC v5.5 | [**WoT 0.9.22 UI Fixes DLC v5.5 for 1.1.4**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
+| 🖌️ All Paints & Camos DLC v5.5 | [**WOT All Paints and Camos DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.5) (RAR, 125 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
+| 🤝 Friends and Platoons DLC v5.5 | [**WOT Friends and Platoons DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5) (RAR, 89 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
+| ⚙️ Engine Updates DLC v5.5 | [**WOT Engine Updates DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5) (RAR, 90 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
+| 🏆 Ultimate All in One DLC v5.5 | **Ultimate All in One Pack DLC v5.5** (download link coming soon; RAR, 13.8 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.5)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
 > [!TIP]
 > The download link of the Ultimate All in One Pack is coming soon.
@@ -544,10 +544,10 @@ A tank the client has never heard of breaks its interface in small ways. The por
 >
 > The script ends by naming the LAN server it set up for bots. If it says it did not find the LAN server, start the offline launcher once, close it, and run the script again.
 >
-> Since 11 December the tank packs no longer carry the Wargaming login video and start logos. To keep them when you update a pack, install [UI Fixes DLC v5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.0) as well.
+> Since 11 December the tank packs no longer carry the Wargaming login video and start logos. To keep them when you update a pack, install [UI Fixes DLC v5.5](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5) as well.
 
 > [!NOTE]
-> All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The exceptions are Tech Tree Fillers 2, which needs Tech Tree Fillers DLC v5, and Tier XI Pack, which needs New Nations and both Tech Tree Fillers: install New Nations, then Tech Tree Fillers, then Tech Tree Fillers 2, then Tier XI Pack, and remove them in the opposite order. The installer checks this.
+> All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The exceptions are Tech Tree Fillers 2, which needs Tech Tree Fillers DLC v5.5, and Tier XI Pack, which needs New Nations and both Tech Tree Fillers: install New Nations, then Tech Tree Fillers, then Tech Tree Fillers 2, then Tier XI Pack, and remove them in the opposite order. The installer checks this.
 >
 > The Ultimate All in One Pack already holds every pack, so it installs only where no separate pack is installed, and the separate packs don't install next to it. To switch to it, remove the separate packs first.
 >
