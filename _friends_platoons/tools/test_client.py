@@ -119,6 +119,11 @@ class Session(object):
         self.client = None
         self._picker_open = False
         self.left = 0
+        self.watchdog = 0
+
+    def _schedule_round_end_watchdog(self):
+        self.watchdog += 1
+        return True
 
     def _rejoin_room(self, user_requested=True):
         ENV['joins'].append(bool(user_requested))
@@ -134,6 +139,23 @@ class Session(object):
         self.client = None
         self.state = 'ready_to_join'
         return True
+
+
+class Header(object):
+
+    def __init__(self):
+        self.shown = []
+        self.flashObject = self
+
+    def _isDAAPIInited(self):
+        return True
+
+    def as_disableFightButton(self, value):
+        self.shown.append(bool(value))
+
+    def as_disableFightButtonS(self, value):
+        from gui.Scaleform.daapi.view.lobby.header.LobbyHeader import LobbyHeader
+        return call(LobbyHeader, 'as_disableFightButtonS', self, value)
 
 
 class Server(object):
@@ -568,6 +590,193 @@ class B_FlowTests(unittest.TestCase):
         self.assertEqual(('joined', unit_id, PREBATTLE_TYPE.SQUAD), ENV['account'].events[0])
         self.assertEqual(3, len(self.players()))
         self.assertEqual('idle', module._state['platoon']['state'])
+
+    def test_5b_mates_still_in_the_battle_hold_the_battle_button(self):
+        module = addon()
+        from UnitBase import UNIT_ROLE
+        from gui.Scaleform.daapi.view.lobby.header.LobbyHeader import LobbyHeader
+        from gui.Scaleform.daapi.view.lobby.prb_windows.squad_view import SquadView
+        manager = self.manager()
+        saved = json.loads(json.dumps(module._state['platoon']))
+        self.assertEqual([False, False, False], [row['in_battle'] for row in saved['members']])
+        mine = module._state['link_id']
+        names = [row['name'] for row in saved['members'] if not (row['kind'] == 'player' and row['id'] == mine)]
+
+        def variant(state, fighting):
+            platoon = json.loads(json.dumps(saved))
+            platoon['state'] = state
+            for row in platoon['members']:
+                own = row['kind'] == 'player' and row['id'] == mine
+                row['in_battle'] = fighting and not own
+                if row['kind'] == 'player':
+                    row['ready'] = not own
+            return {'type': 'platoon', 'platoon': platoon}
+
+        header = Header()
+        try:
+            header.as_disableFightButtonS(False)
+            self.assertIs(header, module.lobby_header())
+            module.on_platoon(variant('idle', False))
+            self.assertTrue(module.is_commander())
+            self.assertFalse(module.fight_blocked())
+            self.assertFalse(header.shown[-1])
+            del ENV['messages'][:]
+            module.on_platoon(variant('battle', True))
+            roles = dict((dbid, row['role']) for dbid, row in self.players().items())
+            self.assertEqual(0, roles[1] & UNIT_ROLE.IN_ARENA)
+            self.assertEqual([UNIT_ROLE.IN_ARENA] * 2,
+                             [roles[dbid] & UNIT_ROLE.IN_ARENA for dbid in sorted(roles) if dbid != 1])
+            self.assertEqual(UNIT_ROLE.CREATOR, roles[1] & UNIT_ROLE.CREATOR)
+            self.assertEqual(names, module.mates_in_battle())
+            self.assertTrue(module.fight_blocked())
+            self.assertTrue(header.shown[-1])
+            self.assertTrue(pump(2.0, lambda: ('mates_fighting', {'names': ', '.join(names)}) in ENV['messages']))
+            self.assertFalse(module.check_return())
+            del ENV['messages'][:]
+            module._state['told'].pop('mates_fighting', None)
+            call(LobbyHeader, 'fightClick', object(), 0, 'random')
+            call(SquadView, 'toggleReadyStateRequest', object())
+            self.assertEqual([('mates_fighting', {'names': ', '.join(names)})], ENV['messages'])
+            self.assertEqual([], ENV['lan_room'])
+            session = ENV['session']
+            self.assertTrue(module._hooked(module.raw(Session, '_rejoin_room')))
+            old_state, old_client, joins = session.state, session.client, list(ENV['joins'])
+            try:
+                session.state = 'awaiting_round_end'
+                session._departed_round_id = 7
+                self.assertTrue(session._rejoin_room(user_requested=False))
+                self.assertEqual((joins, 'awaiting_round_end', 1), (ENV['joins'], session.state, session.watchdog))
+                self.assertTrue(session._rejoin_room(user_requested=True))
+                self.assertEqual(joins + [True], ENV['joins'])
+            finally:
+                session.state, session.client = old_state, old_client
+                del ENV['joins'][:]
+                ENV['joins'].extend(joins)
+            module.on_platoon(variant('battle', False))
+            self.assertTrue(module.fight_blocked())
+            self.assertEqual([0, 0, 0], [row['role'] & UNIT_ROLE.IN_ARENA for row in self.players().values()])
+            del ENV['messages'][:]
+            module.on_platoon(variant('idle', False))
+            self.assertFalse(module.fight_blocked())
+            self.assertFalse(header.shown[-1])
+            self.assertTrue(pump(2.0, lambda: ('mates_back', {}) in ENV['messages']))
+            module.on_platoon({'type': 'platoon', 'platoon': saved})
+            self.assertEqual(3, len(self.players()))
+        finally:
+            module._state['header'] = None
+
+    def test_5c_platoon_chat_runs_through_the_stock_unit_chat(self):
+        module = addon()
+        from constants import PREBATTLE_TYPE
+        from messenger.proto.bw_chat2.provider import BWChatProvider
+        from messenger.proto.bw_chat2.chat_handlers import UnitChatHandler
+        from messenger.proto.events import g_messengerEvents
+        from messenger_common_chat2 import messageArgs
+        self.assertTrue(module._hooked(module.raw(BWChatProvider, '_BWChatProvider__sendAction')))
+        boris = ENV['boris']
+        friend = module.FRIEND_BASE + boris.id
+        platoon_id = module._state['platoon']['id']
+
+        class Filters(object):
+
+            def chainIn(self, dbid, text):
+                return text
+
+            def chainOut(self, text, limits):
+                return text
+
+        class Admin(object):
+
+            def parseLine(self, text):
+                return False, None
+
+        class Arena(object):
+            ready = True
+
+            def isInited(self):
+                return self.ready
+
+        filters, admin, arena = Filters(), Admin(), Arena()
+        provider = BWChatProvider()
+        provider.setFilters(filters)
+        provider.setEnable(True)
+        handler = UnitChatHandler(provider, admin)
+        handler.registerHandlers()
+        plugin = type('Plugin', (), {'provider': provider, 'unitChat': handler, 'arenaChat': arena,
+                                     'isConnected': lambda self: True})()
+        got, errors = [], []
+
+        def received(message, channel):
+            got.append((message, channel))
+
+        g_messengerEvents.channels.onMessageReceived += received
+        g_messengerEvents.onErrorReceived += errors.append
+        real_plugin = module.chat_plugin
+        module.chat_plugin = lambda: plugin
+        account = ENV['account']
+        saved = module._state['platoon']
+        try:
+            self.assertTrue(pump(5.0, lambda: handler.isInited() and module._state['chat_open'] == platoon_id))
+            channel = handler.getUnitChannel()
+            self.assertEqual(PREBATTLE_TYPE.SQUAD, channel.getPrebattleType())
+            boris.send({'type': 'chat', 'seq': 1, 'text': u'Hi Anna \u00e9'})
+            self.assertTrue(boris.expect('chat_ack')['ok'])
+            self.assertTrue(pump(5.0, lambda: len(got) == 1))
+            message, where = got[0]
+            self.assertIs(channel, where)
+            self.assertEqual((u'Hi Anna \u00e9', friend, u'Boris'), (message.text, message.accountDBID, message.accountName))
+            self.assertAlmostEqual(time.time(), message.sentAt, delta=5.0)
+            handler.broadcast(u'Hello Boris')
+            heard = boris.expect('chat', lambda m: m['name'] == 'Anna')
+            self.assertEqual((u'Hello Boris', u'Anna', platoon_id), (heard['text'], heard['name'], heard['platoon']))
+            self.assertTrue(pump(5.0, lambda: len(got) == 2 and not module._state['chat_pending']
+                                 and not handler._reqIDs))
+            self.assertEqual((u'Hello Boris', 1), (got[1][0].text, got[1][0].accountDBID))
+            module.on_chat(dict(heard))
+            self.assertEqual([u'Hi Anna \u00e9', u'Hello Boris'], [row['text'] for row in module._state['chat_log']])
+            self.assertEqual([], errors)
+            handler.pushRq(55)
+            module._state['chat_pending'][999] = (55, time.time())
+            module.on_chat_ack({'type': 'chat_ack', 'seq': 999, 'ok': False, 'code': 'too_fast'})
+            self.assertTrue(pump(2.0, lambda: len(errors) == 1))
+            handler.pushRq(56)
+            module._state['chat_pending'][1000] = (56, time.time() - 60.0)
+            module.expire_chat(time.time())
+            self.assertTrue(pump(2.0, lambda: len(errors) == 2))
+            self.assertEqual({}, module._state['chat_pending'])
+            self.assertFalse(module.chat_send(57, messageArgs(strArg1=u'   ')))
+            del got[:]
+            handler.disconnect()
+            self.assertFalse(handler.isInited())
+            rows = {101: {'name': 'Anna', 'accountDBID': 1}, 102: {'name': 'Boris', 'accountDBID': 555}}
+            ENV['account'] = type('Avatar', (), {'arena': type('Arena', (), {'vehicles': rows})(),
+                                                 'playerVehicleID': 101, 'databaseID': 1})()
+            arena.ready = False
+            pump(0.6)
+            self.assertFalse(handler.isInited())
+            arena.ready = True
+            self.assertTrue(pump(3.0, lambda: handler.isInited()))
+            handler.addHistory()
+            self.assertEqual([(u'Hi Anna \u00e9', 555), (u'Hello Boris', 1)],
+                             [(message.text, message.accountDBID) for message, _ in got])
+            time.sleep(0.6)
+            boris.send({'type': 'chat', 'seq': 2, 'text': 'In the battle'})
+            self.assertTrue(pump(5.0, lambda: len(got) == 3))
+            self.assertEqual((u'In the battle', 555), (got[2][0].text, got[2][0].accountDBID))
+            ENV['account'] = account
+            module._state['platoon'] = dict(saved, id=platoon_id + 100)
+            self.assertTrue(pump(3.0, lambda: not handler.isInited() and module._state['chat_open'] is None))
+            self.assertIsNone(handler.getUnitChannel())
+            module._state['platoon'] = saved
+            self.assertTrue(pump(5.0, lambda: handler.isInited() and module._state['chat_open'] == platoon_id))
+            self.assertEqual(3, len(module._state['chat_log']))
+        finally:
+            ENV['account'] = account
+            module._state['platoon'] = saved
+            module.chat_plugin = real_plugin
+            module._state['chat_open'] = None
+            g_messengerEvents.channels.onMessageReceived -= received
+            g_messengerEvents.onErrorReceived -= errors.append
 
     def test_6_leaving_through_the_stock_call_hands_the_platoon_over(self):
         module = addon()

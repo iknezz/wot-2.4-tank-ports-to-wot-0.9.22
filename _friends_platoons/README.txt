@@ -7,6 +7,8 @@ Real platoons for the offline LAN mod 1.1.4:
   - The invited player gets a question on screen: Accept or Decline.
   - Every member selects a tank and presses Ready in the platoon window. The commander presses Battle and the whole platoon enters the same battle on the same team. There is no lobby to configure.
   - In an open platoon the Battle button belongs to the commander: it is disabled for the other members, and for the commander until everybody is ready. The lamp on the platoon tab in the bottom bar turns green when everybody is ready.
+  - Leaving a battle early (since 15 December 2026): platoon mates who are still fighting stay in that battle until they are destroyed or the battle ends, and only then come back to the platoon. Meanwhile the platoon window shows them "in battle" and the Battle button is disabled for everybody in the platoon, commander and members. Bot mates keep the battle going on their own after the last player has left it.
+  - Platoon chat (since 15 December 2026): the chat box in the platoon window works, and in a battle the battle chat has a Platoon channel beside Team (switch to it with Tab, as in the game). Every player of the platoon reads every line, in the garage and in the battle alike, so a mate still fighting can talk to one who is back in the garage. Whoever joins later sees the last 20 lines. Bots do not write. The LAN server needs this pack, as for everything else here.
   - "Search players": the platoon window's invite button offers to fill the free seats with bot players. They are picked for the commander's tank: the same class and tier first, then one tier up or down. They fight on the commander's team with the platoon mark. When nobody else is online the seats are filled right away.
   - Battles are simulated matchmaking: all bots are within one tier of the commander's tank.
   - It also works alone: one player, Create Platoon, invite button, Battle.
@@ -44,6 +46,7 @@ How to use
   Commander: press Battle when everybody is ready. Pressing it again before the battle starts cancels. Bot mates keep their tanks; a bot mate whose tank is more than one tier away from the commander's (after the commander picked another tier, or a mate taken in a battle) gets a fitting tank while the platoon is in the garage.
   If somebody who is not in a platoon already waits in the LAN room, he runs the room and starts the battle; the platoon still stays together on one team.
   After the battle the platoon is still there, back in the garage.
+  Leaving early: if you return to the garage while platoon mates still fight, a message names them, the platoon window marks them "in battle" and Battle stays disabled until the last of them is destroyed or the battle is over; then the battle results come and "Your platoon mates are back from the battle" is shown. With only bot mates left the battle runs on without you (the bots of both teams keep fighting), so it can take until the battle timer runs out. Leave Platoon ends that wait at once: the rest of the battle is then settled the way the offline mod settles every battle that nobody watches any more.
 
   In a battle
     Hold Ctrl (the cursor appears) and click the platoon button beside an ally in the team list on the left; this is the game's own button for platoons formed in battle.

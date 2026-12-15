@@ -43,6 +43,9 @@ def server_module():
 
 
 def service():
+    carried = carried_service()
+    if carried is not None:
+        return carried
     module = sys.modules.get(PLATOONS)
     return getattr(module, 'SERVICE', None) if module is not None else None
 
@@ -384,17 +387,28 @@ def on_ground_order(self, link, message):
     return orders.send_ground(self, link, message)
 
 
+def carried_service():
+    server = server_module()
+    handler = getattr(server, 'ClientHandler', None) if server is not None else None
+    return getattr(getattr(handler, 'handle', None), 'friends_platoons', None)
+
+
 def patch_service():
     module = sys.modules.get(PLATOONS)
+    kinds = []
     kind = getattr(module, 'Service', None) if module is not None else None
-    if kind is None:
-        return False
-    if getattr(kind, 'on_ground_order', None) is None:
-        kind.on_ground_order = on_ground_order
-    found = getattr(module, 'SERVICE', None)
-    if found is not None and getattr(type(found), 'on_ground_order', None) is None:
-        type(found).on_ground_order = on_ground_order
-    return True
+    if kind is not None:
+        kinds.append(kind)
+    found = getattr(module, 'SERVICE', None) if module is not None else None
+    if found is not None:
+        kinds.append(type(found))
+    carried = carried_service()
+    if carried is not None:
+        kinds.append(type(carried))
+    for kind in kinds:
+        if getattr(kind, 'on_ground_order', None) is None:
+            kind.on_ground_order = on_ground_order
+    return carried is not None
 
 
 def wait_for_server():

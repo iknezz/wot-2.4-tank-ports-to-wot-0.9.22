@@ -23,6 +23,9 @@ START_REPEAT_SECONDS = 1.0
 WAIT_SECONDS = 120.0
 NAME_LIMIT = 32
 VEHICLE_LIMIT = 96
+CHAT_LIMIT = 512
+CHAT_HISTORY = 20
+CHAT_SECONDS = 0.5
 ARTILLERY = 'SPG'
 BOT_CLASSES = ('heavyTank', 'mediumTank', 'lightTank', 'AT-SPG')
 SERVICE = None
@@ -95,6 +98,7 @@ class Link(object):
         self.last_seen = time.time()
         self.platoon = None
         self.invites = set()
+        self.last_chat = 0.0
         self.send_lock = threading.Lock()
 
     def send(self, message):
@@ -125,6 +129,8 @@ class Platoon(object):
         self.noticed = set()
         self.team = 0
         self.next_bot = 1
+        self.fighting = set()
+        self.chat = []
 
     def humans(self):
         return [row['id'] for row in self.members if row['kind'] == 'player']
@@ -153,6 +159,9 @@ class Service(object):
         self.allowed = None
         self.true_tiers = None
         self.true_count = 0
+        self.kept_round = None
+        self.stock_abandoned = None
+        self.next_chat = 1
 
     def attach(self, state, threaded=True):
         with self.boot:
@@ -320,6 +329,8 @@ class Service(object):
         return rows
 
     def platoon_wire(self, platoon):
+        fighting = self.fighting(platoon)
+        platoon.fighting = fighting
         members = []
         for row in platoon.members:
             if row['kind'] == 'player':
@@ -329,13 +340,104 @@ class Service(object):
                 members.append({
                     'key': 'p%d' % link.id, 'kind': 'player', 'id': link.id, 'name': link.name,
                     'vehicle': link.vehicle, 'tier': self.tier_of(link.vehicle),
-                    'ready': link.id in platoon.ready})
+                    'ready': link.id in platoon.ready, 'in_battle': 'p%d' % link.id in fighting})
             else:
                 members.append({
                     'key': row['key'], 'kind': 'bot', 'id': 0, 'name': row['name'],
-                    'vehicle': row['vehicle'], 'tier': self.tier_of(row['vehicle']), 'ready': True})
+                    'vehicle': row['vehicle'], 'tier': self.tier_of(row['vehicle']), 'ready': True,
+                    'in_battle': row['key'] in fighting})
         return {'id': platoon.id, 'commander': platoon.commander, 'state': platoon.state,
                 'team': platoon.team, 'size': PLATOON_SIZE, 'members': members}
+
+    def round_live(self):
+        state = self.state
+        return state is not None and state.phase in ('loading', 'battle') and state.battle_result is None
+
+    def bot_ident(self, group, name):
+        wanted = set(group.get('bot_ids') or ())
+        lowered = str(name).lower()
+        for row in self.state.bot_roster:
+            if row.get('id') in wanted and str(row.get('name', '')).lower() == lowered:
+                return row['id']
+        return None
+
+    def bot_alive(self, ident):
+        row = self.state.bot_states.get(ident)
+        if row is None:
+            return True
+        try:
+            health = float(row.get('health', 1))
+        except (TypeError, ValueError):
+            health = 1.0
+        return bool(row.get('alive', health > 0)) and health > 0
+
+    def fighting(self, platoon):
+        if platoon.state != 'battle' or not self.round_live():
+            return set()
+        group = self.battle_group(platoon)
+        found = set()
+        for row in platoon.members:
+            if row['kind'] == 'player':
+                link = self.links.get(row['id'])
+                player = self.room_player(link) if link is not None else None
+                if player is None or not player.participating:
+                    continue
+                if group is None or player.player_id in group['player_ids']:
+                    found.add('p%d' % row['id'])
+            elif group is not None:
+                ident = self.bot_ident(group, row['name'])
+                if ident is not None and self.bot_alive(ident):
+                    found.add(row['key'])
+        return found
+
+    def refresh(self, platoon):
+        if self.fighting(platoon) == platoon.fighting:
+            return False
+        self.publish(platoon)
+        return True
+
+    def keeps_battle(self, state):
+        if state is not self.state or state.phase != 'battle' or state.battle_result is not None:
+            return []
+        if any(player.connected and player.participating for player in state.players.values()):
+            return []
+        kept = []
+        for platoon in sorted(self.platoons.values(), key=lambda item: item.id):
+            if not any(link_id in self.links and self.links[link_id].alive for link_id in platoon.humans()):
+                continue
+            fighting = self.fighting(platoon)
+            names = [row['name'] for row in platoon.bots() if row['key'] in fighting]
+            if names:
+                kept.append((platoon, names))
+        return kept
+
+    def keep_round(self, state, kept):
+        if self.kept_round != state.round_id:
+            self.kept_round = state.round_id
+            for platoon, names in kept:
+                log('round %s: no player is left in the battle, it goes on for the bots of platoon %d (%s)' % (
+                    state.round_id, platoon.id, ', '.join(names)))
+        for platoon, names in kept:
+            self.refresh(platoon)
+
+    def tick_battle(self):
+        state = self.state
+        for platoon in list(self.platoons.values()):
+            if platoon.state == 'battle':
+                self.refresh(platoon)
+        if self.kept_round is None:
+            return
+        if self.kept_round != state.round_id or state.phase != 'battle' or state.battle_result is not None:
+            self.kept_round = None
+            return
+        if self.keeps_battle(state):
+            return
+        if any(player.connected and player.participating for player in state.players.values()):
+            return
+        self.kept_round = None
+        log('round %s: the platoon bots are out of the battle, the round is closed' % state.round_id)
+        if self.stock_abandoned is not None:
+            self.stock_abandoned(state)
 
     def settle_bots(self, platoon):
         if platoon.state != 'idle':
@@ -478,6 +580,43 @@ class Service(object):
 
     def on_ping(self, link, message):
         link.send({'type': 'pong'})
+
+    def chat_text(self, value):
+        if not isinstance(value, str):
+            return ''
+        return ''.join(ch if ch.isprintable() else ' ' for ch in value).strip()[:CHAT_LIMIT].strip()
+
+    def on_chat(self, link, message):
+        seq = message.get('seq') if isinstance(message.get('seq'), int) else 0
+        platoon = self.platoons.get(link.platoon)
+        text = self.chat_text(message.get('text'))
+        now = time.time()
+        code = None
+        if platoon is None:
+            code = 'not_in_platoon'
+        elif not text:
+            code = 'empty'
+        elif now - link.last_chat < CHAT_SECONDS:
+            code = 'too_fast'
+        if code is not None:
+            link.send({'type': 'chat_ack', 'seq': seq, 'ok': False, 'code': code})
+            return
+        link.last_chat = now
+        row = {'n': self.next_chat, 'sender': link.id, 'name': link.name, 'text': text, 'at': now}
+        self.next_chat += 1
+        platoon.chat.append(row)
+        del platoon.chat[:-CHAT_HISTORY]
+        link.send({'type': 'chat_ack', 'seq': seq, 'ok': True})
+        wire = dict(row, type='chat', platoon=platoon.id)
+        for link_id in platoon.humans():
+            other = self.links.get(link_id)
+            if other is not None:
+                other.send(wire)
+
+    def on_chat_history(self, link, message):
+        platoon = self.platoons.get(link.platoon)
+        link.send({'type': 'chat_history', 'platoon': platoon.id if platoon is not None else 0,
+                   'messages': list(platoon.chat) if platoon is not None else []})
 
     def on_vehicle(self, link, message):
         vehicle = clean_text(message.get('vehicle'), VEHICLE_LIMIT)
@@ -788,12 +927,14 @@ class Service(object):
                 if not link.alive or now - link.last_seen > IDLE_SECONDS:
                     self.drop(link)
             if state.phase == 'waiting':
+                self.kept_round = None
                 launch = self.tick_waiting(now)
             else:
                 for platoon in self.platoons.values():
                     if platoon.state == 'queue':
                         platoon.queued_at = now
                         self.notice(platoon, 'battle_running', once=True)
+                self.tick_battle()
             self.flush()
         if launch is not None:
             state.broadcast_loading_transition(launch)
@@ -1000,6 +1141,7 @@ def patch(module):
     stock_handle = handler.handle
     stock_start = battle.request_start
     stock_roster = battle._new_bot_roster
+    stock_abandoned = battle._finish_abandoned_battle
 
     def handle(self):
         hello = peek_hello(self.request)
@@ -1032,10 +1174,22 @@ def patch(module):
             log('platoon bot names failed: %r' % (error,))
             return roster
 
+    def _finish_abandoned_battle(self, *args, **kwargs):
+        try:
+            kept = service.keeps_battle(self)
+            if kept:
+                service.keep_round(self, kept)
+                return False
+        except Exception as error:
+            log('platoon battle check failed: %r' % (error,))
+        return stock_abandoned(self, *args, **kwargs)
+
     handle.friends_platoons = service
+    service.stock_abandoned = stock_abandoned
     handler.handle = handle
     battle.request_start = request_start
     battle._new_bot_roster = _new_bot_roster
+    battle._finish_abandoned_battle = _finish_abandoned_battle
     log('service ready: friends list and platoons on the LAN port (tier spread %d)' % TIER_SPREAD)
     return True
 

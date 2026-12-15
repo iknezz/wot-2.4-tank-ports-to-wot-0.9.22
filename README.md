@@ -42,7 +42,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 ### 🤝 [Friends and Platoons DLC v5.5: real platoons with the players on your LAN server, or with bot mates](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5)
 
-<sub>The contacts list shows everybody online on the LAN server, Create Platoon opens the game's own platoon window, everybody presses Ready and the commander starts the battle. Free seats can be filled with bots picked for your tank. New on 15 December: hold Ctrl in a battle and click the platoon button beside an ally to invite. Tried with one player and bot mates so far.</sub>
+<sub>The contacts list shows everybody online on the LAN server, Create Platoon opens the game's own platoon window, everybody presses Ready and the commander starts the battle. Free seats can be filled with bots picked for your tank. New on 15 December: hold Ctrl in a battle and click the platoon button beside an ally to invite, platoon chat in the platoon window and the battle chat, and mates who stay in their battle when you leave early. Tried with one player and bot mates so far.</sub>
 
 ### ⚙️ [Engine Updates DLC v5.5: less overhead in the offline mod's bot battles, and the garage slot fix](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5)
 
@@ -481,7 +481,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 👑 Tier XI Pack DLC v5.5 | [**WOT Tier XI Ports DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.5) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
 | 🎨 UI Fixes DLC v5.5 | [**WoT 0.9.22 UI Fixes DLC v5.5 for 1.1.4**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
 | 🖌️ All Paints & Camos DLC v5.5 | [**WOT All Paints and Camos DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.5) (RAR, 125 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
-| 🤝 Friends and Platoons DLC v5.5 | [**WOT Friends and Platoons DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5) (RAR, 89 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
+| 🤝 Friends and Platoons DLC v5.5 | [**WOT Friends and Platoons DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5) (RAR, 123 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
 | ⚙️ Engine Updates DLC v5.5 | [**WOT Engine Updates DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5) (RAR, 90 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
 | 🏆 Ultimate All in One DLC v5.5 | **Ultimate All in One Pack DLC v5.5** (download link coming soon; RAR, 13.8 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.5)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 

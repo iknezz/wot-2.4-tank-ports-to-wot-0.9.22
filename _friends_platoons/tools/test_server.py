@@ -725,6 +725,202 @@ class BattleInviteTests(Base):
         self.assertEqual('in_platoon', anna.expect('error')['code'])
 
 
+class EarlyLeaveTests(Base):
+
+    def platoon_battle(self, room, humans):
+        anna = room.control('Anna', vehicle_of(6))
+        controls = [anna]
+        if humans > 1:
+            boris = room.control('Boris', vehicle_of(6))
+            anna.send({'type': 'invite', 'targets': [boris.id]})
+            boris.send({'type': 'accept', 'platoon': boris.expect('invite')['platoon']})
+            self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 2)
+            boris.send({'type': 'ready', 'ready': True})
+            self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+            controls.append(boris)
+        anna.send({'type': 'fill'})
+        self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        anna.send({'type': 'queue', 'start': True})
+        for control in controls:
+            control.expect('join_room')
+        games = [room.player(control) for control in controls]
+        start = games[0].expect('battle_start', seconds=15.0)
+        group = anna.expect('battle_platoons')['groups'][0]
+        state = room.state
+        with state.lock:
+            state.phase = 'battle'
+            for row in start['bots']:
+                state.bot_states[row['id']] = {'id': row['id'], 'team': row['team'], 'alive': True,
+                                               'health': 500, 'world_pose': True, 'x': 0.0, 'y': 0.0, 'z': 0.0}
+        return controls, games, start, group
+
+    def in_battle(self, platoon):
+        return dict((row['name'], row['in_battle']) for row in platoon['members'])
+
+    def leave(self, game, start):
+        game.send({'type': 'leave_battle', 'round_id': start['round_id'], 'voluntary': True})
+
+    def kill(self, room, ident):
+        with room.state.lock:
+            room.state.bot_states[ident].update(alive=False, health=0)
+
+    def wait_result(self, room, seconds=5.0):
+        deadline = time.time() + seconds
+        while time.time() < deadline:
+            if room.state.battle_result is not None:
+                return room.state.battle_result
+            time.sleep(0.05)
+        return None
+
+    def test_bot_mates_keep_the_battle_until_they_are_destroyed(self):
+        room = self.open()
+        room.worker()
+        (anna, boris), (game_a, game_b), start, group = self.platoon_battle(room, 2)
+        bot = group['bots'][0]
+        ident = group['bot_ids'][0]
+        first = self.platoon_of(anna, lambda m: m['platoon']['state'] == 'battle')
+        self.assertEqual({'Anna': True, 'Boris': True, bot: True}, self.in_battle(first))
+        self.leave(game_a, start)
+        left = self.platoon_of(anna, lambda m: not self.in_battle(m['platoon'])['Anna'])
+        self.assertEqual({'Anna': False, 'Boris': True, bot: True}, self.in_battle(left))
+        self.assertEqual(('battle', None), (room.state.phase, room.state.battle_result))
+        self.leave(game_b, start)
+        alone = self.platoon_of(boris, lambda m: not self.in_battle(m['platoon'])['Boris'])
+        self.assertEqual({'Anna': False, 'Boris': False, bot: True}, self.in_battle(alone))
+        self.assertEqual('battle', alone['state'])
+        time.sleep(0.6)
+        self.assertEqual(('battle', None), (room.state.phase, room.state.battle_result))
+        self.assertEqual(start['round_id'], room.service.kept_round)
+        self.kill(room, ident)
+        self.assertIsNotNone(self.wait_result(room))
+        back = self.platoon_of(anna, lambda m: not any(self.in_battle(m['platoon']).values()))
+        self.assertEqual('battle', back['state'])
+        self.assertIsNone(room.service.kept_round)
+        with room.state.lock:
+            room.state._reset_round()
+        idle = self.platoon_of(anna, lambda m: m['platoon']['state'] == 'idle')
+        self.assertEqual(3, len(idle['members']))
+        self.assertFalse(any(self.in_battle(idle).values()))
+
+    def test_one_player_and_two_bot_mates_one_destroyed_after_the_other(self):
+        room = self.open()
+        room.worker()
+        (anna,), (game,), start, group = self.platoon_battle(room, 1)
+        first, second = group['bot_ids']
+        self.leave(game, start)
+        kept = self.platoon_of(anna, lambda m: not self.in_battle(m['platoon'])['Anna'])
+        self.assertEqual([True, True], [row['in_battle'] for row in kept['members'][1:]])
+        self.kill(room, first)
+        one = self.platoon_of(anna, lambda m: sum(self.in_battle(m['platoon']).values()) == 1)
+        self.assertEqual(1, sum(self.in_battle(one).values()))
+        time.sleep(0.6)
+        self.assertIsNone(room.state.battle_result)
+        self.kill(room, second)
+        self.assertIsNotNone(self.wait_result(room))
+
+    def test_leaving_the_platoon_ends_a_kept_battle(self):
+        room = self.open()
+        room.worker()
+        (anna,), (game,), start, group = self.platoon_battle(room, 1)
+        self.leave(game, start)
+        self.platoon_of(anna, lambda m: not self.in_battle(m['platoon'])['Anna'])
+        time.sleep(0.4)
+        self.assertIsNone(room.state.battle_result)
+        anna.send({'type': 'leave'})
+        self.assertIsNone(anna.expect('platoon', lambda m: m['platoon'] is None)['platoon'])
+        self.assertIsNotNone(self.wait_result(room))
+
+    def test_a_battle_without_platoon_bots_still_ends_at_once(self):
+        room = self.open()
+        room.worker()
+        anna = room.control('Anna', vehicle_of(6))
+        game = room.player(anna, team=1)
+        game.send({'type': 'start_battle', 'round_id': game.welcome['round_id']})
+        start = game.expect('battle_start', seconds=15.0)
+        with room.state.lock:
+            room.state.phase = 'battle'
+        self.leave(game, start)
+        self.assertIsNotNone(self.wait_result(room, 3.0))
+        self.assertIsNone(room.service.kept_round)
+
+
+class ChatTests(Base):
+
+    def trio(self, room):
+        anna = room.control('Anna', vehicle_of(6))
+        boris = room.control('Boris', vehicle_of(6))
+        clara = room.control('Clara', vehicle_of(6))
+        anna.send({'type': 'invite', 'targets': [boris.id]})
+        boris.send({'type': 'accept', 'platoon': boris.expect('invite')['platoon']})
+        platoon = self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 2)
+        return anna, boris, clara, platoon
+
+    def test_a_message_reaches_every_player_of_the_platoon_and_nobody_else(self):
+        room = self.open()
+        anna, boris, clara, platoon = self.trio(room)
+        anna.send({'type': 'chat', 'seq': 7, 'text': '  Hello\tplatoon \u00e9\u4e2d  '})
+        self.assertEqual({'type': 'chat_ack', 'seq': 7, 'ok': True}, anna.expect('chat_ack'))
+        mine = anna.expect('chat')
+        theirs = boris.expect('chat')
+        self.assertEqual(mine, theirs)
+        self.assertEqual('Hello platoon \u00e9\u4e2d', theirs['text'])
+        self.assertEqual((anna.id, 'Anna', platoon['id']), (theirs['sender'], theirs['name'], theirs['platoon']))
+        self.assertAlmostEqual(time.time(), theirs['at'], delta=5.0)
+        self.assertTrue(clara.absent('chat', 0.5))
+        time.sleep(0.6)
+        boris.send({'type': 'chat', 'seq': 1, 'text': 'x' * 600})
+        self.assertTrue(boris.expect('chat_ack')['ok'])
+        long = anna.expect('chat')
+        self.assertEqual(512, len(long['text']))
+        self.assertEqual(theirs['n'] + 1, long['n'])
+        clara.send({'type': 'chat_history'})
+        self.assertEqual({'type': 'chat_history', 'platoon': 0, 'messages': []}, clara.expect('chat_history'))
+        anna.send({'type': 'invite', 'targets': [clara.id]})
+        clara.send({'type': 'accept', 'platoon': clara.expect('invite')['platoon']})
+        self.platoon_of(clara, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        clara.send({'type': 'chat_history'})
+        history = clara.expect('chat_history')
+        self.assertEqual(platoon['id'], history['platoon'])
+        self.assertEqual(['Anna', 'Boris'], [row['name'] for row in history['messages']])
+        self.assertEqual(512, len(history['messages'][1]['text']))
+
+    def test_refused_messages_are_answered_and_the_history_keeps_twenty(self):
+        room = self.open()
+        anna, boris, clara, platoon = self.trio(room)
+        clara.send({'type': 'chat', 'seq': 3, 'text': 'hi'})
+        self.assertEqual({'type': 'chat_ack', 'seq': 3, 'ok': False, 'code': 'not_in_platoon'},
+                         clara.expect('chat_ack'))
+        anna.send({'type': 'chat', 'seq': 4, 'text': ' \n '})
+        self.assertEqual('empty', anna.expect('chat_ack')['code'])
+        anna.send({'type': 'chat', 'seq': 5, 'text': 42})
+        self.assertEqual('empty', anna.expect('chat_ack')['code'])
+        anna.send({'type': 'chat', 'seq': 6, 'text': 'one'})
+        anna.send({'type': 'chat', 'seq': 7, 'text': 'two'})
+        self.assertTrue(anna.expect('chat_ack', lambda m: m['seq'] == 6)['ok'])
+        self.assertEqual('too_fast', anna.expect('chat_ack', lambda m: m['seq'] == 7)['code'])
+        names = type(room.service).on_chat.__globals__
+        saved = names['CHAT_SECONDS']
+        names['CHAT_SECONDS'] = 0.0
+        try:
+            for number in range(25):
+                boris.send({'type': 'chat', 'seq': 100 + number, 'text': 'line %d' % number})
+            self.assertTrue(boris.expect('chat_ack', lambda m: m['seq'] == 124)['ok'])
+        finally:
+            names['CHAT_SECONDS'] = saved
+        boris.send({'type': 'chat_history'})
+        history = boris.expect('chat_history')['messages']
+        self.assertEqual(20, len(history))
+        self.assertEqual(['line %d' % number for number in range(5, 25)], [row['text'] for row in history])
+        anna.send({'type': 'leave'})
+        boris.send({'type': 'leave'})
+        boris.expect('platoon', lambda m: m['platoon'] is None)
+        anna.send({'type': 'create'})
+        fresh = self.platoon_of(anna, lambda m: m['platoon'] is not None and m['platoon']['id'] != platoon['id'])
+        self.assertNotEqual(platoon['id'], fresh['id'])
+        anna.send({'type': 'chat_history'})
+        self.assertEqual([], anna.expect('chat_history')['messages'])
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--server', default=DEFAULT_SERVER)

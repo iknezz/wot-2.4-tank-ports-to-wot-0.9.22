@@ -34,6 +34,10 @@ GROUND_COMMAND = 'ATTACKENEMY'
 CELL_ROWS = 'ABCDEFGHJK'
 CELL_COLUMNS = '1234567890'
 TITLE = 'Platoon'
+CHAT_HISTORY = 20
+CHAT_ASK_SECONDS = 5.0
+CHAT_ACK_SECONDS = 5.0
+CHAT_FAILED = 1
 TEXTS = {
     'no_service': 'Platoons need the Friends and Platoons part on the LAN server. On the PC that hosts the server, '
                   'run install_friends_platoons.ps1 again (it has to be run after every launcher update).',
@@ -76,6 +80,10 @@ TEXTS = {
     'error_invite_gone': 'That invitation is no longer open.',
     'error_no_tanks': 'No tank nearby can take that order.',
     'ground_order': 'Moving to %(cell)s: %(names)s.',
+    'mates_fighting': 'Your platoon mates are still in the battle: %(names)s. The Battle button comes back when '
+                      'they are back in the platoon.',
+    'round_running': 'The last battle is still running on the LAN server. The platoon can start when it is over.',
+    'mates_back': 'Your platoon mates are back from the battle.',
 }
 QUIET_ERRORS = ('not_ready', 'tier_spread')
 _state = {
@@ -83,7 +91,8 @@ _state = {
     'platoon': None, 'unit': None, 'unit_id': 0, 'unit_mgr': None, 'slots': {}, 'model': None,
     'pending': None, 'vehicle': None, 'joined_room': False, 'groups': [], 'groups_round': None,
     'told': {}, 'invites': {}, 'last_ping': 0.0, 'tier_spread': 1, 'runtime': None, 'battle_invites': {},
-    'header': None, 'fight_disabled': False,
+    'header': None, 'fight_disabled': False, 'chat_for': None, 'chat_log': [], 'chat_ready': False,
+    'chat_asked': 0.0, 'chat_open': None, 'chat_seq': 0, 'chat_pending': {},
 }
 
 
@@ -387,18 +396,69 @@ def all_ready(platoon):
     return True
 
 
+def mates_in_battle(platoon=None):
+    if platoon is None:
+        platoon = _state['platoon']
+    names = []
+    for row in (platoon or {}).get('members') or ():
+        if row.get('kind') == 'player' and row.get('id') == _state['link_id']:
+            continue
+        if row.get('in_battle'):
+            names.append(row.get('name') or '?')
+    return names
+
+
+def platoon_fighting():
+    platoon = _state['platoon']
+    return platoon is not None and online() and (platoon.get('state') == 'battle' or bool(mates_in_battle(platoon)))
+
+
+def notify_waiting():
+    names = mates_in_battle()
+    if names:
+        tell_once('mates_fighting', 3.0, names=', '.join(names))
+    else:
+        tell_once('round_running', 3.0)
+
+
 def fight_blocked():
     platoon = _state['platoon']
     if platoon is None or not online():
         return False
+    if platoon_fighting():
+        return True
     if not is_commander():
         return True
     return platoon.get('state') == 'idle' and not all_ready(platoon)
 
 
-def refresh_fight_button():
+def lobby_header():
     held = _state['header']
-    header = held() if held is not None else None
+    return held() if held is not None else None
+
+
+def check_return():
+    platoon = _state['platoon']
+    if platoon is None or not online() or in_battle() or lobby_header() is None:
+        return False
+    names = mates_in_battle(platoon)
+    told = _state.get('waiting_told')
+    if names:
+        key = (platoon.get('id'), _state['groups_round'])
+        if told != key:
+            _state['waiting_told'] = key
+            tell('mates_fighting', 'Warning', names=', '.join(names))
+            return True
+        return False
+    if told is not None and platoon.get('state') != 'battle':
+        _state['waiting_told'] = None
+        tell('mates_back')
+        return True
+    return False
+
+
+def refresh_fight_button():
+    header = lobby_header()
     if header is None:
         return False
     try:
@@ -477,9 +537,18 @@ def unit_model(platoon):
         else:
             compact = vehicle_cd(row.get('vehicle')) if row.get('vehicle') else None
             vehicle = (compact, slot + 1) if compact else None
+        arena = bool(row.get('in_battle')) and not (row.get('kind') == 'player' and row.get('id') == _state['link_id'])
         model.append({'dbid': dbid, 'name': row.get('name') or '', 'slot': slot, 'commander': index == 0,
-                      'vehicle': vehicle, 'ready': bool(row.get('ready')) and index != 0})
+                      'vehicle': vehicle, 'ready': bool(row.get('ready')) and index != 0, 'arena': arena})
     return model
+
+
+def member_role(row):
+    from UnitBase import UNIT_ROLE
+    role = UNIT_ROLE.CREATOR if row['commander'] else UNIT_ROLE.DEFAULT
+    if row.get('arena'):
+        role |= UNIT_ROLE.IN_ARENA
+    return role
 
 
 def ready_mask(model):
@@ -491,8 +560,7 @@ def ready_mask(model):
 
 
 def add_member(unit, row):
-    from UnitBase import UNIT_ROLE
-    unit._addPlayer(row['dbid'], role=UNIT_ROLE.CREATOR if row['commander'] else UNIT_ROLE.DEFAULT,
+    unit._addPlayer(row['dbid'], role=member_role(row),
                     accountID=row['dbid'], nickName=row['name'], rating=0, timeJoin=int(time.time()))
     unit._setMember(row['dbid'], row['slot'])
     if row['vehicle'] is not None:
@@ -538,11 +606,14 @@ def publish_changes(manager, platoon):
         before = old.get(row['dbid'])
         if before is None:
             add_member(unit, row)
-        elif before['vehicle'] != row['vehicle']:
+            continue
+        if before['vehicle'] != row['vehicle']:
             if row['vehicle'] is None:
                 unit._clearVehicle(row['dbid'])
             else:
                 unit._setVehicle(row['dbid'], row['vehicle'][0], row['vehicle'][1])
+        if bool(before.get('arena')) != bool(row.get('arena')):
+            unit._changePlayerRole(row['dbid'], member_role(row))
     mask = ready_mask(model)
     if mask != unit._readyMask:
         unit._readyMask = mask
@@ -628,7 +699,8 @@ def start_battle():
     platoon = _state['platoon'] or {}
     if platoon.get('state') == 'queue':
         return send({'type': 'queue', 'start': False})
-    if platoon.get('state') == 'battle':
+    if platoon_fighting():
+        notify_waiting()
         return False
     return send({'type': 'queue', 'start': True})
 
@@ -932,7 +1004,9 @@ def hook_squad_view():
         def toggleReadyStateRequest(self):
             try:
                 if in_platoon() and online():
-                    if is_commander():
+                    if platoon_fighting():
+                        notify_waiting()
+                    elif is_commander():
                         start_battle()
                     else:
                         toggle_ready()
@@ -1296,6 +1370,249 @@ def apply_marks():
     return changed
 
 
+def chat_plugin():
+    try:
+        from messenger import MessengerEntry
+        plugin = MessengerEntry.g_instance.protos.BW_CHAT2
+    except Exception:
+        return None
+    if plugin is None or not plugin.isConnected():
+        return None
+    return plugin
+
+
+def chat_actions():
+    from messenger_common_chat2 import MESSENGER_ACTION_IDS
+    return MESSENGER_ACTION_IDS
+
+
+def chat_publish(plugin, action, request, **fields):
+    from messenger_common_chat2 import messageArgs
+    plugin.provider.onActionReceived(action, request, messageArgs(**fields))
+
+
+def chat_text(value):
+    if isinstance(value, str):
+        value = value.decode('utf-8', 'ignore')
+    if not isinstance(value, unicode):
+        return u''
+    return value
+
+
+def chat_row(message):
+    return {'n': message.get('n'), 'sender': message.get('sender'), 'name': chat_text(message.get('name')),
+            'text': chat_text(message.get('text')), 'at': message.get('at') or time.time()}
+
+
+def arena_dbid(name):
+    try:
+        import BigWorld
+        arena = getattr(BigWorld.player(), 'arena', None)
+        for info in (getattr(arena, 'vehicles', None) or {}).values():
+            if info.get('name') == name and info.get('accountDBID'):
+                return int(info['accountDBID'])
+    except Exception:
+        pass
+    return 0
+
+
+def chat_dbid(row):
+    if row.get('sender') == _state['link_id']:
+        return my_dbid()
+    if in_battle():
+        found = arena_dbid(row.get('name'))
+        if found:
+            return found
+    return FRIEND_BASE + int(row.get('sender') or 0)
+
+
+def chat_stamp(at):
+    try:
+        from helpers import time_utils
+        return float(at) + float(time_utils._g_instance.timeCorrection)
+    except Exception:
+        return float(at)
+
+
+def chat_history(rows):
+    import cPickle
+    import zlib
+    packed = [(chat_stamp(row['at']), chat_dbid(row), row['name'], row['text']) for row in rows]
+    return zlib.compress(cPickle.dumps(packed, 2), 1)
+
+
+def chat_wanted():
+    platoon = _state['platoon']
+    if platoon is None or not online():
+        return None
+    return platoon.get('id')
+
+
+def chat_reply(request, ok):
+    if not request:
+        return
+
+    def reply():
+        plugin = chat_plugin()
+        if plugin is None:
+            return
+        actions = chat_actions()
+        chat_publish(plugin, actions.RESPONSE_SUCCESS if ok else actions.RESPONSE_FAILURE, request,
+                     int32Arg1=0 if ok else CHAT_FAILED)
+
+    later(0.0, reply)
+
+
+def chat_send(request, args):
+    text = chat_text((args or {}).get('strArg1'))
+    if _state['chat_open'] is None or not text.strip() or not online():
+        chat_reply(request, False)
+        return False
+    _state['chat_seq'] += 1
+    seq = _state['chat_seq']
+    if not send({'type': 'chat', 'seq': seq, 'text': text}):
+        chat_reply(request, False)
+        return False
+    _state['chat_pending'][seq] = (request, time.time())
+    return True
+
+
+def expire_chat(now, everything=False):
+    pending = _state['chat_pending']
+    for seq, (request, stamp) in list(pending.items()):
+        if everything or now - stamp > CHAT_ACK_SECONDS:
+            del pending[seq]
+            chat_reply(request, False)
+
+
+def enable_chat(handler):
+    if getattr(handler, '_EntityChatHandler__isEnabled', True):
+        return
+    from messenger.m_constants import USER_TAG
+    handler._EntityChatHandler__me_onUsersListReceived(set([USER_TAG.IGNORED, USER_TAG.IGNORED_TMP]))
+
+
+def sync_chat(now=None):
+    now = time.time() if now is None else now
+    wanted = chat_wanted()
+    if wanted != _state['chat_for']:
+        _state['chat_for'] = wanted
+        _state['chat_log'] = []
+        _state['chat_ready'] = False
+        _state['chat_asked'] = 0.0
+    if wanted is not None and not _state['chat_ready'] and now - _state['chat_asked'] > CHAT_ASK_SECONDS:
+        if send({'type': 'chat_history'}):
+            _state['chat_asked'] = now
+    expire_chat(now)
+    plugin = chat_plugin()
+    if plugin is None:
+        _state['chat_open'] = None
+        return False
+    handler = plugin.unitChat
+    actions = chat_actions()
+    if _state['chat_open'] is not None and _state['chat_open'] != wanted:
+        _state['chat_open'] = None
+        if handler.isInited():
+            chat_publish(plugin, actions.DEINIT_UNIT_CHAT, 0)
+            log('platoon chat closed')
+    if wanted is None or not _state['chat_ready']:
+        return False
+    if handler.isInited():
+        _state['chat_open'] = wanted
+        enable_chat(handler)
+        return False
+    if in_battle() and not plugin.arenaChat.isInited():
+        return False
+    from constants import PREBATTLE_TYPE
+    enable_chat(handler)
+    _state['chat_open'] = wanted
+    chat_publish(plugin, actions.INIT_UNIT_CHAT, 0, int32Arg1=PREBATTLE_TYPE.SQUAD,
+                 strArg1=chat_history(_state['chat_log']))
+    log('platoon chat opened for platoon %s with %d message(s)%s' % (
+        wanted, len(_state['chat_log']), ' in the battle' if in_battle() else ''))
+    return True
+
+
+def show_chat(row):
+    plugin = chat_plugin()
+    if plugin is None or _state['chat_open'] != _state['chat_for'] or not plugin.unitChat.isInited():
+        return False
+    chat_publish(plugin, chat_actions().ON_UNIT_MESSAGE_BROADCAST, 0, floatArg1=chat_stamp(row['at']),
+                 int64Arg1=chat_dbid(row), strArg1=row['text'], strArg2=row['name'])
+    return True
+
+
+def on_chat(message):
+    if _state['chat_for'] is None or message.get('platoon') != _state['chat_for'] or not _state['chat_ready']:
+        return
+    row = chat_row(message)
+    if row['n'] is not None and any(old['n'] == row['n'] for old in _state['chat_log']):
+        return
+    _state['chat_log'].append(row)
+    del _state['chat_log'][:-CHAT_HISTORY]
+    show_chat(row)
+
+
+def on_chat_history(message):
+    if _state['chat_for'] is None or message.get('platoon') != _state['chat_for']:
+        return
+    _state['chat_log'] = [chat_row(row) for row in message.get('messages') or () if isinstance(row, dict)][-CHAT_HISTORY:]
+    _state['chat_ready'] = True
+    sync_chat()
+
+
+def on_chat_ack(message):
+    pending = _state['chat_pending'].pop(message.get('seq'), None)
+    if pending is not None:
+        chat_reply(pending[0], bool(message.get('ok')))
+
+
+def hook_chat():
+    from messenger.proto.bw_chat2.provider import BWChatProvider
+    name = '_BWChatProvider__sendAction'
+    previous = raw(BWChatProvider, name)
+    if _hooked(previous):
+        return True
+
+    def send_action(self, actionID, reqID, args):
+        try:
+            if actionID == chat_actions().BROADCAST_UNIT_MESSAGE:
+                return chat_send(reqID, args)
+        except Exception as error:
+            log('platoon chat message not sent: %r' % (error,))
+            return False
+        return previous(self, actionID, reqID, args)
+
+    setattr(BWChatProvider, name, _mark(send_action))
+    return True
+
+
+def hook_session():
+    found = session()
+    if found is None:
+        return False
+    owner = type(found)
+    previous = raw(owner, '_rejoin_room')
+    if _hooked(previous):
+        return True
+
+    def _rejoin_room(self, user_requested=True):
+        try:
+            if not user_requested and getattr(self, 'state', None) == 'awaiting_round_end' and platoon_fighting():
+                round_id = getattr(self, '_departed_round_id', None)
+                if _state['told'].get('rejoin_put_off') != round_id:
+                    _state['told']['rejoin_put_off'] = round_id
+                    log('LAN room rejoin put off for round %r: the platoon is still in the battle' % (round_id,))
+                self._schedule_round_end_watchdog()
+                return True
+        except Exception as error:
+            log('LAN room rejoin check fell back: %r' % (error,))
+        return previous(self, user_requested)
+
+    owner._rejoin_room = _mark(_rejoin_room)
+    return True
+
+
 def join_room():
     found = session()
     if found is None:
@@ -1431,6 +1748,7 @@ def on_closed(message):
     _state['link_id'] = 0
     _state['vehicle'] = None
     settle_pending(False)
+    expire_chat(time.time(), True)
     if _state['platoon'] is not None:
         _state['platoon'] = None
         publish_unit()
@@ -1443,6 +1761,7 @@ HANDLERS = {
     'welcome': on_welcome, 'presence': on_presence, 'platoon': on_platoon, 'invite': on_invite,
     'invited': on_invited, 'notice': on_notice, 'error': on_error, 'join_room': on_join_room,
     'leave_room': on_leave_room, 'battle_platoons': on_battle_platoons, 'ground_order': on_ground_order, '_closed': on_closed,
+    'chat': on_chat, 'chat_history': on_chat_history, 'chat_ack': on_chat_ack,
 }
 
 
@@ -1466,7 +1785,7 @@ def drain():
 
 def ensure_hooks():
     for hook in (hook_unit_manager, hook_header, hook_squad_view, hook_contacts, hook_runtime, hook_invitations,
-                 hook_ground, hook_ground_key):
+                 hook_ground, hook_ground_key, hook_session, hook_chat):
         try:
             hook()
         except Exception as error:
@@ -1507,6 +1826,13 @@ def tick():
         drain()
         watch_account()
         apply_marks()
+        check_return()
+        try:
+            sync_chat()
+        except Exception as error:
+            if not _state['told'].get('chat_sync'):
+                _state['told']['chat_sync'] = time.time()
+                log('platoon chat not synced: %r' % (error,))
         if online():
             send_vehicle()
             now = time.time()
