@@ -38,6 +38,9 @@ CHAT_HISTORY = 20
 CHAT_ASK_SECONDS = 5.0
 CHAT_ACK_SECONDS = 5.0
 CHAT_FAILED = 1
+LOBBY_FILE = 'friends_platoons_lobby.json'
+LOBBY_HOLD_SECONDS = 4.0
+LOBBY_KEYS = ('bot_tier_mode', 'team_classes')
 TEXTS = {
     'no_service': 'Platoons need the Friends and Platoons part on the LAN server. On the PC that hosts the server, '
                   'run install_friends_platoons.ps1 again (it has to be run after every launcher update).',
@@ -84,6 +87,8 @@ TEXTS = {
                       'they are back in the platoon.',
     'round_running': 'The last battle is still running on the LAN server. The platoon can start when it is over.',
     'mates_back': 'Your platoon mates are back from the battle.',
+    'classes_random': 'The vehicle classes ticked in your last LAN room cannot be filled for this tank, '
+                      'so this platoon battle picks the bot classes at random.',
 }
 QUIET_ERRORS = ('not_ready', 'tier_spread')
 _state = {
@@ -93,6 +98,7 @@ _state = {
     'told': {}, 'invites': {}, 'last_ping': 0.0, 'tier_spread': 1, 'runtime': None, 'battle_invites': {},
     'header': None, 'fight_disabled': False, 'chat_for': None, 'chat_log': [], 'chat_ready': False,
     'chat_asked': 0.0, 'chat_open': None, 'chat_seq': 0, 'chat_pending': {},
+    'lobby_gen': None, 'lobby_hold': 0.0, 'lobby_saved': None,
 }
 
 
@@ -686,6 +692,105 @@ def send_vehicle(force=False):
     return False
 
 
+def lobby_path():
+    import os
+    from gui.mods.offline_lan_0922 import config
+    return os.path.join(config.USER_DATA_DIR, LOBBY_FILE)
+
+
+def load_lobby():
+    if _state['lobby_saved'] is None:
+        saved = {}
+        try:
+            with open(lobby_path(), 'rb') as stream:
+                value = json.load(stream)
+            if isinstance(value, dict) and value.get('schema') == 1:
+                saved = dict((key, value[key]) for key in LOBBY_KEYS if value.get(key) is not None)
+        except Exception:
+            saved = {}
+        _state['lobby_saved'] = saved
+    return _state['lobby_saved']
+
+
+def save_lobby(values):
+    from gui.mods.offline_lan_0922 import config
+    payload = dict(values)
+    payload['schema'] = 1
+    try:
+        config.write_json(lobby_path(), payload)
+    except Exception as error:
+        if not _state['told'].get('lobby_save'):
+            _state['told']['lobby_save'] = time.time()
+            log('last LAN room settings not saved: %r' % (error,))
+        return False
+    _state['lobby_saved'] = dict(values)
+    log('last LAN room settings saved: bot tier %s' % (values.get('bot_tier_mode'),))
+    return True
+
+
+def last_lobby():
+    prefs = getattr(session(), '_room_preferences', None) or {}
+    lobby = {}
+    for key in ('map', 'round_seconds', 'bot_skill_mode'):
+        if prefs.get(key):
+            lobby[key] = prefs[key]
+    sizes = prefs.get('team_sizes') or {}
+    if sizes:
+        lobby['team_sizes'] = dict((str(team), size) for team, size in sizes.items())
+    lobby.update(load_lobby())
+    return lobby
+
+
+def queue_start():
+    lobby = {}
+    try:
+        lobby = last_lobby()
+    except Exception as error:
+        log('last LAN room settings not read: %r' % (error,))
+    return send({'type': 'queue', 'start': True, 'lobby': lobby})
+
+
+def watch_lobby(now):
+    found = session()
+    client = getattr(found, 'client', None)
+    if client is None or getattr(found, 'state', None) != 'waiting':
+        return
+    if not getattr(client, 'ready', False) or getattr(client, 'phase', None) != 'waiting':
+        return
+    if getattr(client, 'lineup_locked', False) or not found._is_local_host():
+        return
+    platoon = _state['platoon']
+    if platoon is not None and platoon.get('state') != 'idle':
+        return
+    current = dict((key, getattr(client, key, None)) for key in LOBBY_KEYS)
+    if None in current.values():
+        return
+    saved = load_lobby()
+    differs = [key for key in saved if saved[key] != current.get(key)]
+    generation = getattr(found, '_client_generation', None)
+    if _state['lobby_gen'] != generation:
+        if differs:
+            if not online():
+                return
+            send({'type': 'room_lobby', 'lobby': dict((key, saved[key]) for key in differs)})
+            _state['lobby_hold'] = now + LOBBY_HOLD_SECONDS
+        else:
+            _state['lobby_hold'] = 0.0
+        _state['lobby_gen'] = generation
+        return
+    if _state['lobby_hold']:
+        if differs and now < _state['lobby_hold']:
+            return
+        _state['lobby_hold'] = 0.0
+    if any(saved.get(key) != current[key] for key in LOBBY_KEYS):
+        save_lobby(current)
+
+
+def on_room_lobby(message):
+    applied = message.get('applied') or []
+    log('last LAN room settings restored: %s' % (', '.join(applied) if applied else 'none (not the room host)'))
+
+
 def toggle_ready():
     row = my_row()
     if row is None:
@@ -702,7 +807,7 @@ def start_battle():
     if platoon_fighting():
         notify_waiting()
         return False
-    return send({'type': 'queue', 'start': True})
+    return queue_start()
 
 
 def unit_command(manager, request, command, number, flag, text):
@@ -727,7 +832,7 @@ def unit_command(manager, request, command, number, flag, text):
         key = member_key(int(number))
         return key is not None and send({'type': 'kick', 'member': key})
     if command == CMD.START_UNIT_BATTLE:
-        return send({'type': 'queue', 'start': True})
+        return queue_start()
     if command == CMD.STOP_UNIT_BATTLE:
         return send({'type': 'queue', 'start': False})
     if command == CMD.GIVE_LEADERSHIP:
@@ -1761,7 +1866,7 @@ HANDLERS = {
     'welcome': on_welcome, 'presence': on_presence, 'platoon': on_platoon, 'invite': on_invite,
     'invited': on_invited, 'notice': on_notice, 'error': on_error, 'join_room': on_join_room,
     'leave_room': on_leave_room, 'battle_platoons': on_battle_platoons, 'ground_order': on_ground_order, '_closed': on_closed,
-    'chat': on_chat, 'chat_history': on_chat_history, 'chat_ack': on_chat_ack,
+    'chat': on_chat, 'chat_history': on_chat_history, 'chat_ack': on_chat_ack, 'room_lobby': on_room_lobby,
 }
 
 
@@ -1827,6 +1932,12 @@ def tick():
         watch_account()
         apply_marks()
         check_return()
+        try:
+            watch_lobby(time.time())
+        except Exception as error:
+            if not _state['told'].get('lobby_watch'):
+                _state['told']['lobby_watch'] = time.time()
+                log('last LAN room settings not watched: %r' % (error,))
         try:
             sync_chat()
         except Exception as error:

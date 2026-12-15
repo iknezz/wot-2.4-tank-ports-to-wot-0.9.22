@@ -300,6 +300,10 @@ def prepare(args):
         ENV['runtime'] = 'not importable here: %r' % (error,)
     addon = imp.load_source('mod_offline_lan_0922_friends_platoons', ADDON)
     ENV['addon'] = addon
+    ENV['lobby_file'] = os.path.join(BUILD, 'friends_platoons_lobby.json')
+    if os.path.exists(ENV['lobby_file']):
+        os.remove(ENV['lobby_file'])
+    addon.lobby_path = lambda: ENV['lobby_file']
     addon.tell = lambda key, kind='Information', **fields: ENV['messages'].append((key, fields))
 
     def ask(title, text, submit, close, answer):
@@ -827,6 +831,70 @@ class B_FlowTests(unittest.TestCase):
         slot = [slot for slot, dbid in members.items() if dbid == 1][0]
         self.assertTrue(pump(5.0, lambda: manager.unit._readyMask & (1 << slot)))
         self.assertEqual([], ENV['lan_room'])
+
+    def test_7b_the_last_lan_room_is_kept_restored_and_sent_with_the_start(self):
+        module = addon()
+        session = ENV['session']
+        before = (session.client, session.state, module._state['platoon'])
+        from gui.mods.offline_lan_0922 import bot_tactics
+        first = bot_tactics.team_class_choices({
+            '1': {'lightTank': False, 'mediumTank': True, 'heavyTank': True, 'AT-SPG': False, 'SPG': False,
+                  'random': False, 'order': ['heavyTank', 'mediumTank']},
+            '2': {'lightTank': True, 'mediumTank': True, 'heavyTank': True, 'AT-SPG': True, 'SPG': True,
+                  'random': True}})
+        client = type('Client', (), {})()
+        client.ready = True
+        client.phase = 'waiting'
+        client.lineup_locked = False
+        client.bot_tier_mode = 'same'
+        client.team_classes = first
+        replies = []
+        real_reply = module.HANDLERS['room_lobby']
+        module.HANDLERS['room_lobby'] = replies.append
+        try:
+            session.client = client
+            session.state = 'waiting'
+            session._is_local_host = lambda: True
+            session._client_generation = 7
+            session._room_preferences = {'map': '05_prohorovka', 'round_seconds': 600, 'team': 1,
+                                         'team_sizes': {1: 10, 2: 10}, 'bot_skill_mode': 'brutal'}
+            module._state['platoon'] = None
+            module._state['lobby_saved'] = None
+            module._state['lobby_gen'] = None
+            now = time.time()
+            module.watch_lobby(now)
+            self.assertFalse(os.path.exists(ENV['lobby_file']))
+            module.watch_lobby(now)
+            saved = json.load(open(ENV['lobby_file']))
+            self.assertEqual(1, saved['schema'])
+            self.assertEqual('same', saved['bot_tier_mode'])
+            self.assertEqual(['heavyTank', 'mediumTank'], saved['team_classes']['1']['order'])
+            lobby = module.last_lobby()
+            self.assertEqual({'map': '05_prohorovka', 'round_seconds': 600, 'bot_skill_mode': 'brutal',
+                              'team_sizes': {'1': 10, '2': 10}, 'bot_tier_mode': 'same', 'team_classes': first},
+                             lobby)
+            client.bot_tier_mode = 'random'
+            session._client_generation = 8
+            module._state['lobby_saved'] = None
+            module.watch_lobby(now)
+            self.assertTrue(pump(5.0, lambda: bool(replies)))
+            self.assertEqual('room_lobby', replies[0]['type'])
+            module.watch_lobby(now + 1.0)
+            self.assertEqual('same', json.load(open(ENV['lobby_file']))['bot_tier_mode'])
+            module.watch_lobby(now + module.LOBBY_HOLD_SECONDS + 1.0)
+            self.assertEqual('random', json.load(open(ENV['lobby_file']))['bot_tier_mode'])
+            module._state['platoon'] = {'state': 'queue'}
+            client.bot_tier_mode = 'minus2_0'
+            module.watch_lobby(now + 10.0)
+            self.assertEqual('random', json.load(open(ENV['lobby_file']))['bot_tier_mode'])
+        finally:
+            module.HANDLERS['room_lobby'] = real_reply
+            session.client, session.state, module._state['platoon'] = before
+            for name in ('_is_local_host', '_client_generation', '_room_preferences'):
+                session.__dict__.pop(name, None)
+            module._state['lobby_saved'] = None
+            module._state['lobby_gen'] = None
+            module._state['lobby_hold'] = 0.0
 
     def test_8_a_lost_server_closes_the_platoon_and_empties_the_friends_list(self):
         module = addon()

@@ -5,12 +5,12 @@ Real platoons for the offline LAN mod 1.1.4:
   - The contacts list (friends) shows every player who is online on the LAN server right now. Nobody has to add anybody.
   - "Create Platoon" opens the game's own platoon window instead of the LAN room. Invite players from the platoon window's invite button, or right-click a player in the contacts list and choose to create a platoon or invite.
   - The invited player gets a question on screen: Accept or Decline.
-  - Every member selects a tank and presses Ready in the platoon window. The commander presses Battle and the whole platoon enters the same battle on the same team. There is no lobby to configure.
+  - Every member selects a tank and presses Ready in the platoon window. The commander presses Battle and the whole platoon enters the same battle on the same team. There is no lobby to configure: the battle takes the settings of your last LAN room (see below).
   - In an open platoon the Battle button belongs to the commander: it is disabled for the other members, and for the commander until everybody is ready. The lamp on the platoon tab in the bottom bar turns green when everybody is ready.
   - Leaving a battle early (since 15 December 2026): platoon mates who are still fighting stay in that battle until they are destroyed or the battle ends, and only then come back to the platoon. Meanwhile the platoon window shows them "in battle" and the Battle button is disabled for everybody in the platoon, commander and members. Bot mates keep the battle going on their own after the last player has left it.
   - Platoon chat (since 15 December 2026): the chat box in the platoon window works, and in a battle the battle chat has a Platoon channel beside Team (switch to it with Tab, as in the game). Every player of the platoon reads every line, in the garage and in the battle alike, so a mate still fighting can talk to one who is back in the garage. Whoever joins later sees the last 20 lines. Bots do not write. The LAN server needs this pack, as for everything else here.
   - "Search players": the platoon window's invite button offers to fill the free seats with bot players. They are picked for the commander's tank: the same class and tier first, then one tier up or down. They fight on the commander's team with the platoon mark. When nobody else is online the seats are filled right away.
-  - Battles are simulated matchmaking: all bots are within one tier of the commander's tank.
+  - Battle settings (since 15 December 2026): a platoon battle uses what the commander last set in the usual LAN room (the Battle button without a platoon): the map or Random map, the battle length, the team sizes (for example 10 vs 10), the bot skill (for example Elite), the bot tier and the vehicle classes ticked for each team (RAND). The LAN room now also keeps the bot tier and the ticked classes after the game is closed, as it already kept the rest, and shows them again the next time you run the room.
   - It also works alone: one player, Create Platoon, invite button, Battle.
   - In a battle (since 15 December 2026): hold Ctrl and click the platoon button beside an ally's name in the team list. A bot ally joins at once, a LAN player gets the invitation and accepts it the same way, beside your name. The platoon mark shows right away and the platoon is still there in the garage after the battle.
   - Bot orders in a battle (since 15 December 2026; the T order's chat line, ground circle and minimap square were seen in the game, the driving itself was not watched to the end):
@@ -58,6 +58,9 @@ How to use
 Good to know
 ------------
   - Platoon size is three. Bot mates never drive artillery; an artillery commander gets medium tanks.
+  - To change what a platoon battle is played with, press Battle once without a platoon (or after leaving it), set the LAN room as you want it and close it or play a battle there; the next platoon battle takes those settings over.
+  - A saved map that the LAN server no longer has (for example a removed custom map) gives a random map. Teams smaller than the platoon are made as big as the platoon (a 1 vs 1 room gives 3 vs 3 with a full platoon). If the ticked classes cannot be filled for the commander's tank, that one battle picks the classes at random and says so; the room keeps your ticks.
+  - The battle settings were checked with the pack's tests and in the game on 15 December 2026: a LAN room set to 10 vs 10, Elite bots, Same tier on Elustametat gave two platoon battles with two bot mates (one after restarting the game) with exactly that: 10 vs 10, Elite, all tanks the tier of the commander's, on Elustametat.
   - Bot mates follow the commander; when they fight they stop following and come back afterwards.
   - A room whose line-up was fixed in the launcher keeps that line-up, and bot mates stay out of that battle.
   - Chat with friends, friend groups and notes are not part of this; the list is only there to see and invite players.

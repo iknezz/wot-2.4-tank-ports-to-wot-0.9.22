@@ -1,3 +1,4 @@
+import copy
 import json
 import random
 import socket
@@ -9,7 +10,9 @@ TAG = '[Friends and Platoons] '
 ROLE = 'friends_platoons'
 VERSION = 1
 TIER_SPREAD = 1
-TIER_MODES = {0: 'same', 1: 'minus1_plus1'}
+MAP_LIMIT = 80
+ROUND_LIMITS = (60, 14400)
+SIZE_LIMITS = (1, 15)
 PLATOON_SIZE = 3
 SERVER_NAMES = ('lan_battle_server', '__main__')
 HELLO_LIMIT = 4096
@@ -131,6 +134,7 @@ class Platoon(object):
         self.next_bot = 1
         self.fighting = set()
         self.chat = []
+        self.lobby = {}
 
     def humans(self):
         return [row['id'] for row in self.members if row['kind'] == 'player']
@@ -150,7 +154,7 @@ class Service(object):
         self.next_platoon = 1
         self.presence_dirty = False
         self.saved_lineup = None
-        self.saved_tier_mode = None
+        self.saved_classes = None
         self.groups = []
         self.groups_round = None
         self.thread = None
@@ -885,6 +889,7 @@ class Service(object):
         if spread:
             link.send({'type': 'notice', 'code': 'tier_spread', 'names': spread, 'spread': TIER_SPREAD})
             return self.error(link, 'queue', 'tier_spread')
+        platoon.lobby = self.lobby_of(message.get('lobby'))
         platoon.state = 'queue'
         platoon.queued_at = time.time()
         platoon.started_at = 0.0
@@ -892,7 +897,137 @@ class Service(object):
         platoon.join_sent.clear()
         platoon.noticed.clear()
         self.publish(platoon)
-        log('platoon %d queued by %s' % (platoon.id, link.name))
+        log('platoon %d queued by %s, last LAN room: %s' % (platoon.id, link.name, self.lobby_text(platoon.lobby)))
+
+    def lobby_of(self, value):
+        if not isinstance(value, dict):
+            return {}
+        module = self.module
+        lobby = {}
+        name = value.get('map')
+        if isinstance(name, str) and 0 < len(name) <= MAP_LIMIT and name.isprintable():
+            lobby['map'] = name
+        seconds = value.get('round_seconds')
+        if type(seconds) is int and ROUND_LIMITS[0] <= seconds <= ROUND_LIMITS[1]:
+            lobby['round_seconds'] = seconds
+        sizes = value.get('team_sizes')
+        if isinstance(sizes, dict):
+            kept = {}
+            for team in (1, 2):
+                size = sizes.get(str(team))
+                if type(size) is int and SIZE_LIMITS[0] <= size <= SIZE_LIMITS[1]:
+                    kept[team] = size
+            if kept:
+                lobby['team_sizes'] = kept
+        skill = value.get('bot_skill_mode')
+        if isinstance(skill, str) and module.bot_gunnery.normalize_skill_mode(skill) == skill:
+            lobby['bot_skill_mode'] = skill
+        tier = value.get('bot_tier_mode')
+        if isinstance(tier, str) and module.lineup_rules.normalize_bot_tier_mode(tier) == tier:
+            lobby['bot_tier_mode'] = tier
+        classes = value.get('team_classes')
+        if isinstance(classes, dict):
+            try:
+                lobby['team_classes'] = module.bot_tactics.team_class_choices(classes)
+            except Exception:
+                pass
+        return lobby
+
+    def lobby_text(self, lobby):
+        if not lobby:
+            return 'none sent, the room keeps its settings'
+        sizes = lobby.get('team_sizes') or {}
+        classes = lobby.get('team_classes') or {}
+        parts = ['map=%s' % lobby.get('map', '-'), 'seconds=%s' % lobby.get('round_seconds', '-'),
+                 'sizes=%s:%s' % (sizes.get(1, '-'), sizes.get(2, '-')),
+                 'skill=%s' % lobby.get('bot_skill_mode', '-'), 'tier=%s' % lobby.get('bot_tier_mode', '-')]
+        for side in ('1', '2'):
+            row = classes.get(side)
+            if row is not None:
+                parts.append('classes%s=%s' % (side, 'random' if row['random'] else '+'.join(row['order'])))
+        return ' '.join(parts)
+
+    def set_classes(self, classes):
+        state = self.state
+        if classes == state.team_classes:
+            return False
+        state.team_classes = copy.deepcopy(classes)
+        for team in (1, 2):
+            state._trim_team_classes(team)
+        return True
+
+    def apply_lobby(self, lobby, need, host_id):
+        state = self.state
+        if state.lineup_locked:
+            return
+        changed = False
+        skill = lobby.get('bot_skill_mode')
+        if skill and skill != state.bot_skill_mode:
+            state.bot_skill_mode = skill
+            changed = True
+        tier = lobby.get('bot_tier_mode')
+        if tier and tier != state.bot_tier_mode:
+            state.bot_tier_mode = tier
+            changed = True
+        sizes = lobby.get('team_sizes') or {}
+        for team in (1, 2):
+            size = min(SIZE_LIMITS[1], max(sizes.get(team, state.team_sizes[team]), need))
+            if size != state.team_sizes[team]:
+                done, error = state.set_team_size(host_id, team, size)
+                if not done:
+                    log('platoon team %d size %d refused: %s' % (team, size, error))
+        classes = lobby.get('team_classes')
+        if classes and self.set_classes(classes):
+            changed = True
+        if changed:
+            state.state_revision += 1
+
+    def launch(self, leader, lobby):
+        state = self.state
+        random_map = getattr(self.module, 'DEFAULT_MAP', None)
+        chosen = lobby.get('map') or random_map
+        seconds = lobby.get('round_seconds')
+        relaxed = False
+        start, error = state.request_start(leader.player_id, chosen, seconds, 'regular', False)
+        if start is None and error == 'invalid_round_length' and seconds is not None:
+            seconds = None
+            start, error = state.request_start(leader.player_id, chosen, seconds, 'regular', False)
+        if start is None and error == 'invalid_map' and chosen != random_map:
+            chosen = random_map
+            start, error = state.request_start(leader.player_id, chosen, seconds, 'regular', False)
+        if start is None and error == 'invalid_map':
+            start, error = state.request_start(leader.player_id, None, seconds, 'regular', False)
+        if (start is None and error == 'bot_class_pool_empty'
+                and not all(row['random'] for row in state.team_classes.values())):
+            saved = copy.deepcopy(state.team_classes)
+            for row in state.team_classes.values():
+                row['random'] = True
+            start, error = state.request_start(leader.player_id, chosen, seconds, 'regular', False)
+            if start is None:
+                state.team_classes = saved
+            else:
+                relaxed = True
+                if self.saved_classes is None:
+                    self.saved_classes = saved
+        return start, error, relaxed
+
+    def on_room_lobby(self, link, message):
+        state = self.state
+        player = self.room_player(link)
+        if (state is None or player is None or state.phase != 'waiting' or state.lineup_locked
+                or player.player_id != state.host_player_id):
+            return link.send({'type': 'room_lobby', 'applied': []})
+        lobby = self.lobby_of(message.get('lobby'))
+        applied = []
+        tier = lobby.get('bot_tier_mode')
+        if tier and state.set_bot_tier_mode(player.player_id, tier)[0]:
+            applied.append('bot_tier_mode')
+        classes = lobby.get('team_classes')
+        if classes:
+            if self.set_classes(classes):
+                state.state_revision += 1
+            applied.append('team_classes')
+        link.send({'type': 'room_lobby', 'applied': applied})
 
     def complete(self, platoon):
         players = []
@@ -910,9 +1045,9 @@ class Service(object):
             state.bot_lineup = self.saved_lineup
             self.saved_lineup = None
             state.state_revision += 1
-        if self.saved_tier_mode is not None:
-            state.bot_tier_mode = self.saved_tier_mode
-            self.saved_tier_mode = None
+        if self.saved_classes is not None:
+            state.team_classes = self.saved_classes
+            self.saved_classes = None
             state.state_revision += 1
         state.friends_platoons_names = {}
 
@@ -941,7 +1076,7 @@ class Service(object):
 
     def tick_waiting(self, now):
         state = self.state
-        if self.saved_lineup is not None or self.saved_tier_mode is not None:
+        if self.saved_lineup is not None or self.saved_classes is not None:
             self.restore()
         ended = [platoon for platoon in self.platoons.values() if platoon.state == 'battle']
         for platoon in ended:
@@ -995,17 +1130,15 @@ class Service(object):
         lead.last_try = now
         leader = self.room_player(self.links[lead.commander])
         old_host = state.host_player_id
-        old_mode = state.bot_tier_mode
         state.host_player_id = leader.player_id
-        if not state.lineup_locked:
-            state.bot_tier_mode = TIER_MODES.get(TIER_SPREAD, 'minus1_plus1')
-        random_map = getattr(self.module, 'DEFAULT_MAP', None)
-        start, error = state.request_start(leader.player_id, random_map, None, 'regular', False)
-        if start is None and error == 'invalid_map':
-            start, error = state.request_start(leader.player_id, None, None, 'regular', False)
+        lobby = lead.lobby or {}
+        try:
+            self.apply_lobby(lobby, max(len(platoon.members) for platoon in ready), leader.player_id)
+        except Exception as error:
+            log('platoon LAN room settings not applied: %r' % (error,))
+        start, error, relaxed = self.launch(leader, lobby)
         if start is None:
             state.host_player_id = old_host if old_host in state.players else leader.player_id
-            state.bot_tier_mode = old_mode
             for platoon in ready:
                 self.notice(platoon, 'start_denied', once=True, reason=error)
                 if now - platoon.started_at > QUEUE_SECONDS:
@@ -1013,9 +1146,13 @@ class Service(object):
                     self.publish(platoon)
             log('platoon start refused: %s' % error)
             return None
-        if self.saved_tier_mode is None and old_mode != state.bot_tier_mode:
-            self.saved_tier_mode = old_mode
-        log('platoon battle round=%s map=%s platoons=%d' % (start.get('round_id'), start.get('map'), len(ready)))
+        if relaxed:
+            for platoon in ready:
+                self.notice(platoon, 'classes_random')
+        log('platoon battle round=%s map=%s platoons=%d sizes=%s:%s skill=%s tier=%s seconds=%s%s' % (
+            start.get('round_id'), start.get('map'), len(ready), state.team_sizes[1], state.team_sizes[2],
+            state.bot_skill_mode, state.bot_tier_mode, int(state.battle_duration_seconds),
+            ' classes=random (saved choice could not be filled)' if relaxed else ''))
         return start
 
     def before_start(self, state):

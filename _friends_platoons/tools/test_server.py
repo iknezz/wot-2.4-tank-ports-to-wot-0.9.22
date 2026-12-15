@@ -30,6 +30,7 @@ def prepare(server_root, fixtures):
     sys.path.insert(0, fixtures)
     sys.path.insert(0, server_root)
     plans = load_plans()
+    sys.modules['gui.mods.offline_lan_0922.ported_bot_plans'] = plans
     count = plans.extensions()
     extension = plans.EXTENSIONS.get('ported_ext_friends_platoons')
     ENV['deferred'] = extension is not None and extension.SERVICE is None and bool(extension.WAITER)
@@ -43,6 +44,20 @@ def prepare(server_root, fixtures):
     ENV.update(plans=plans, count=count, extension=extension, server=server, tactics=bot_tactics_fixture,
                params=effective_params_fixture.effective_params, classes=CLASSES,
                tiers=server.credit_coefficients.VEHICLE_TIERS)
+
+
+def class_rows(first, second=None):
+    rows = {}
+    for side, order in (('1', first), ('2', second)):
+        tags = ('lightTank', 'mediumTank', 'heavyTank', 'AT-SPG', 'SPG')
+        if order:
+            row = dict((tag, tag in order) for tag in tags)
+            row.update(random=False, order=list(order))
+        else:
+            row = dict((tag, True) for tag in tags)
+            row.update(random=True, order=list(tags))
+        rows[side] = row
+    return rows
 
 
 def vehicle_of(tier, tag=MEDIUM):
@@ -123,7 +138,7 @@ class Room(object):
         service.links.clear()
         service.platoons.clear()
         service.saved_lineup = None
-        service.saved_tier_mode = None
+        service.saved_classes = None
         service.groups = []
         self.service = service
 
@@ -290,7 +305,7 @@ class PlatoonTests(Base):
         self.assertEqual(start_a['round_id'], start_b['round_id'])
         teams = dict((row['name'], row['team']) for row in start_a['players'])
         self.assertEqual(teams['Anna'], teams['Boris'])
-        self.assertEqual('minus1_plus1', start_a['bot_tier_mode'])
+        self.assertEqual('random', start_a['bot_tier_mode'])
         groups = anna.expect('battle_platoons')
         group = groups['groups'][0]
         self.assertEqual(start_a['round_id'], groups['round_id'])
@@ -486,6 +501,103 @@ class PlatoonTests(Base):
         anna.send({'type': 'queue', 'start': False})
         anna.expect('leave_room')
         self.assertEqual('idle', self.platoon_of(anna, lambda m: m['platoon']['state'] == 'idle')['state'])
+
+
+class LobbyTests(Base):
+
+    def platoon(self, room, vehicle, bots=True):
+        anna = room.control('Anna', vehicle)
+        if bots:
+            anna.send({'type': 'fill'})
+            self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
+        else:
+            anna.send({'type': 'create'})
+            self.platoon_of(anna)
+        return anna
+
+    def queue(self, anna, lobby):
+        anna.send({'type': 'queue', 'start': True, 'lobby': lobby})
+        anna.expect('join_room')
+
+    def test_the_platoon_battle_takes_the_last_lan_room(self):
+        room = self.open()
+        room.worker()
+        anna = self.platoon(room, vehicle_of(6))
+        pool = sorted(room.state._active_map_pool())
+        chosen = pool[len(pool) // 2]
+        self.queue(anna, {'map': chosen, 'round_seconds': 600, 'team_sizes': {'1': 10, '2': 10},
+                          'bot_skill_mode': 'brutal', 'bot_tier_mode': 'same',
+                          'team_classes': class_rows(['mediumTank', 'heavyTank'])})
+        game = room.player(anna)
+        start = game.expect('battle_start', seconds=15.0)
+        self.assertEqual(chosen, start['map'])
+        self.assertEqual({'1': 10, '2': 10}, start['team_sizes'])
+        self.assertEqual('brutal', start['bot_skill_mode'])
+        self.assertEqual('same', start['bot_tier_mode'])
+        self.assertEqual(['mediumTank', 'heavyTank'], start['team_classes']['1']['order'])
+        self.assertFalse(start['team_classes']['1']['random'])
+        self.assertTrue(start['team_classes']['2']['random'])
+        self.assertEqual(600.0, room.state.battle_duration_seconds)
+        self.assertEqual(19, len(start['bots']))
+        group = anna.expect('battle_platoons')['groups'][0]
+        self.assertEqual(2, len(group['bot_ids']))
+        with room.state.lock:
+            room.state._reset_round()
+        self.platoon_of(anna, lambda m: m['platoon']['state'] == 'idle')
+        self.assertEqual('same', room.state.bot_tier_mode)
+        self.assertEqual({1: 10, 2: 10}, room.state.team_sizes)
+
+    def test_an_unknown_map_and_too_small_teams_still_start_the_platoon(self):
+        room = self.open()
+        room.worker()
+        anna = self.platoon(room, vehicle_of(6))
+        self.queue(anna, {'map': '90_baretest', 'round_seconds': 30, 'team_sizes': {'1': 1, '2': 1},
+                          'bot_tier_mode': 'nonsense', 'team_classes': {'1': 'bad'}})
+        game = room.player(anna)
+        start = game.expect('battle_start', seconds=15.0)
+        self.assertIn(start['map'], room.state._active_map_pool())
+        self.assertEqual({'1': 3, '2': 3}, start['team_sizes'])
+        self.assertEqual('random', start['bot_tier_mode'])
+        self.assertEqual(900.0, room.state.battle_duration_seconds)
+        group = anna.expect('battle_platoons')['groups'][0]
+        self.assertEqual(2, len(group['bot_ids']))
+
+    def test_classes_that_cannot_be_filled_are_random_for_one_battle(self):
+        room = self.open()
+        room.worker()
+        anna = self.platoon(room, vehicle_of(1, 'lightTank'), bots=False)
+        self.queue(anna, {'bot_tier_mode': 'same', 'team_classes': class_rows(['SPG'], ['SPG'])})
+        game = room.player(anna)
+        start = game.expect('battle_start', seconds=15.0)
+        anna.expect('notice', lambda m: m['code'] == 'classes_random')
+        self.assertTrue(start['team_classes']['1']['random'])
+        self.assertTrue(start['team_classes']['2']['random'])
+        with room.state.lock:
+            room.state._reset_round()
+        deadline = time.time() + 3.0
+        while room.state.team_classes['1']['random'] and time.time() < deadline:
+            time.sleep(0.05)
+        self.assertFalse(room.state.team_classes['1']['random'])
+        self.assertEqual(['SPG'], room.state.team_classes['1']['order'])
+
+    def test_the_room_host_gets_bot_tier_and_classes_back(self):
+        room = self.open()
+        room.worker()
+        anna = room.control('Anna', vehicle_of(6))
+        boris = room.control('Boris', vehicle_of(6))
+        room.player(anna)
+        room.player(boris)
+        lobby = {'bot_tier_mode': 'minus2_0', 'team_classes': class_rows(['heavyTank', 'lightTank'])}
+        boris.send({'type': 'room_lobby', 'lobby': lobby})
+        self.assertEqual([], boris.expect('room_lobby')['applied'])
+        self.assertEqual('random', room.state.bot_tier_mode)
+        anna.send({'type': 'room_lobby', 'lobby': lobby})
+        self.assertEqual(['bot_tier_mode', 'team_classes'], anna.expect('room_lobby')['applied'])
+        self.assertEqual('minus2_0', room.state.bot_tier_mode)
+        self.assertEqual(['heavyTank', 'lightTank'], room.state.team_classes['1']['order'])
+        self.assertFalse(room.state.team_classes['1']['random'])
+        anna.send({'type': 'room_lobby', 'lobby': {'bot_tier_mode': 'nonsense'}})
+        self.assertEqual([], anna.expect('room_lobby')['applied'])
 
 
 class BotOrderTests(Base):
