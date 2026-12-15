@@ -19,6 +19,9 @@ SERVER_CLASS = 'BattleState'
 RESPOND_CHECK = '_team_command_bot_can_respond'
 EXTENSION_PREFIX = 'ported_ext_'
 EXTENSIONS = {}
+ROOT_VARIABLE = 'WOT_0922_VEHICLE_OVERLAY_ROOT'
+LAUNCHER_SETTINGS = ('WoTOfflineBattles', 'launcher.json')
+GAME_EXE = 'WorldOfTanks.exe'
 
 
 def log(text):
@@ -28,14 +31,33 @@ def log(text):
         pass
 
 
+def is_game(folder):
+    return bool(folder) and os.path.isfile(os.path.join(folder, GAME_EXE))
+
+
+def launcher_root():
+    base = os.environ.get('LOCALAPPDATA')
+    if not base:
+        return None
+    try:
+        with open(os.path.join(base, *LAUNCHER_SETTINGS), 'r', encoding='utf-8-sig') as handle:
+            folder = json.load(handle).get('game_root')
+    except Exception:
+        return None
+    return os.path.abspath(folder) if isinstance(folder, str) and is_game(folder) else None
+
+
 def game_root(start):
+    forced = str(os.environ.get(ROOT_VARIABLE) or '').strip()
+    if is_game(forced):
+        return os.path.abspath(forced)
     folder = os.path.abspath(start)
     while True:
-        if os.path.isfile(os.path.join(folder, 'WorldOfTanks.exe')):
+        if is_game(folder):
             return folder
         parent = os.path.dirname(folder)
         if parent == folder:
-            return None
+            return launcher_root()
         folder = parent
 
 

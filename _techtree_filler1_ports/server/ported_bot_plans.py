@@ -17,6 +17,11 @@ MODULE_SLOTS = ('chassis', 'engine', 'fuel_tank', 'gun', 'radio', 'turret')
 SERVER_MODULE = 'lan_battle_server'
 SERVER_CLASS = 'BattleState'
 RESPOND_CHECK = '_team_command_bot_can_respond'
+EXTENSION_PREFIX = 'ported_ext_'
+EXTENSIONS = {}
+ROOT_VARIABLE = 'WOT_0922_VEHICLE_OVERLAY_ROOT'
+LAUNCHER_SETTINGS = ('WoTOfflineBattles', 'launcher.json')
+GAME_EXE = 'WorldOfTanks.exe'
 
 
 def log(text):
@@ -26,14 +31,33 @@ def log(text):
         pass
 
 
+def is_game(folder):
+    return bool(folder) and os.path.isfile(os.path.join(folder, GAME_EXE))
+
+
+def launcher_root():
+    base = os.environ.get('LOCALAPPDATA')
+    if not base:
+        return None
+    try:
+        with open(os.path.join(base, *LAUNCHER_SETTINGS), 'r', encoding='utf-8-sig') as handle:
+            folder = json.load(handle).get('game_root')
+    except Exception:
+        return None
+    return os.path.abspath(folder) if isinstance(folder, str) and is_game(folder) else None
+
+
 def game_root(start):
+    forced = str(os.environ.get(ROOT_VARIABLE) or '').strip()
+    if is_game(forced):
+        return os.path.abspath(forced)
     folder = os.path.abspath(start)
     while True:
-        if os.path.isfile(os.path.join(folder, 'WorldOfTanks.exe')):
+        if is_game(folder):
             return folder
         parent = os.path.dirname(folder)
         if parent == folder:
-            return None
+            return launcher_root()
         folder = parent
 
 
@@ -107,6 +131,33 @@ def keep_artillery_off_radio(classes):
     return True
 
 
+def extensions(start=None):
+    folder = start or os.path.dirname(os.path.abspath(__file__))
+    try:
+        import importlib.util
+        names = sorted(os.listdir(folder))
+    except (ImportError, OSError):
+        return 0
+    for file_name in names:
+        if not (file_name.startswith(EXTENSION_PREFIX) and file_name.endswith('.py')):
+            continue
+        name = file_name[:-3]
+        if name in EXTENSIONS:
+            continue
+        EXTENSIONS[name] = None
+        try:
+            spec = importlib.util.spec_from_file_location(name, os.path.join(folder, file_name))
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[name] = module
+            spec.loader.exec_module(module)
+            EXTENSIONS[name] = module
+            module.install()
+            log('server extension %s loaded' % name)
+        except Exception as error:
+            log('server extension %s not loaded: %s' % (name, error))
+    return len(EXTENSIONS)
+
+
 def registries(folder):
     for file_name in sorted(os.listdir(folder)):
         if not file_name.lower().endswith('.json'):
@@ -147,6 +198,7 @@ def listed_levels(folder):
 
 
 def tiers(table, start=None):
+    extensions()
     root = game_root(start or os.path.dirname(os.path.abspath(__file__)))
     folder = registry_folder(root) if root else None
     if folder is None:
@@ -172,6 +224,7 @@ def tiers(table, start=None):
 
 
 def merge(plans, classes, start=None):
+    extensions()
     try:
         keep_artillery_off_radio(classes)
     except Exception as error:
