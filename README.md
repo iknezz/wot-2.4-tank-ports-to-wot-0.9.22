@@ -23,7 +23,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 [![Download Tech Tree Fillers 2 DLC v5.5](https://img.shields.io/badge/download-Tech%20Tree%20Fillers%202%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5)
 [![Download UI Fixes DLC v5.5](https://img.shields.io/badge/download-UI%20Fixes%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5)
 [![Download All Paints & Camos DLC v5.5](https://img.shields.io/badge/download-All%20Paints%20%26%20Camos%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.5)
-[![Download Friends and Platoons DLC v5.5](https://img.shields.io/badge/download-Friends%20and%20Platoons%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5)
+[![Download Friends and Platoons DLC v6](https://img.shields.io/badge/download-Friends%20and%20Platoons%20DLC%20v6-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-6.0)
 [![Download Engine Updates DLC v5.5](https://img.shields.io/badge/download-Engine%20Updates%20DLC%20v5.5-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5)
 
 <br>
@@ -40,7 +40,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 <sub>The paints, camouflages and preset styles the WoT 2.4 and Lesta clients show their players and 0.9.22 can draw, on the Exterior screen of every tank: 157 paints for 20 gold a part, 555 camouflages for 50, 320 styles for 750. Reworked on 15 December: no more black boxes. No tank pack needed.</sub>
 
-### 🤝 [Friends and Platoons DLC v5.5: real platoons with the players on your LAN server, or with bot mates](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5)
+### 🤝 [Friends and Platoons DLC v6: real platoons with the players on your LAN server, or with bot mates](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-6.0)
 
 <sub>The contacts list shows everybody online on the LAN server, Create Platoon opens the game's own platoon window, everybody presses Ready and the commander starts the battle. Free seats can be filled with bots picked for your tank. New on 15 December: hold Ctrl in a battle and click the platoon button beside an ally to invite, platoon chat in the platoon window and the battle chat, and mates who stay in their battle when you leave early. Tried with one player and bot mates so far.</sub>
 
@@ -412,7 +412,7 @@ Six tank packs, the UI Fixes, three add-on packs and all of them in one:
 | 🇺🇸 🇨🇳 🇨🇿 🇩🇪 | **Tech Tree Fillers 2 DLC v5.5** | Five research lines, the T6 Medium and 76 premium tanks, the US and Chinese trees as full as in 2.4, 96 tanks, see [Tech Tree Fillers 2](#-tech-tree-fillers-2). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tech-Tree-Fillers-2-5.5) |
 | 🎨 | **UI Fixes DLC v5.5** | The full WoT 0.9.22 UI Fixes, the Wargaming login video and start logos included, as a pack of their own, see [Wargaming look](#-wargaming-look-wot-0922-ui-fixes). | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5) |
 | 🖌️ | **All Paints & Camos DLC v5.5** | 157 paints, 555 camouflages and 320 preset styles of WoT 2.4 and the Lesta client for the Exterior screen of every tank. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.5) |
-| 🤝 | **Friends and Platoons DLC v5.5** | A friends list of the players on the LAN server and real platoons, with bot mates for the free seats. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5) |
+| 🤝 | **Friends and Platoons DLC v6** | A friends list of the players on the LAN server and real platoons, with bot mates for the free seats. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-6.0) |
 | ⚙️ | **Engine Updates DLC v5.5** | A first round of performance work on the offline mod's bot battles, and a garage slot for every tank won for good. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5) |
 | 🏆 | **Ultimate All in One Pack DLC v5.5** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII and 20 tanks from WoT HEAT, which are only in this pack: 599 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.5) |
 
@@ -481,7 +481,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 👑 Tier XI Pack DLC v5.5 | [**WOT Tier XI Ports DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Tier-XI-5.5) (RAR, 1.8 GB) | `_tier_xi_ports` | `install_tier_xi_ports.ps1` (after New Nations and both Tech Tree Fillers) |
 | 🎨 UI Fixes DLC v5.5 | [**WoT 0.9.22 UI Fixes DLC v5.5 for 1.1.4**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/UI-Fixes-5.5) (RAR, 297 MB) | `_wot_ui_fixes` | `install_wot_ui_fixes.ps1` (any time) |
 | 🖌️ All Paints & Camos DLC v5.5 | [**WOT All Paints and Camos DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-5.5) (RAR, 125 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
-| 🤝 Friends and Platoons DLC v5.5 | [**WOT Friends and Platoons DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-5.5) (RAR, 123 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
+| 🤝 Friends and Platoons DLC v6 | [**WOT Friends and Platoons DLC v6 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-6.0) (RAR, 134 KB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
 | ⚙️ Engine Updates DLC v5.5 | [**WOT Engine Updates DLC v5.5 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-5.5) (RAR, 90 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
 | 🏆 Ultimate All in One DLC v5.5 | **Ultimate All in One Pack DLC v5.5** (download link coming soon; RAR, 16.1 GB; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-5.5)) | `_AllinOne_Tank_ports` | `install_allinone_tank_ports.ps1` (instead of all the others) |
 
