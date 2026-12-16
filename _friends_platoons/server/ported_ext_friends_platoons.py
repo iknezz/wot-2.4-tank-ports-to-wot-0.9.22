@@ -29,7 +29,9 @@ VEHICLE_LIMIT = 96
 CHAT_LIMIT = 512
 CHAT_HISTORY = 20
 CHAT_SECONDS = 0.5
+GLOBAL_HISTORY = 50
 ARTILLERY = 'SPG'
+ROOM_SETTERS = ('set_team_size', 'set_team_class', 'set_bot_tier_mode', 'set_bot_skill_mode')
 BOT_CLASSES = ('heavyTank', 'mediumTank', 'lightTank', 'AT-SPG')
 SERVICE = None
 WAITER = []
@@ -102,6 +104,7 @@ class Link(object):
         self.platoon = None
         self.invites = set()
         self.last_chat = 0.0
+        self.last_global = 0.0
         self.send_lock = threading.Lock()
 
     def send(self, message):
@@ -157,6 +160,8 @@ class Service(object):
         self.saved_classes = None
         self.groups = []
         self.groups_round = None
+        self.global_chat = []
+        self.next_global = 1
         self.thread = None
         self.boot = threading.Lock()
         self.random = random.Random()
@@ -622,6 +627,31 @@ class Service(object):
         link.send({'type': 'chat_history', 'platoon': platoon.id if platoon is not None else 0,
                    'messages': list(platoon.chat) if platoon is not None else []})
 
+    def on_global_chat(self, link, message):
+        seq = message.get('seq') if isinstance(message.get('seq'), int) else 0
+        text = self.chat_text(message.get('text'))
+        now = time.time()
+        code = None
+        if not text:
+            code = 'empty'
+        elif now - link.last_global < CHAT_SECONDS:
+            code = 'too_fast'
+        if code is not None:
+            link.send({'type': 'global_chat_ack', 'seq': seq, 'ok': False, 'code': code})
+            return
+        link.last_global = now
+        row = {'n': self.next_global, 'sender': link.id, 'name': link.name, 'text': text, 'at': now}
+        self.next_global += 1
+        self.global_chat.append(row)
+        del self.global_chat[:-GLOBAL_HISTORY]
+        link.send({'type': 'global_chat_ack', 'seq': seq, 'ok': True})
+        wire = dict(row, type='global_chat')
+        for other in list(self.links.values()):
+            other.send(wire)
+
+    def on_global_chat_history(self, link, message):
+        link.send({'type': 'global_chat_history', 'messages': list(self.global_chat)})
+
     def on_vehicle(self, link, message):
         vehicle = clean_text(message.get('vehicle'), VEHICLE_LIMIT)
         if vehicle == link.vehicle:
@@ -630,7 +660,7 @@ class Service(object):
         self.presence_dirty = True
         platoon = self.platoons.get(link.platoon)
         if platoon is not None:
-            if platoon.state == 'idle' and link.id != platoon.commander:
+            if platoon.state == 'idle':
                 platoon.ready.discard(link.id)
             self.publish(platoon)
 
@@ -730,6 +760,16 @@ class Service(object):
             if self.room_player(link) is player:
                 return link
         return None
+
+    def room_editor(self, state, player_id):
+        if player_id is None or player_id == state.host_player_id or state.phase != 'waiting':
+            return False
+        player = state.players.get(player_id)
+        if player is None or not player.connected:
+            return False
+        link = self.player_link(player)
+        platoon = self.platoons.get(link.platoon) if link is not None else None
+        return platoon is not None and platoon.commander == link.id and platoon.state == 'idle'
 
     def on_battle_invite(self, link, message):
         state = self.state
@@ -878,8 +918,9 @@ class Service(object):
             return self.error(link, 'queue', 'busy')
         if self.tier_of(link.vehicle) <= 0:
             return self.error(link, 'queue', 'vehicle')
-        waiting = [self.links[link_id].name for link_id in platoon.humans()
-                   if link_id != link.id and link_id not in platoon.ready and link_id in self.links]
+        present = [link_id for link_id in platoon.humans() if link_id in self.links]
+        waiting = [self.links[link_id].name for link_id in present
+                   if link_id not in platoon.ready and (link_id != link.id or len(present) > 1)]
         if waiting:
             link.send({'type': 'notice', 'code': 'not_ready', 'names': waiting})
             return self.error(link, 'queue', 'not_ready')
@@ -1039,6 +1080,18 @@ class Service(object):
             players.append(player)
         return players
 
+    def old_room_tank(self, link, player):
+        return bool(link.vehicle) and getattr(player, 'vehicle', link.vehicle) != link.vehicle
+
+    def old_room_tanks(self, platoon):
+        names = []
+        for link_id in platoon.humans():
+            link = self.links.get(link_id)
+            player = self.room_player(link) if link is not None else None
+            if player is not None and self.old_room_tank(link, player):
+                names.append(link.name)
+        return names
+
     def restore(self):
         state = self.state
         if self.saved_lineup is not None:
@@ -1094,12 +1147,19 @@ class Service(object):
         for platoon in queued:
             for link_id in platoon.humans():
                 link = self.links.get(link_id)
-                if link is None or self.room_player(link) is not None:
+                if link is None:
                     continue
+                player = self.room_player(link)
+                if player is not None and not self.old_room_tank(link, player):
+                    continue
+                if player is not None and 'tank:%d' % link_id not in platoon.noticed:
+                    platoon.noticed.add('tank:%d' % link_id)
+                    log('platoon %d start held: %s has %s in the LAN room and %s in the garage' % (
+                        platoon.id, link.name, player.vehicle, link.vehicle))
                 if now - platoon.join_sent.get(link_id, 0.0) >= JOIN_REPEAT_SECONDS:
                     platoon.join_sent[link_id] = now
                     link.send({'type': 'join_room', 'platoon': platoon.id})
-            if self.complete(platoon) is None:
+            if self.complete(platoon) is None or self.old_room_tanks(platoon):
                 if now - platoon.queued_at > QUEUE_SECONDS:
                     self.dequeue(platoon, 'join_timeout')
                     self.publish(platoon)
@@ -1327,6 +1387,34 @@ def patch(module):
     battle.request_start = request_start
     battle._new_bot_roster = _new_bot_roster
     battle._finish_abandoned_battle = _finish_abandoned_battle
+    for name in ROOM_SETTERS:
+        stock = getattr(battle, name, None)
+        if stock is None:
+            log('room setting %s not found, the platoon commander cannot change it' % name)
+            continue
+
+        def make(stock, name):
+            def setter(self, player_id, *args, **kwargs):
+                with self.lock:
+                    editor = False
+                    try:
+                        editor = service.room_editor(self, player_id)
+                    except Exception as error:
+                        log('room editor check failed: %r' % (error,))
+                    if not editor:
+                        return stock(self, player_id, *args, **kwargs)
+                    host = self.host_player_id
+                    self.host_player_id = player_id
+                    try:
+                        result = stock(self, player_id, *args, **kwargs)
+                    finally:
+                        self.host_player_id = host
+                    log('room setting %s%r by the platoon commander: %r' % (name, args, result))
+                    return result
+
+            return setter
+
+        setattr(battle, name, make(stock, name))
     log('service ready: friends list and platoons on the LAN port (tier spread %d)' % TIER_SPREAD)
     return True
 

@@ -218,6 +218,10 @@ class Base(unittest.TestCase):
     def platoon_of(self, peer, check=None):
         return peer.expect('platoon', check)['platoon']
 
+    def commander_ready(self, peer):
+        peer.send({'type': 'ready', 'ready': True})
+        return self.platoon_of(peer, lambda m: m['platoon']['members'][0]['ready'])
+
 
 class LoaderTests(Base):
 
@@ -290,10 +294,15 @@ class PlatoonTests(Base):
         self.assertEqual(MEDIUM, ENV['classes'][bot['vehicle']])
         self.assertLessEqual(abs(bot['tier'] - 6), 1)
         anna.send({'type': 'queue', 'start': True})
-        self.assertEqual(['Boris'], anna.expect('notice', lambda m: m['code'] == 'not_ready')['names'])
+        self.assertEqual(['Anna', 'Boris'],
+                         sorted(anna.expect('notice', lambda m: m['code'] == 'not_ready')['names']))
         self.assertEqual('not_ready', anna.expect('error')['code'])
         boris.send({'type': 'ready', 'ready': True})
         self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+        anna.send({'type': 'queue', 'start': True})
+        self.assertEqual(['Anna'], anna.expect('notice', lambda m: m['code'] == 'not_ready')['names'])
+        self.assertEqual('not_ready', anna.expect('error')['code'])
+        self.commander_ready(anna)
         anna.send({'type': 'queue', 'start': True})
         self.assertEqual('queue', self.platoon_of(anna, lambda m: m['platoon']['state'] == 'queue')['state'])
         anna.expect('join_room')
@@ -328,6 +337,31 @@ class PlatoonTests(Base):
             time.sleep(0.05)
         self.assertEqual([], room.state.bot_lineup)
         self.assertEqual('random', room.state.bot_tier_mode)
+
+    def test_a_tank_changed_in_the_garage_reaches_the_room_before_the_start(self):
+        room = self.open()
+        room.worker()
+        anna, boris, platoon = self.pair(room)
+        game_a = room.player(anna)
+        game_b = room.player(boris)
+        boris.send({'type': 'ready', 'ready': True})
+        self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+        other = sorted(name for name, value in ENV['classes'].items()
+                       if value == MEDIUM and ENV['tiers'].get(name) == 6 and name != anna.vehicle)[0]
+        anna.send({'type': 'vehicle', 'vehicle': other})
+        self.commander_ready(anna)
+        anna.send({'type': 'queue', 'start': True})
+        self.platoon_of(anna, lambda m: m['platoon']['state'] == 'queue')
+        anna.expect('join_room')
+        self.assertTrue(boris.absent('join_room', 0.6))
+        self.assertTrue(game_a.absent('battle_start', 1.5))
+        anna.expect('join_room', seconds=6.0)
+        game_a.send({'type': 'select_vehicle', 'vehicle': other, 'max_health': 900,
+                     'vehicle_compact_descr': 'dGVzdA==', 'effective_params': ENV['params'](), 'marks_on_gun': 0})
+        start = game_a.expect('battle_start', seconds=15.0)
+        game_b.expect('battle_start', seconds=15.0)
+        tanks = dict((row['name'], row['vehicle']) for row in start['players'])
+        self.assertEqual({'Anna': other, 'Boris': boris.vehicle}, tanks)
 
     def test_single_player_gets_two_bot_mates(self):
         room = self.open()
@@ -380,6 +414,7 @@ class PlatoonTests(Base):
         anna, boris, platoon = self.pair(room, 6, 9)
         boris.send({'type': 'ready', 'ready': True})
         self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+        self.commander_ready(anna)
         anna.send({'type': 'queue', 'start': True})
         self.assertEqual('tier_spread', anna.expect('error')['code'])
 
@@ -430,6 +465,7 @@ class PlatoonTests(Base):
         anna.send({'type': 'fill'})
         boris.send({'type': 'ready', 'ready': True})
         self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'] and len(m['platoon']['members']) == 3)
+        self.commander_ready(anna)
         anna.send({'type': 'queue', 'start': True})
         anna.expect('join_room')
         game_a = room.player(anna, team=1)
@@ -459,6 +495,7 @@ class PlatoonTests(Base):
         self.platoon_of(clara, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)
         boris.send({'type': 'ready', 'ready': True})
         self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+        self.commander_ready(anna)
         anna.send({'type': 'queue', 'start': True})
         clara.send({'type': 'queue', 'start': True})
         anna.expect('join_room')
@@ -598,6 +635,59 @@ class LobbyTests(Base):
         self.assertFalse(room.state.team_classes['1']['random'])
         anna.send({'type': 'room_lobby', 'lobby': {'bot_tier_mode': 'nonsense'}})
         self.assertEqual([], anna.expect('room_lobby')['applied'])
+
+    def wait_for(self, check, seconds=5.0):
+        deadline = time.time() + seconds
+        while time.time() < deadline:
+            if check():
+                return True
+            time.sleep(0.05)
+        return False
+
+    def test_the_platoon_commander_changes_the_room_without_being_its_host(self):
+        room = self.open()
+        room.worker()
+        anna = room.control('Anna', vehicle_of(6))
+        boris = room.control('Boris', vehicle_of(6))
+        anna_game = room.player(anna)
+        boris_game = room.player(boris)
+        state = room.state
+        self.assertEqual(anna_game.id, state.host_player_id)
+        boris_game.send({'type': 'set_bot_tier_mode', 'mode': 'minus2_0'})
+        boris_game.expect('bot_tier_mode_denied')
+        self.assertEqual('random', state.bot_tier_mode)
+        boris.send({'type': 'create'})
+        self.platoon_of(boris, lambda m: m['platoon'] and m['platoon']['commander'] == boris.id)
+        boris_game.send({'type': 'set_bot_tier_mode', 'mode': 'minus2_0'})
+        boris_game.send({'type': 'set_bot_skill_mode', 'mode': 'brutal'})
+        boris_game.send({'type': 'set_team_size', 'team': 2, 'size': 5})
+        boris_game.send({'type': 'set_team_class', 'team': 2, 'class_tag': 'random', 'allowed': False})
+        boris_game.send({'type': 'set_team_class', 'team': 2, 'class_tag': 'heavyTank', 'allowed': False})
+        self.assertTrue(self.wait_for(lambda: (state.bot_tier_mode, state.bot_skill_mode, state.team_sizes[2])
+                                      == ('minus2_0', 'brutal', 5)),
+                        (state.bot_tier_mode, state.bot_skill_mode, state.team_sizes))
+        self.assertTrue(self.wait_for(lambda: not state.team_classes['2']['random']
+                                      and 'heavyTank' not in state.team_classes['2']['order']),
+                        state.team_classes['2'])
+        self.assertEqual(anna_game.id, state.host_player_id)
+        boris.send({'type': 'invite', 'targets': [anna.id]})
+        anna.send({'type': 'accept', 'platoon': anna.expect('invite')['platoon']})
+        self.platoon_of(boris, lambda m: len(m['platoon']['members']) == 2)
+        anna.send({'type': 'ready', 'ready': True})
+        self.platoon_of(boris, lambda m: m['platoon']['members'][1]['ready'])
+        boris.send({'type': 'ready', 'ready': True})
+        self.platoon_of(boris, lambda m: m['platoon']['members'][0]['ready'])
+        boris.send({'type': 'vehicle', 'vehicle': vehicle_of(6, 'heavyTank')})
+        self.platoon_of(boris, lambda m: not m['platoon']['members'][0]['ready'])
+        boris.send({'type': 'leave'})
+        self.platoon_of(anna, lambda m: m['platoon'] and m['platoon']['commander'] == anna.id)
+        boris.send({'type': 'create'})
+        self.platoon_of(boris, lambda m: m['platoon'] and m['platoon']['commander'] == boris.id)
+        boris.send({'type': 'queue', 'start': True})
+        self.platoon_of(boris, lambda m: m['platoon']['state'] == 'queue')
+        boris_game.send({'type': 'set_bot_tier_mode', 'mode': 'same'})
+        boris_game.expect('bot_tier_mode_denied')
+        self.assertEqual('minus2_0', state.bot_tier_mode)
 
 
 class BotOrderTests(Base):
@@ -849,6 +939,7 @@ class EarlyLeaveTests(Base):
             self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 2)
             boris.send({'type': 'ready', 'ready': True})
             self.platoon_of(anna, lambda m: m['platoon']['members'][1]['ready'])
+            self.commander_ready(anna)
             controls.append(boris)
         anna.send({'type': 'fill'})
         self.platoon_of(anna, lambda m: m['platoon'] and len(m['platoon']['members']) == 3)

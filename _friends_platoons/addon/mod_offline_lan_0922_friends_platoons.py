@@ -16,6 +16,7 @@ RETRY_SECONDS = 5.0
 UNSUPPORTED_RETRY_SECONDS = 60.0
 PING_SECONDS = 20.0
 CREATE_SECONDS = 6.0
+RESULTS_DELAY = 3.0
 FRIEND_BASE = 7100000
 BOT_BASE = 7900000
 UNIT_BASE = 7300000
@@ -41,6 +42,16 @@ CHAT_FAILED = 1
 LOBBY_FILE = 'friends_platoons_lobby.json'
 LOBBY_HOLD_SECONDS = 4.0
 LOBBY_KEYS = ('bot_tier_mode', 'team_classes')
+ROOM_TANK_RETRY_SECONDS = 2.0
+GLOBAL_TITLE = 'LAN chat'
+GLOBAL_CHAT_TYPE = 3
+GLOBAL_CHANNEL_ID = -1001
+GLOBAL_FLAG = 'lan_global_chat'
+GLOBAL_HISTORY = 50
+GLOBAL_ASK_SECONDS = 5.0
+GLOBAL_ACK_SECONDS = 5.0
+GLOBAL_COOLDOWN = 0.5
+GLOBAL_REASONS = {'too_fast': 'too fast, wait a moment', 'empty': 'the message is empty'}
 TEXTS = {
     'no_service': 'Platoons need the Friends and Platoons part on the LAN server. On the PC that hosts the server, '
                   'run install_friends_platoons.ps1 again (it has to be run after every launcher update).',
@@ -49,6 +60,7 @@ TEXTS = {
     'declined': '%(name)s declined the platoon invitation.',
     'kicked': '%(name)s removed you from the platoon.',
     'not_ready': 'Not everyone is ready: %(names)s.',
+    'press_ready': 'Press Ready in the platoon window first, then Battle!',
     'tier_spread': 'Platoon tanks must be within %(spread)s tier(s) of the commander: %(names)s.',
     'queue_stopped': 'The platoon left the battle queue.',
     'member_left': 'A platoon member left, the battle start was cancelled.',
@@ -89,6 +101,12 @@ TEXTS = {
     'mates_back': 'Your platoon mates are back from the battle.',
     'classes_random': 'The vehicle classes ticked in your last LAN room cannot be filled for this tank, '
                       'so this platoon battle picks the bot classes at random.',
+    'customize': 'Customize',
+    'room_closed': 'Platoon battles keep these room settings. Press Battle! in the garage to start one.',
+    'customize_busy': 'The platoon is entering a battle. The LAN room can be customized again when it is back.',
+    'global_refused': 'LAN chat: the message was not sent (%(reason)s).',
+    'global_offline': 'LAN chat: the LAN server is not reachable, the message was not sent.',
+    'global_lost': 'LAN chat: the LAN server did not confirm the message.',
 }
 QUIET_ERRORS = ('not_ready', 'tier_spread')
 _state = {
@@ -98,7 +116,10 @@ _state = {
     'told': {}, 'invites': {}, 'last_ping': 0.0, 'tier_spread': 1, 'runtime': None, 'battle_invites': {},
     'header': None, 'fight_disabled': False, 'chat_for': None, 'chat_log': [], 'chat_ready': False,
     'chat_asked': 0.0, 'chat_open': None, 'chat_seq': 0, 'chat_pending': {},
-    'lobby_gen': None, 'lobby_hold': 0.0, 'lobby_saved': None,
+    'lobby_gen': None, 'lobby_hold': 0.0, 'lobby_saved': None, 'room_tank': None, 'room_tank_retry': 0.0,
+    'squad_views': [], 'global_for': None, 'global_log': [], 'global_ready': False, 'global_asked': 0.0,
+    'global_seq': 0, 'global_pending': {}, 'global_entity': None, 'global_primed': False, 'global_shown': 0,
+    'global_sent': 0.0, 'global_classes': None,
 }
 
 
@@ -402,6 +423,14 @@ def all_ready(platoon):
     return True
 
 
+def commander_ready(platoon):
+    commander = platoon.get('commander')
+    players = [row for row in platoon.get('members') or () if row.get('kind') == 'player']
+    if len(players) < 2:
+        return True
+    return any(row.get('id') == commander and row.get('ready') for row in players)
+
+
 def mates_in_battle(platoon=None):
     if platoon is None:
         platoon = _state['platoon']
@@ -435,7 +464,7 @@ def fight_blocked():
         return True
     if not is_commander():
         return True
-    return platoon.get('state') == 'idle' and not all_ready(platoon)
+    return platoon.get('state') == 'idle' and not (all_ready(platoon) and commander_ready(platoon))
 
 
 def lobby_header():
@@ -545,7 +574,7 @@ def unit_model(platoon):
             vehicle = (compact, slot + 1) if compact else None
         arena = bool(row.get('in_battle')) and not (row.get('kind') == 'player' and row.get('id') == _state['link_id'])
         model.append({'dbid': dbid, 'name': row.get('name') or '', 'slot': slot, 'commander': index == 0,
-                      'vehicle': vehicle, 'ready': bool(row.get('ready')) and index != 0, 'arena': arena})
+                      'vehicle': vehicle, 'ready': bool(row.get('ready')), 'arena': arena})
     return model
 
 
@@ -692,6 +721,25 @@ def send_vehicle(force=False):
     return False
 
 
+def sync_room_tank(now):
+    found = session()
+    client = getattr(found, 'client', None)
+    if client is None or getattr(found, 'state', None) != 'waiting' or getattr(found, '_start_requested', False):
+        return False
+    own = current_vehicle()
+    if own is None:
+        return False
+    key = (getattr(found, '_client_generation', None), id(client), own['name'])
+    if _state['room_tank'] == key or now < _state['room_tank_retry']:
+        return False
+    if found._publish_selected_vehicle():
+        _state['room_tank'] = key
+        _state['room_tank_retry'] = 0.0
+        return True
+    _state['room_tank_retry'] = now + ROOM_TANK_RETRY_SECONDS
+    return False
+
+
 def lobby_path():
     import os
     from gui.mods.offline_lan_0922 import config
@@ -807,6 +855,9 @@ def start_battle():
     if platoon_fighting():
         notify_waiting()
         return False
+    if platoon.get('state') == 'idle' and not commander_ready(platoon):
+        tell_once('press_ready', 3.0)
+        return False
     return queue_start()
 
 
@@ -825,8 +876,9 @@ def unit_command(manager, request, command, number, flag, text):
                 send({'type': 'ready', 'ready': True})
         return True
     if command == CMD.SET_UNIT_MEMBER_READY:
-        if not is_commander():
-            send({'type': 'ready', 'ready': bool(number)})
+        if bool(number):
+            send_vehicle(True)
+        send({'type': 'ready', 'ready': bool(number)})
         return True
     if command == CMD.KICK_UNIT_PLAYER:
         key = member_key(int(number))
@@ -1111,8 +1163,6 @@ def hook_squad_view():
                 if in_platoon() and online():
                     if platoon_fighting():
                         notify_waiting()
-                    elif is_commander():
-                        start_battle()
                     else:
                         toggle_ready()
                     return None
@@ -1121,6 +1171,297 @@ def hook_squad_view():
             return previous_ready(self)
 
         SquadView.toggleReadyStateRequest = _mark(toggleReadyStateRequest)
+    previous_leave = raw(SquadView, 'leaveSquad')
+    if not _hooked(previous_leave):
+        def leaveSquad(self, *args):
+            if args and args[0] == 'customize':
+                try:
+                    open_customize()
+                except Exception as error:
+                    log('customize button failed: %r' % (error,))
+                return None
+            return previous_leave(self)
+
+        SquadView.leaveSquad = _mark(leaveSquad)
+    previous_state = raw(SquadView, '_setActionButtonState')
+    if not _hooked(previous_state):
+        def _setActionButtonState(self, *args, **kwargs):
+            result = previous_state(self, *args, **kwargs)
+            try:
+                show_customize(self)
+            except Exception as error:
+                log('customize button not refreshed: %r' % (error,))
+            return result
+
+        SquadView._setActionButtonState = _mark(_setActionButtonState)
+
+
+def customize_wanted():
+    platoon = _state['platoon']
+    return platoon is not None and online() and is_commander()
+
+
+def show_customize(view):
+    flash = getattr(view, 'flashObject', None)
+    if flash is None:
+        return False
+    wanted = customize_wanted()
+    views = _state['squad_views']
+    del views[:]
+    views.append(weakref.ref(view))
+    flash.as_setCustomize(wanted, TEXTS['customize'])
+    return wanted
+
+
+def refresh_customize():
+    for ref in list(_state['squad_views']):
+        view = ref()
+        if view is None or getattr(view, 'flashObject', None) is None:
+            continue
+        try:
+            show_customize(view)
+        except Exception as error:
+            log('customize button not refreshed: %r' % (error,))
+
+
+def room_editor():
+    platoon = _state['platoon']
+    return (platoon is not None and online() and is_commander() and platoon.get('state') == 'idle'
+            and not platoon_fighting())
+
+
+def open_customize():
+    if not customize_wanted():
+        return False
+    if platoon_fighting():
+        notify_waiting()
+        return False
+    if (_state['platoon'] or {}).get('state') != 'idle':
+        tell_once('customize_busy', 3.0)
+        return False
+    found = session()
+    if found is None:
+        return False
+    send_vehicle(True)
+    room = getattr(found, '_queue', None)
+    if room is not None and getattr(room, '_message', None):
+        room._message = ''
+    log('LAN room opened to customize the platoon battle (room host: %s)' % (
+        'this player' if found.client is not None and found._is_local_host() else 'another player'))
+    return bool(found.join(None, None))
+
+
+def as_room_editor(owner, call):
+    client = getattr(owner, 'client', None)
+    own = getattr(client, 'player_id', None)
+    if own is None or owner._is_local_host() or not room_editor():
+        return call()
+    saved = owner._host_player_id
+    owner._host_player_id = own
+    try:
+        return call()
+    finally:
+        owner._host_player_id = saved
+
+
+def lobby_entity():
+    from gui.prb_control.dispatcher import g_prbLoader
+    dispatcher = g_prbLoader.getDispatcher()
+    return dispatcher.getEntity() if dispatcher is not None else None
+
+
+def platoon_lobby():
+    if _state['platoon'] is None:
+        return False
+    entity = lobby_entity()
+    return entity is not None and not callable(getattr(entity, 'queue', None))
+
+
+def platoon_room_hidden(room):
+    platoon = _state['platoon']
+    if platoon is None or not online():
+        return ()
+    try:
+        if room._training_status()[0]:
+            return ()
+    except Exception:
+        pass
+    if platoon.get('state') == 'queue':
+        return ('close',)
+    return ('start', 'close')
+
+
+def with_notice(text, call):
+    found = session()
+    notifier = None if found is None else found.__dict__.get('_status_notifier')
+    if notifier is None:
+        return call()
+
+    def told(unused_text):
+        if text:
+            notifier(text)
+
+    found._status_notifier = told
+    try:
+        return call()
+    finally:
+        found._status_notifier = notifier
+
+
+def hidden_model(room, data):
+    hidden = platoon_room_hidden(room)
+    controls = data.get('controls') if isinstance(data, dict) else None
+    if not hidden or not isinstance(controls, dict):
+        return data
+    for key in hidden:
+        row = controls.get(key)
+        if isinstance(row, dict):
+            row['visible'] = False
+            row['enabled'] = False
+    return data
+
+
+def hook_room_buttons():
+    from gui.mods.offline_lan_0922 import waiting_room_ui, waiting_room_flash
+    previous_model = waiting_room_flash.model
+    if not _hooked(previous_model):
+        def model(room):
+            data = previous_model(room)
+            try:
+                return hidden_model(room, data)
+            except Exception as error:
+                log('LAN room buttons left as they were: %r' % (error,))
+                return data
+
+        waiting_room_flash.model = _mark(model)
+    room = waiting_room_ui.WaitingRoomUI
+    previous_activate = raw(room, 'activate')
+    if not _hooked(previous_activate):
+        def activate(self, role):
+            decision = None
+            try:
+                hidden = platoon_room_hidden(self)
+                if role == 'start' and 'start' in hidden:
+                    decision = 'refuse'
+                elif role == 'close' and 'start' in hidden:
+                    decision = 'notice'
+            except Exception as error:
+                log('LAN room button check fell back: %r' % (error,))
+            if decision == 'refuse':
+                log('LAN room start refused in a platoon: Battle! in the garage starts platoon battles')
+                return False
+            if decision == 'notice':
+                return with_notice(TEXTS['room_closed'], lambda: previous_activate(self, role))
+            return previous_activate(self, role)
+
+        room.activate = _mark(activate)
+    previous_contents = raw(room, '_refresh_contents') if hasattr(room, '_refresh_contents') else None
+    if previous_contents is not None and not _hooked(previous_contents):
+        def _refresh_contents(self, *args, **kwargs):
+            result = previous_contents(self, *args, **kwargs)
+            try:
+                if 'start' in platoon_room_hidden(self):
+                    for parts in (getattr(self, '_controls', None) or {}, getattr(self, '_labels', None) or {}):
+                        component = parts.get('start')
+                        if component is not None:
+                            self._set(component, 'visible', False)
+            except Exception as error:
+                log('LAN room start button left as it was: %r' % (error,))
+            return result
+
+        room._refresh_contents = _mark(_refresh_contents)
+    return True
+
+
+def hook_room():
+    found = session()
+    if found is None:
+        return False
+    owner = type(found)
+    previous_start = raw(owner, 'request_start') if hasattr(owner, 'request_start') else None
+    if previous_start is not None and not _hooked(previous_start):
+        def request_start(self, map_name, endpoint=None):
+            try:
+                if room_editor() and not getattr(self, '_training_mode', False):
+                    if getattr(self, '_start_requested', False) or self.client is None:
+                        return False
+                    self._remember_map(map_name)
+                    self._close_picker_after_event()
+                    log('LAN room start taken as the platoon start, map %s' % (map_name,))
+                    later(0.0, start_battle)
+                    return True
+            except Exception as error:
+                log('LAN room start fell back: %r' % (error,))
+            return previous_start(self, map_name, endpoint)
+
+        owner.request_start = _mark(request_start)
+    for name in ('set_team_class', 'set_team_size', 'set_bot_tier_mode', 'set_bot_skill_mode', '_open_map_window'):
+        if not hasattr(owner, name):
+            continue
+        previous = raw(owner, name)
+        if _hooked(previous):
+            continue
+
+        def make(previous):
+            def editor_call(self, *args, **kwargs):
+                return as_room_editor(self, lambda: previous(self, *args, **kwargs))
+
+            return editor_call
+
+        setattr(owner, name, _mark(make(previous)))
+    previous_background = raw(owner, '_ensure_queue_background') if hasattr(owner, '_ensure_queue_background') else None
+    if previous_background is not None and not _hooked(previous_background):
+        def _ensure_queue_background(self):
+            try:
+                if not getattr(self, '_training_mode', False) and platoon_lobby():
+                    if not _state['told'].get('room_over_garage'):
+                        _state['told']['room_over_garage'] = time.time()
+                        log('LAN room opens over the garage in a platoon (no random queue behind it)')
+                    return True
+            except Exception as error:
+                log('LAN room background check fell back: %r' % (error,))
+            return previous_background(self)
+
+        owner._ensure_queue_background = _mark(_ensure_queue_background)
+    hook_room_buttons()
+    from gui.mods.offline_lan_0922 import waiting_room_ui
+    room = waiting_room_ui.WaitingRoomUI
+    previous_init = raw(room, '__init__')
+    if not _hooked(previous_init):
+        def __init__(self, *args, **kwargs):
+            previous_init(self, *args, **kwargs)
+            stock_host = self._host
+
+            def host():
+                if stock_host():
+                    return True
+                try:
+                    return room_editor()
+                except Exception:
+                    return False
+
+            self._host = host
+
+        room.__init__ = _mark(__init__)
+    return True
+
+
+def hook_spg():
+    from gui.prb_control.entities.random.squad.entity import RandomSquadEntity
+    previous = raw(RandomSquadEntity, 'getMaxSPGCount')
+    if _hooked(previous):
+        return True
+
+    def getMaxSPGCount(self):
+        try:
+            if session() is not None:
+                return max(int(previous(self) or 0), PLATOON_SIZE)
+        except Exception as error:
+            log('platoon artillery limit fell back: %r' % (error,))
+        return previous(self)
+
+    RandomSquadEntity.getMaxSPGCount = _mark(getMaxSPGCount)
+    return True
 
 
 def platoon_mark(runtime, state, kind):
@@ -1715,6 +2056,22 @@ def hook_session():
         return previous(self, user_requested)
 
     owner._rejoin_room = _mark(_rejoin_room)
+    previous_leave = raw(owner, '_on_local_battle_leave') if hasattr(owner, '_on_local_battle_leave') else None
+    if previous_leave is not None and not _hooked(previous_leave):
+        def _on_local_battle_leave(self):
+            result = previous_leave(self)
+            try:
+                if result and _state['platoon'] is not None:
+                    _state['left_early'] = getattr(self, '_departed_round_id', None) or True
+                    log('left platoon round %r before its end: its results are fetched when it is over'
+                        % (_state['left_early'],))
+                    if not platoon_fighting():
+                        later(RESULTS_DELAY, fetch_results)
+            except Exception as error:
+                log('early leave not noted: %r' % (error,))
+            return result
+
+        owner._on_local_battle_leave = _mark(_on_local_battle_leave)
     return True
 
 
@@ -1739,8 +2096,32 @@ def leave_room():
     _state['joined_room'] = False
     if getattr(found, 'client', None) is not None and getattr(found, 'state', None) in (
             'waiting', 'connecting', 'retrying') and not getattr(found, '_picker_open', False):
-        return bool(found.leave_room())
+        return bool(with_notice(None, found.leave_room))
     return False
+
+
+def fighting_in(platoon):
+    if not platoon:
+        return False
+    if platoon.get('state') == 'battle':
+        return True
+    return any(row.get('in_battle') for row in platoon.get('members') or ()
+               if not (row.get('kind') == 'player' and row.get('id') == _state['link_id']))
+
+
+def fetch_results():
+    left = _state.get('left_early')
+    _state['left_early'] = None
+    found = session()
+    if left is None or found is None or in_battle():
+        return False
+    state = getattr(found, 'state', None)
+    if state == 'waiting' and not getattr(found, '_picker_dismissed', True):
+        return False
+    if state not in ('awaiting_round_end', 'waiting', 'ready_to_join'):
+        return False
+    log('the platoon round left early (%r) is over: LAN room rejoined quietly for its results' % (left,))
+    return bool(found._rejoin_room(user_requested=False))
 
 
 def accept_invite(platoon):
@@ -1773,7 +2154,10 @@ def on_presence(message):
 
 def on_platoon(message):
     before = _state['platoon']
+    was_fighting = fighting_in(before)
     _state['platoon'] = message.get('platoon')
+    if was_fighting and not fighting_in(_state['platoon']) and _state.get('left_early') is not None:
+        later(RESULTS_DELAY, fetch_results)
     settle_pending(_state['platoon'] is not None)
     publish_unit()
     after = _state['platoon']
@@ -1782,6 +2166,7 @@ def on_platoon(message):
     if after is None:
         leave_room()
     refresh_fight_button()
+    refresh_customize()
     if after is not None:
         later(0.3, show_team_ready)
 
@@ -1862,11 +2247,327 @@ def on_closed(message):
         apply_presence([])
 
 
+class GlobalChat(object):
+
+    def isInited(self):
+        return _state['global_entity'] is not None
+
+    def addHistory(self):
+        return None
+
+    def isBroadcastInCooldown(self):
+        return time.time() - _state['global_sent'] < GLOBAL_COOLDOWN
+
+    def broadcast(self, text, *args):
+        return global_send(text)
+
+    def send(self, decorator):
+        return None
+
+
+GLOBAL_CHAT = GlobalChat()
+
+
+def global_members():
+    rows = []
+    mine = _state['link_id']
+    for row in _state['presence'] or ():
+        name = row.get('name') or ''
+        if isinstance(name, unicode):
+            name = name.encode('utf-8')
+        dbid = my_dbid() if row.get('id') == mine else FRIEND_BASE + int(row.get('id') or 0)
+        rows.append((dbid, name))
+    return rows
+
+
+def global_classes():
+    found = _state['global_classes']
+    if found is not None:
+        return found
+    from messenger.gui.Scaleform.channels.bw_chat2.lobby_controllers import LobbyChannelController
+    from messenger.proto.bw_chat2.entities import BWMemberEntity, _BWChannelEntity
+
+    class LanChannelEntity(_BWChannelEntity):
+        lan_global_chat = True
+
+        def __init__(self):
+            super(LanChannelEntity, self).__init__(GLOBAL_CHAT_TYPE, None)
+
+        def getID(self):
+            return GLOBAL_CHANNEL_ID
+
+        def getName(self):
+            return GLOBAL_TITLE
+
+        def getFullName(self):
+            return GLOBAL_TITLE
+
+        def getMembers(self):
+            return [BWMemberEntity(dbid, name) for dbid, name in global_members()]
+
+        def hasMember(self, memberID):
+            return any(dbid == memberID for dbid, _ in global_members())
+
+    class LanChannelController(LobbyChannelController):
+
+        def _getChat(self):
+            return GLOBAL_CHAT
+
+    found = _state['global_classes'] = (LanChannelEntity, LanChannelController)
+    return found
+
+
+def hook_global_chat():
+    from messenger.gui.Scaleform.channels.bw_chat2.factories import LobbyControllersFactory
+    previous = raw(LobbyControllersFactory, 'factory')
+    if _hooked(previous):
+        return True
+
+    def factory(self, channel):
+        if getattr(channel, GLOBAL_FLAG, False):
+            return global_classes()[1](channel)
+        return previous(self, channel)
+
+    LobbyControllersFactory.factory = _mark(factory)
+    return True
+
+
+def channels_storage():
+    from messenger.storage import storage_getter
+
+    class Holder(object):
+
+        @storage_getter('channels')
+        def channels(self):
+            return None
+
+    return Holder().channels
+
+
+def lobby_controllers():
+    from messenger import MessengerEntry
+    from messenger.m_constants import MESSENGER_SCOPE
+    entry = MessengerEntry.g_instance.gui.getEntry(MESSENGER_SCOPE.LOBBY)
+    return getattr(entry, 'channelsCtrl', None)
+
+
+def global_filters():
+    try:
+        from messenger import MessengerEntry
+        return getattr(MessengerEntry.g_instance, '_MessengerEntry__msgFiltersChain', None)
+    except Exception:
+        return None
+
+
+def global_escape(dbid, text):
+    chain = global_filters()
+    if chain is not None:
+        try:
+            return chain.chainIn(dbid, text)
+        except Exception as error:
+            log('LAN chat filters skipped: %r' % (error,))
+    return text.replace(u'&', u'&amp;').replace(u'<', u'&lt;').replace(u'>', u'&gt;')
+
+
+def global_reset_flood(rows):
+    chain = global_filters()
+    if chain is None:
+        return
+    for dbid in set(chat_dbid(row) for row in rows):
+        try:
+            chain.reset(dbid)
+        except Exception:
+            return
+
+
+def global_message(row):
+    from messenger.proto.bw_chat2.wrappers import UnitMessageVO
+    dbid = chat_dbid(row)
+    text = global_escape(dbid, row['text'])
+    if not text:
+        return None
+    try:
+        user = users_storage().getUser(dbid)
+        if user is not None and user.isIgnored():
+            return None
+    except Exception:
+        pass
+    return UnitMessageVO(floatArg1=chat_stamp(row['at']), int64Arg1=dbid, strArg1=text, strArg2=row['name'])
+
+
+def global_show(entity):
+    from messenger.proto.events import g_messengerEvents
+    rows = [row for row in _state['global_log'] if not _state['global_primed'] or row['n'] > _state['global_shown']]
+    if not _state['global_primed']:
+        global_reset_flood(rows)
+    messages = [message for message in (global_message(row) for row in rows) if message is not None]
+    if not _state['global_primed']:
+        _state['global_primed'] = True
+        g_messengerEvents.channels.onHistoryReceived(messages, entity)
+    else:
+        for message in messages:
+            g_messengerEvents.channels.onMessageReceived(message, entity)
+    if rows:
+        _state['global_shown'] = rows[-1]['n']
+    return len(messages)
+
+
+def global_open():
+    storage = channels_storage()
+    controllers = lobby_controllers()
+    if storage is None or controllers is None:
+        return False
+    from messenger.proto.events import g_messengerEvents
+    entity = _state['global_entity']
+    if entity is None or storage.getChannel(entity) is None:
+        if entity is not None:
+            g_messengerEvents.channels.onChannelDestroyed(entity)
+        entity = global_classes()[0]()
+        found = storage.getChannel(entity)
+        if found is not None:
+            entity = found
+        else:
+            storage.addChannel(entity)
+        _state['global_entity'] = entity
+        _state['global_primed'] = False
+        _state['global_shown'] = 0
+        log('LAN chat channel %s added' % entity.getClientID())
+    if controllers.getController(entity.getClientID()) is None:
+        g_messengerEvents.channels.onChannelInited(entity)
+        if controllers.getController(entity.getClientID()) is None:
+            if not _state['told'].get('global_controller'):
+                _state['told']['global_controller'] = time.time()
+                log('LAN chat has no lobby controller')
+            return False
+    global_show(entity)
+    return True
+
+
+def global_close():
+    entity = _state['global_entity']
+    _state['global_entity'] = None
+    _state['global_primed'] = False
+    _state['global_shown'] = 0
+    if entity is None:
+        return False
+    from messenger.proto.events import g_messengerEvents
+    storage = channels_storage()
+    if storage is not None and storage.getChannel(entity) is not None:
+        storage.removeChannel(entity, clear=False)
+    g_messengerEvents.channels.onChannelDestroyed(entity)
+    entity.clear()
+    log('LAN chat channel removed')
+    return True
+
+
+def global_send(text):
+    text = chat_text(text)
+    if not text.strip():
+        return False
+    if not online() or not _state['global_ready']:
+        tell_once('global_offline', 3.0)
+        return False
+    _state['global_seq'] += 1
+    seq = _state['global_seq']
+    if not send({'type': 'global_chat', 'seq': seq, 'text': text}):
+        tell_once('global_offline', 3.0)
+        return False
+    _state['global_sent'] = time.time()
+    _state['global_pending'][seq] = _state['global_sent']
+    return True
+
+
+def expire_global(now, everything=False):
+    pending = _state['global_pending']
+    for seq, stamp in list(pending.items()):
+        if everything or now - stamp > GLOBAL_ACK_SECONDS:
+            del pending[seq]
+            tell_once('global_lost', 3.0)
+
+
+def global_wanted():
+    if not online():
+        return None
+    return _state['link_id'] or None
+
+
+def sync_global_chat(now=None):
+    now = time.time() if now is None else now
+    wanted = global_wanted()
+    if wanted != _state['global_for']:
+        _state['global_for'] = wanted
+        _state['global_log'] = []
+        _state['global_ready'] = False
+        _state['global_asked'] = 0.0
+        _state['global_primed'] = False
+        _state['global_shown'] = 0
+        if _state['global_pending']:
+            expire_global(now, True)
+    if wanted is not None and not _state['global_ready'] and now - _state['global_asked'] > GLOBAL_ASK_SECONDS:
+        if send({'type': 'global_chat_history'}):
+            _state['global_asked'] = now
+    expire_global(now)
+    if in_battle():
+        return False
+    if wanted is None or not _state['global_ready']:
+        if _state['global_entity'] is not None:
+            global_close()
+        return False
+    return global_open()
+
+
+def tick_global_chat():
+    try:
+        hook_global_chat()
+        sync_global_chat()
+    except Exception as error:
+        if not _state['told'].get('global_sync'):
+            _state['told']['global_sync'] = time.time()
+            log('LAN chat not synced: %r' % (error,))
+
+
+def global_rows(rows):
+    return [chat_row(row) for row in rows or () if isinstance(row, dict) and row.get('n') is not None]
+
+
+def on_global_chat(message):
+    if _state['global_for'] is None or not _state['global_ready']:
+        return
+    row = chat_row(message)
+    if row['n'] is None or any(old['n'] == row['n'] for old in _state['global_log']):
+        return
+    _state['global_log'].append(row)
+    del _state['global_log'][:-GLOBAL_HISTORY]
+    entity = _state['global_entity']
+    if entity is not None and not in_battle():
+        global_show(entity)
+
+
+def on_global_chat_history(message):
+    if _state['global_for'] is None:
+        return
+    known = set(row['n'] for row in _state['global_log'])
+    merged = _state['global_log'] + [row for row in global_rows(message.get('messages')) if row['n'] not in known]
+    merged.sort(key=lambda row: row['n'])
+    _state['global_log'] = merged[-GLOBAL_HISTORY:]
+    _state['global_ready'] = True
+    sync_global_chat()
+
+
+def on_global_chat_ack(message):
+    stamp = _state['global_pending'].pop(message.get('seq'), None)
+    if stamp is not None and not message.get('ok'):
+        code = message.get('code') or 'refused'
+        tell('global_refused', 'Warning', reason=GLOBAL_REASONS.get(code, code))
+
+
 HANDLERS = {
     'welcome': on_welcome, 'presence': on_presence, 'platoon': on_platoon, 'invite': on_invite,
     'invited': on_invited, 'notice': on_notice, 'error': on_error, 'join_room': on_join_room,
     'leave_room': on_leave_room, 'battle_platoons': on_battle_platoons, 'ground_order': on_ground_order, '_closed': on_closed,
     'chat': on_chat, 'chat_history': on_chat_history, 'chat_ack': on_chat_ack, 'room_lobby': on_room_lobby,
+    'global_chat': on_global_chat, 'global_chat_history': on_global_chat_history,
+    'global_chat_ack': on_global_chat_ack,
 }
 
 
@@ -1890,7 +2591,7 @@ def drain():
 
 def ensure_hooks():
     for hook in (hook_unit_manager, hook_header, hook_squad_view, hook_contacts, hook_runtime, hook_invitations,
-                 hook_ground, hook_ground_key, hook_session, hook_chat):
+                 hook_ground, hook_ground_key, hook_session, hook_chat, hook_room, hook_spg):
         try:
             hook()
         except Exception as error:
@@ -1944,6 +2645,13 @@ def tick():
             if not _state['told'].get('chat_sync'):
                 _state['told']['chat_sync'] = time.time()
                 log('platoon chat not synced: %r' % (error,))
+        tick_global_chat()
+        try:
+            sync_room_tank(time.time())
+        except Exception as error:
+            if not _state['told'].get('room_tank'):
+                _state['told']['room_tank'] = time.time()
+                log('garage tank not sent to the LAN room: %r' % (error,))
         if online():
             send_vehicle()
             now = time.time()

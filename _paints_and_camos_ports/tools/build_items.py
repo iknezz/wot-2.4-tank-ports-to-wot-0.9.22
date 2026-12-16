@@ -68,6 +68,12 @@ STYLE_SEASONS = ('winter', 'summer', 'desert', 'event', 'all')
 SOLID = ('c11n3D',)
 PARTS = collections.OrderedDict((('paint', 'paints'), ('camouflage', 'camouflages')))
 BLOCK = {b'DXT1': 8, b'DXT3': 16, b'DXT5': 16}
+FOUR_COLOUR_FILE = os.path.join(HERE, 'four_colour.json')
+FOUR_COLOUR_FOLDER = 'four_colour'
+FOUR_COLOUR_SAMPLE = 80000
+FOUR_COLOUR_ROUNDS = 40
+FOUR_COLOUR_SEED = 0
+FOUR_COLOUR_NOTE = 'four colours drawn from a full-colour pattern'
 LETTERS = {'\u0142': 'l', '\u0141': 'L', '\u00df': 'ss', '\u00f8': 'o', '\u00d8': 'O', '\u0111': 'd', '\u0110': 'D',
            '\u2010': '-', '\u2011': '-', '\u2012': '-', '\u2013': '-', '\u2014': '-', '\u2015': '-',
            '\u2018': "'", '\u2019': "'", '\u201a': "'", '\u201c': '"', '\u201d': '"', '\u201e': '"',
@@ -314,10 +320,13 @@ def other_ported(kind):
 
 def draws_black(client, row, known, palette=None):
     palette = row['palettes'][0] if palette is None else palette
-    key = (row['source'], row['texture'].lower(), palette)
+    key = (row['source'], row['texture'].lower(), palette, 'made' in row)
     if key not in known:
-        image = Image.open(io.BytesIO(client.read(row['texture'])))
-        image.load()
+        if 'made' in row:
+            image = row['made']['image']
+        else:
+            image = Image.open(io.BytesIO(client.read(row['texture'])))
+            image.load()
         mask = np.asarray(image.convert('RGBA').resize((SAMPLE, SAMPLE)), dtype=np.float64) / 255.0
         shown = np.zeros((SAMPLE, SAMPLE, 3)) + 0.5
         for index in range(4):
@@ -326,6 +335,73 @@ def draws_black(client, row, known, palette=None):
             shown = shown * (1 - weight) + np.array(value[:3]) / 255.0 * weight
         known[key] = float(shown.mean()) < BLACK
     return known[key]
+
+
+def four_colour_list():
+    if not os.path.isfile(FOUR_COLOUR_FILE):
+        return set()
+    with open(FOUR_COLOUR_FILE, encoding='utf-8') as handle:
+        return set(json.load(handle).get('camouflage', []))
+
+
+def linear(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def gamma(c):
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.clip(c, 0, None), 1 / 2.4) - 0.055)
+
+
+def lab(c):
+    xyz = linear(c) @ np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]).T
+    xyz = xyz / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116.0)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def mask_levels(labels):
+    level = np.eye(4)[labels]
+    levels = [level]
+    while min(level.shape[:2]) > 4:
+        h, w = level.shape[0] // 2, level.shape[1] // 2
+        level = level[:h * 2, :w * 2].reshape(h, 2, w, 2, 4).mean((1, 3))
+        levels.append(level)
+    return [np.clip(np.rint(l * 255), 0, 255).astype(np.uint8) for l in levels]
+
+
+def four_colour(client, row):
+    path = row['texture']
+    top = path[:-4] + '_hd.dds'
+    image = Image.open(io.BytesIO(client.read(top if client.has(top) else path)))
+    image.load()
+    rgb = np.asarray(image.convert('RGB'), dtype=np.float64) / 255.0
+    flat = lab(rgb).reshape(-1, 3)
+    sample = flat[np.random.RandomState(FOUR_COLOUR_SEED).choice(len(flat), min(FOUR_COLOUR_SAMPLE, len(flat)), replace=False)]
+    order = np.argsort(sample[:, 0])
+    centres = np.array([sample[order[int((k + 0.5) * len(order) / 4)]] for k in range(4)])
+    for _ in range(FOUR_COLOUR_ROUNDS):
+        nearest = ((sample[:, None, :] - centres[None]) ** 2).sum(-1).argmin(1)
+        centres = np.array([sample[nearest == k].mean(0) if (nearest == k).any() else centres[k] for k in range(4)])
+    centres = centres[np.argsort(centres[:, 0])]
+    labels = np.concatenate([((part[:, None, :] - centres[None]) ** 2).sum(-1).argmin(1)
+                             for part in np.array_split(flat, 16)]).reshape(rgb.shape[:2])
+    pixels = rgb.reshape(-1, 3)
+    colours = [gamma(linear(pixels[labels.reshape(-1) == k]).mean(0)) for k in range(4)]
+    palette = tuple('%d %d %d 255' % tuple(int(round(v * 255)) for v in colour) for colour in colours)
+    levels = mask_levels(labels)
+    body = b''.join(dds_convert.encode_bc3(level) for level in levels)
+    height, width = labels.shape
+    header = bytearray(dds_convert.HEADER)
+    header[0:4] = b'DDS '
+    struct.pack_into('<7I', header, 4, 124, 0xA1007, height, width, block_levels(width, height, 1, 16)[0], 0, len(levels))
+    struct.pack_into('<2I', header, 76, 32, 4)
+    header[84:88] = b'DXT5'
+    struct.pack_into('<I', header, 108, 0x401008)
+    folder, name = path.rsplit('/', 1)
+    shares = ', '.join('%.0f%%' % (100.0 * (labels == k).mean()) for k in range(4))
+    return {'data': bytes(header) + body, 'image': Image.fromarray(levels[0], 'RGBA'), 'palette': palette,
+            'target': '%s/%s/%s' % (folder, FOUR_COLOUR_FOLDER, name),
+            'shape': '%dx%d DXT5, %d levels, palette %s, shares %s' % (width, height, len(levels), ' / '.join(palette), shares)}
 
 
 def faint(data):
@@ -347,6 +423,7 @@ def decide(kind, sources, existing, clients):
     where = {}
     black = {}
     skipped = collections.OrderedDict()
+    recolour = four_colour_list() if kind == 'camouflage' else set()
 
     def skip(source, reason, row):
         skipped.setdefault((source, reason), []).append(row['id'])
@@ -373,6 +450,9 @@ def decide(kind, sources, existing, clients):
                 if not row['palettes'] or any(len(p) != 4 for p in row['palettes']):
                     skip(source, 'no four-colour palette', row)
                     continue
+                if '%s:%d' % (source, row['id']) in recolour:
+                    row['made'] = four_colour(clients[source], row)
+                    row['palettes'] = (row['made']['palette'],)
                 if draws_black(clients[source], row, black):
                     skip(source, 'a full-colour pattern (2.x fullRGB): 0.9.22 mixes four colours and draws it black', row)
                     continue
@@ -822,12 +902,18 @@ def place_textures(rows, clients, written, log):
     for row in rows:
         source = row['source']
         origin = (source, row['texture'].lower())
+        if 'made' in row:
+            origin = (source, row['made']['target'].lower())
         if origin in chosen:
             row['target'] = chosen[origin]
             continue
-        data, shape, note = game_texture(clients[source], row['texture'])
+        if 'made' in row:
+            data, shape, note = row['made']['data'], row['made']['shape'], [FOUR_COLOUR_NOTE]
+            target = row['made']['target']
+        else:
+            data, shape, note = game_texture(clients[source], row['texture'])
+            target = row['texture']
         digest = sha(data)
-        target = row['texture']
         state = None
         if clients['stock'].has(target):
             state = 'stock' if sha(clients['stock'].read(target)) == digest else 'differs'
@@ -1005,6 +1091,10 @@ def main(argv):
             counts = place_textures(kept, clients, written, texture_log)
             say('  textures: %d written (%.1f MB)%s' % (counts['written'], counts['bytes'] / 1048576.0, ''.join(
                 ', %d %s' % (counts[key], key) for key in sorted(counts) if key not in ('written', 'bytes'))))
+            for row in kept:
+                if 'made' in row:
+                    say('  %s %d turned into four colours (%s): %s' % (
+                        LABELS[row['source']], row['id'], os.path.basename(FOUR_COLOUR_FILE), row['made']['shape']))
             extras = collections.Counter(extra for row in kept for extra in row['extras'])
             say('  taken without what 0.9.22 cannot show: %s' % ', '.join(
                 '%s on %d' % (key, extras[key]) for key in sorted(extras)))

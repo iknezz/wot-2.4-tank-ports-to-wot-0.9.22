@@ -58,3 +58,17 @@ Rebuild of 15 December 2026: no black boxes, no hidden items, preset styles (pay
   How the unseen items stay out of the tabs: their price groups are "custom paint notInShop" and "legacy notInShop", which the game's priceGroups and the offline mod's price table both have; the offline mod puts such items into notInShopItems, and the game's carousel (customization_carousel, filter on isHidden) lists a hidden item only when the save owns it.
   That the black-box test matches the game was reasoned, not seen: the test draws each pattern as the 0.9.22 shader does (grey base, each texture channel pulls towards its palette colour by the colour's alpha) and calls a mean brightness under 6 per cent black. "Thundery sky", seen fine in the game, passes it; the patterns it fails are the full colour ones.
   In the game 2026-12-15 00:38: log line "247 paints, 701 camouflages and 320 preset styles added to the Exterior screen"; Camouflages tab without black boxes (four stretches of the list), Preset Styles with pictures and prices, one style previewed on the T-72A; no traceback in the run. Not bought, not taken into a battle.
+
+Rebuild of 16 December 2026: Watermelon Combined Arms (payload of 860 files)
+---------------------------------------------------------------------------
+  Why: the user asked for the Lesta 2D style "Bakhchevyy obshchevoyskovoy" (watermelons) in 0.9.22. Its camouflage is a full colour picture, which the rebuild of 15 December left out; it is now redrawn in four colours (tools\docstrings.txt, build_items.py changes of 2026-12-16; tools\four_colour.json). New style 40320, unseen camouflage 41626 and paint 40635 (ids from tools\ids.json, which already had the two parts from the first build); 3 files added, the 3 ported_all.xml lists rewritten, every other payload file byte for byte the same.
+  tools\loadtest\check_items.py on the stock game alone (build\check_items_standalone.txt):
+    add-on: 240 paints, 679 camouflages and 317 preset styles added to the Exterior screen
+    styles: 317 new styles checked; they fit 1 to 142 of the 142 sample vehicles; 1995 parts in their outfits, 1036 of them unseen items
+    offline mod price loop: 2577 items priced; of this pack's 1236, 1001 are on sale and 235 are unseen parts of styles
+    RESULT: every new paint, camouflage and preset style loads, is priced and can be put on a tank
+  The same on top of every tank pack (build\check_items_with_packs.txt). The game's res_mods no longer holds the packs' lists (the All in One wizard installs them as .wotmod packages), so the second layer was _AllinOne_Tank_ports\payload\res_mods\0.9.22.0.1, which has all tank packs merged:
+    add-on: 248 paints, 702 camouflages and 321 preset styles; after: 341 paints, 1058 camouflages, 350 styles; 220 sample vehicles
+    2623 items priced; of this pack's 1271, 1033 on sale and 238 unseen parts of styles; same RESULT line
+  check_load.py: "RESULT: every definition loads". check_textures.py: "RESULT: every texture is there and readable".
+  Not done: not installed, the game was not started; how the four-colour watermelons look on a tank and in the list was not seen.

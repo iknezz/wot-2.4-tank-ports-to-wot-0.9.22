@@ -15,9 +15,16 @@ import strip_props as sp
 
 LESTA_MISC = r'D:\Tanki\res\packages\misc.pkg'
 PARTS = {
-    'Ch57_BZT_71': ('chinese', 'Ch57_BZT_70', 'turret_comm_1', 'Turret_01', 'HP_TurretCamera_01'),
-    'GB146_Albion': ('british', 'GB146_Albion', 'CommTurret', 'Hull', 'HP_CommTurret'),
-    'R124_Object_279': ('russian', 'R124_Object_279', 'TurretCamera', 'Turret_01', 'HP_TurretCamera_01'),
+    'Ch57_BZT_71': ('chinese', 'Ch57_BZT_70', [('turret_comm_1', 'Turret_01', 'HP_TurretCamera_01')]),
+    'GB146_Albion': ('british', 'GB146_Albion', [('CommTurret', 'Hull', 'HP_CommTurret')]),
+    'R124_Object_279': ('russian', 'R124_Object_279', [('TurretCamera', 'Turret_01', 'HP_TurretCamera_01')]),
+    'R252_Object_430_IT': ('russian', 'R252_Object_430_IT', [
+        ('Anim_commander', 'Hull', 'HP_anim_commander'),
+        ('Anim_periscope', 'Hull', 'HP_anim_periscope'),
+        ('Anim_night', 'Hull', 'HP_anim_night'),
+        ('Anim_mg', 'Hull', 'HP_anim_mg'),
+        ('Anim_detail', 'Hull', None),
+    ]),
 }
 SECTION = 'commander'
 KINDS = ('normal', 'crash')
@@ -27,6 +34,8 @@ SAME_PLANE = 0.002
 SAME_FACING = 0.99
 NEAR = 0.05
 ALREADY_THERE = 0.25
+BOX_THERE = 0.75
+BOX_MARGIN = 0.01
 
 
 def txt(n):
@@ -120,6 +129,25 @@ def part_faces(root, secs):
     return np.concatenate(centres), np.concatenate(normals)
 
 
+def own_vertices(root, secs):
+    out = [np.zeros((0, 3))]
+    for rs in kids(root, 'renderSet'):
+        for g in kids(rs, 'geometry'):
+            vname = txt(one(g, 'vertices'))
+            if added(vname) or vname not in secs:
+                continue
+            out.append(rbsp.read_vertices(secs[vname])[2])
+    return np.concatenate(out)
+
+
+def box_filled(own, comm_root, offset, part_vertices):
+    box = one(comm_root, 'boundingBox')
+    lo = floats(one(box, 'min')) + offset - BOX_MARGIN
+    hi = floats(one(box, 'max')) + offset + BOX_MARGIN
+    inside = int(np.all((own >= lo) & (own <= hi), axis=1).sum())
+    return inside, inside >= BOX_THERE * part_vertices
+
+
 def without_duplicates(isec, vsec, part):
     from scipy.spatial import cKDTree
     fmt, raw, pos = rbsp.read_vertices(vsec)
@@ -181,6 +209,8 @@ def primlib_loads(data):
 
 
 def offset_of(models, nation, tank, part, node):
+    if node is None:
+        return np.zeros(3)
     w = rbsp.node_worlds(bwxml.load(os.path.join(models, 'vehicles', nation, tank, 'normal', 'lod0', part + '.visual_processed')))
     if node not in w:
         raise SystemExit('%s %s has no node %s' % (tank, part, node))
@@ -190,20 +220,32 @@ def offset_of(models, nation, tank, part, node):
     return m[3, :3].copy()
 
 
-def attach(models, z, names, tank):
-    nation, folder, comm, part, node = PARTS[tank]
-    offset = offset_of(models, nation, tank, part, node)
-    rows = []
-    for kind in KINDS:
-        lod0 = os.path.join(models, 'vehicles', nation, tank, kind, 'lod0', part + '.visual_processed')
-        if not os.path.exists(lod0):
+def section_names(index):
+    stem_name = SECTION if index == 0 else '%s.%d' % (SECTION, index)
+    return stem_name + '.vertices', stem_name + '.indices'
+
+
+def added(name):
+    return name.startswith(SECTION + '.')
+
+
+def attach_model(models, z, names, tank, kind, part, items, there, rows):
+    nation, folder = PARTS[tank][0], PARTS[tank][1]
+    for lod in LODS:
+        base = os.path.join(models, 'vehicles', nation, tank, kind, 'lod%d' % lod, part)
+        if not os.path.exists(base + '.visual_processed'):
             continue
-        material_root = sp.parse(open(lod0, 'rb').read())[2]
-        there = False
-        for lod in LODS:
-            base = os.path.join(models, 'vehicles', nation, tank, kind, 'lod%d' % lod, part)
-            if not os.path.exists(base + '.visual_processed'):
-                continue
+        head, strings, root = sp.parse(open(base + '.visual_processed', 'rb').read())
+        old_sets = [c for c in root.children if c.name == 'renderSet' and added(txt(one(one(c, 'geometry'), 'vertices')))]
+        root.children = [c for c in root.children if not any(c is o for o in old_sets)]
+        secs = [s for s in primlib.load(base + '.primitives_processed') if not added(s[0])]
+        own_faces = part_faces(root, dict(secs))
+        own = own_vertices(root, dict(secs)) if lod == 0 else None
+        size = one(root, 'geometrySize')
+        changed = bool(old_sets)
+        size_delta = 0
+        for index, (comm, offset) in enumerate(items['parts']):
+            vname_new, iname_new = section_names(index)
             comm_root, comm_secs = source(z, names, nation, folder, comm, min(lod, SOURCE_LODS - 1))
             comm_sets = kids(comm_root, 'renderSet')
             comm_groups = groups(comm_root)
@@ -211,65 +253,118 @@ def attach(models, z, names, tank):
                 raise SystemExit('%s %s lod%d: the part has %d render sets and %d groups' % (tank, comm, lod, len(comm_sets), len(comm_groups)))
             geo = one(comm_sets[0], 'geometry')
             vname, iname = txt(one(geo, 'vertices')), txt(one(geo, 'primitive'))
-            head, strings, root = sp.parse(open(base + '.visual_processed', 'rb').read())
-            before = len(root.children)
-            root.children = [c for c in root.children if not (c.name == 'renderSet' and txt(one(one(c, 'geometry'), 'vertices')) == SECTION + '.vertices')]
-            again = len(root.children) != before
-            secs = [s for s in primlib.load(base + '.primitives_processed') if not s[0].startswith(SECTION + '.')]
             vsec, nv = shifted(comm_secs[vname], offset)
-            isec, dropped = without_duplicates(comm_secs[iname], vsec, part_faces(root, dict(secs)))
+            isec, dropped = without_duplicates(comm_secs[iname], vsec, own_faces)
             total = len(rbsp.read_indices(comm_secs[iname])[0]) // 3
-            size = one(root, 'geometrySize')
             comm_size = one(comm_root, 'geometrySize')
-            there = there or (lod == 0 and dropped > ALREADY_THERE * total)
-            if there:
-                if again:
-                    if size is not None and comm_size is not None:
-                        size.raw = struct.pack('<i', integer(size) - integer(comm_size))
-                        size.kind = 2
-                    open(base + '.visual_processed', 'wb').write(sp.encode(head, strings, root))
-                    primlib.save(base + '.primitives_processed', secs)
-                rows.append('%s %s lod%d: left as it is (the part is in lod0 already), %d of the %d triangles of %s lod%d match' % (
-                    tank, kind, lod, dropped, total, comm, min(lod, SOURCE_LODS - 1)))
+            if lod == 0 and dropped > ALREADY_THERE * total:
+                there.add(comm)
+            if lod == 0 and comm not in there:
+                inside, filled = box_filled(own, comm_root, offset, nv)
+                if filled:
+                    there.add(comm)
+                    rows.append('%s %s lod0: %s left out (the model has %d of its own vertices in the part box, the part %d)' % (
+                        tank, kind, comm, inside, nv))
+            if comm in there:
+                rows.append('%s %s lod%d: %s left out (the part is in lod0 already), %d of the %d triangles of %s lod%d match' % (
+                    tank, kind, lod, comm, dropped, total, comm, min(lod, SOURCE_LODS - 1)))
                 continue
             first = kids(root, 'renderSet')[0]
             new = copy.deepcopy(comm_sets[0])
             one(new, 'node').raw = one(first, 'node').raw
             ngeo = one(new, 'geometry')
-            for key, value in (('vertices', SECTION + '.vertices'), ('primitive', SECTION + '.indices')):
+            for key, value in (('vertices', vname_new), ('primitive', iname_new)):
                 one(ngeo, key).raw = value.encode('latin1')
                 one(ngeo, key).kind = 1
             pg = one(ngeo, 'primitiveGroup')
-            material, how = pick_material(material_root, one(pg, 'material'), kind)
+            material, how = pick_material(items['material_root'], one(pg, 'material'), kind)
             pg.children = [material if c.name == 'material' else c for c in pg.children]
             origin = one(pg, 'groupOrigin')
             set_floats(origin, floats(origin) + offset)
             last = max(i for i, c in enumerate(root.children) if c.name == 'renderSet')
             root.children.insert(last + 1, new)
             union(one(root, 'boundingBox'), one(comm_root, 'boundingBox'), offset)
-            if size is not None and comm_size is not None and not again:
-                size.raw = struct.pack('<i', integer(size) + integer(comm_size))
-                size.kind = 2
-            secs.append((SECTION + '.vertices', vsec))
-            secs.append((SECTION + '.indices', isec))
-            data = sp.encode(head, strings, root)
-            open(base + '.visual_processed', 'wb').write(data)
-            primlib.save(base + '.primitives_processed', secs)
-            model = base + '.model'
-            if os.path.exists(model):
-                mh, ms, mroot = sp.parse(open(model, 'rb').read())
-                box = one(mroot, 'visibilityBox')
-                if box is not None:
-                    union(box, one(comm_root, 'boundingBox'), offset)
-                    open(model, 'wb').write(sp.encode(mh, ms, mroot))
-            check = bwxml.load(base + '.visual_processed')
-            ind, grp = rbsp.read_indices(dict(primlib.load(base + '.primitives_processed'))[SECTION + '.indices'])
-            if ind.max() >= nv or len(check.all('renderSet')) != len(kids(root, 'renderSet')):
-                raise SystemExit('%s %s lod%d did not read back' % (tank, kind, lod))
+            if comm_size is not None:
+                size_delta += integer(comm_size)
+            secs.append((vname_new, vsec))
+            secs.append((iname_new, isec))
+            changed = True
+            ind = rbsp.read_indices(isec)[0]
             rows.append('%s %s lod%d: %s lod%d, %d triangles (%d left out as copies of the part surface), %d vertices, material %s (%s, %s)' % (
                 tank, kind, lod, comm, min(lod, SOURCE_LODS - 1), len(ind) // 3, dropped, nv, txt(one(material, 'identifier')),
                 txt(one(material, 'fx')).split('/')[-1], how))
-    return offset, rows
+        if not changed:
+            continue
+        if size is not None:
+            base_size = items['base_sizes'].setdefault(base, integer(size) - items['old_sizes'].get(base, 0))
+            size.raw = struct.pack('<i', base_size + size_delta)
+            size.kind = 2
+        open(base + '.visual_processed', 'wb').write(sp.encode(head, strings, root))
+        primlib.save(base + '.primitives_processed', secs)
+        model = base + '.model'
+        if os.path.exists(model):
+            mh, ms, mroot = sp.parse(open(model, 'rb').read())
+            box = one(mroot, 'visibilityBox')
+            if box is not None:
+                fresh = one(root, 'boundingBox')
+                set_floats(one(box, 'min'), np.minimum(floats(one(box, 'min')), floats(one(fresh, 'min'))))
+                set_floats(one(box, 'max'), np.maximum(floats(one(box, 'max')), floats(one(fresh, 'max'))))
+                open(model, 'wb').write(sp.encode(mh, ms, mroot))
+        check = bwxml.load(base + '.visual_processed')
+        back = dict(primlib.load(base + '.primitives_processed'))
+        if len(check.all('renderSet')) != len(kids(root, 'renderSet')):
+            raise SystemExit('%s %s lod%d did not read back' % (tank, kind, lod))
+        for index in range(len(items['parts'])):
+            vname_new, iname_new = section_names(index)
+            if iname_new in back:
+                ind = rbsp.read_indices(back[iname_new])[0]
+                nv = struct.unpack('<I', back[vname_new][(136 if back[vname_new][:4] == b'BPVT' else 68) - 4:][:4])[0]
+                if ind.max() >= nv:
+                    raise SystemExit('%s %s lod%d %s did not read back' % (tank, kind, lod, iname_new))
+
+
+def old_added_size(models, z, names, tank, kind, part):
+    nation, folder, parts = PARTS[tank]
+    out = {}
+    for lod in LODS:
+        base = os.path.join(models, 'vehicles', nation, tank, kind, 'lod%d' % lod, part)
+        if not os.path.exists(base + '.visual_processed'):
+            continue
+        root = sp.parse(open(base + '.visual_processed', 'rb').read())[2]
+        total = 0
+        for c in root.children:
+            if c.name != 'renderSet':
+                continue
+            vname = txt(one(one(c, 'geometry'), 'vertices'))
+            if not added(vname):
+                continue
+            index = 0 if vname == SECTION + '.vertices' else int(vname.split('.')[1])
+            comm = [p for p in parts if p[1] == part][index][0]
+            comm_size = one(source(z, names, nation, folder, comm, min(lod, SOURCE_LODS - 1))[0], 'geometrySize')
+            total += integer(comm_size) if comm_size is not None else 0
+        out[base] = total
+    return out
+
+
+def attach(models, z, names, tank):
+    nation, folder, parts = PARTS[tank]
+    rows = []
+    offsets = []
+    for part in sorted(set(p[1] for p in parts)):
+        here = [(comm, offset_of(models, nation, tank, part, node)) for comm, p, node in parts if p == part]
+        offsets.extend((comm, part, offset) for comm, offset in here)
+        for kind in KINDS:
+            lod0 = os.path.join(models, 'vehicles', nation, tank, kind, 'lod0', part + '.visual_processed')
+            if not os.path.exists(lod0):
+                continue
+            items = {
+                'parts': here,
+                'material_root': sp.parse(open(lod0, 'rb').read())[2],
+                'old_sizes': old_added_size(models, z, names, tank, kind, part),
+                'base_sizes': {},
+            }
+            attach_model(models, z, names, tank, kind, part, items, set(), rows)
+    return offsets, rows
 
 
 def main(argv):
@@ -286,8 +381,9 @@ def main(argv):
         if not os.path.isdir(os.path.join(models, 'vehicles', nation, tank)):
             print('%s: not in %s' % (tank, models))
             continue
-        offset, rows = attach(models, z, names, tank)
-        print('%s: %s at %s on %s' % (tank, PARTS[tank][2], np.round(offset, 4).tolist(), PARTS[tank][3]))
+        offsets, rows = attach(models, z, names, tank)
+        for comm, part, offset in offsets:
+            print('%s: %s at %s on %s' % (tank, comm, np.round(offset, 4).tolist(), part))
         for r in rows:
             print('  ' + r)
         done += 1

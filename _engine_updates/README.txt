@@ -21,6 +21,10 @@ Together: about 2% less work per round of bot control, about 7% while the mod wa
 Also on after install, and not about speed:
   Garage slot fix. A tank you win for good in a mission or in the campaign now brings a garage slot of its own instead of using up one of yours. Campaign tanks already in the garage get their slot on the next load; mission prize tanks you already own cannot be told apart from bought ones, so they get none afterwards. It is the same file the tank packs bring from 14 December 2026 on (mod_offline_lan_0922_reward_slots.pyc), so it does not matter which pack installs it.
 
+  Mission prize tanks (since 16 December 2026). The Normal (and other) monthly missions in the Events tab showed another prize tank almost every day, because the offline mod picked it by position in the list of tanks you do not own, and that list changes with every daily rental, expiry or purchase. The pack keeps the prize tank fixed for the whole mission period; it changes with the mission reset, or once if you get that very tank. The tank shown now may change once after installing. Checked outside the game (tests\test_mission_prize.py).
+  Your name in the garage (since 16 December 2026). The garage header, the account menu, the badges page and the profile showed "offline_account"; they now show the name set in the launcher, the same one other LAN players and the battles show. The saved game and its settings are not touched. Seen in the game on 16 December 2026.
+  Ammunition window of clip guns (since 16 December 2026). Some ported tanks hold a number of rounds that is no whole number of clips, for example the CAV mod. 71: 70 rounds in clips of 4. The game's ammunition window then got stuck while it drew the shell rows, so only the first shell type could be loaded: at once on the CAV mod. 71, the Progetto C50 mod. 66, the Prototipo 6 and the Caliban, and on 14 more tanks (among them the Mausekonig, the KV-4 Zeitz, the Object 278, the T-62AV, the T-72SH and the Ares tanks) as soon as one shell type was pulled to full. The pack lets the window step by a number that fits the capacity (2 for the CAV mod. 71 and the Mausekonig, 1 for most others), so every shell type can be set; the window still says how many rounds a clip holds. Tanks whose capacity is a whole number of clips keep the clip step, and no tank changes. Checked outside the game only (tests\test_clip_ammo_window.py), not yet in the game.
+
   Frame limit (your game only). The 0.9.22 client is set to draw at most 120 frames a second; in our battles the game sat on that limit most of the time (median frame 8.5 ms whatever the load). The pack raises the limit to 300 with the game's own call. Measured in one 15v15 battle on 14 December 2026: 124 frames a second on average (118 to 130 per half minute) against 104 to 111 in the battles before, same graphics settings, other maps. "max_frame_rate": 0 leaves the game's 120. With the limit gone our game then sat at the display's 143 Hz; that comes from the graphics driver or the window mode, not from the game or this pack.
 
 Off until you turn them on (they are trade-offs):
@@ -70,7 +74,7 @@ Install
   4. Start the game as usual.
 
   The installer is the one the tank packs use (ported_mods_engine.ps1), so it also prints its lines about the offline launcher's LAN server and ported tanks. For this pack nothing depends on them.
-  The All in One pack from 14 December 2026 on already holds this pack; the installer lets nothing be installed next to it. Beside an older All in One pack, copy the three files of payload\res_mods\0.9.22.0.1\scripts\client\gui\mods (mod_offline_lan_0922_engine_updates.pyc, mod_offline_lan_0922_reward_slots.pyc and engine_updates.json) into the same folder under the game's res_mods by hand, and delete them there to remove the pack.
+  The All in One pack from 14 December 2026 on already holds this pack; the installer lets nothing be installed next to it. Beside an older All in One pack, copy the six files of payload\res_mods\0.9.22.0.1\scripts\client\gui\mods (mod_offline_lan_0922_engine_updates.pyc, mod_offline_lan_0922_reward_slots.pyc, mod_offline_lan_0922_clip_ammo_window.pyc, mod_offline_lan_0922_mission_prize.pyc, mod_offline_lan_0922_player_name.pyc and engine_updates.json) into the same folder under the game's res_mods by hand, and delete them there to remove the pack.
 
 Remove
 ------
@@ -81,8 +85,8 @@ What else is in here
   docstrings.txt      What the log analysis found, what every part of the add-on does and why, and what was measured.
   install_engine_updates.ps1, remove_engine_updates.ps1   Install and remove this pack.
   ported_mods_engine.ps1   The installer all the packs share (the same file in each).
-  installed_files.txt The 3 files the installer puts into res_mods\0.9.22.0.1.
-  addon\              The add-on's source (Python 2.7) and the shipped settings file.
+  installed_files.txt The 4 files the installer puts into res_mods\0.9.22.0.1.
+  addon\              The add-ons' sources (Python 2.7: engine updates, garage slot fix, ammunition window) and the shipped settings file.
   server\             The module the shared installer puts into the offline launcher's LAN server for the tank packs' bots, the same file as in the tank packs. This pack adds nothing to the server.
   tools\              refresh_payload.py (builds payload\ from addon\), perf_report.py, fingerprints.py and run_tests.py; see tools\docstrings.txt.
   tests\              The equivalence tests and timings; see tests\docstrings.txt.

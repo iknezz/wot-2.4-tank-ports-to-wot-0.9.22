@@ -13,7 +13,8 @@ RECORD = os.path.join(PACK, 'installed_files.txt')
 PYTHON27 = r'C:\Python27\python.exe'
 PY27_MAGIC = b'\x03\xf3\r\n'
 FIXED_MTIME = 1577836800
-NAMES = ('mod_offline_lan_0922_engine_updates', 'mod_offline_lan_0922_reward_slots')
+NAMES = ('mod_offline_lan_0922_engine_updates', 'mod_offline_lan_0922_reward_slots', 'mod_offline_lan_0922_clip_ammo_window',
+         'mod_offline_lan_0922_mission_prize', 'mod_offline_lan_0922_player_name')
 SHARED = ('mod_offline_lan_0922_reward_slots',)
 PREFIX = 'scripts/client/gui/mods/'
 CONFIG = 'engine_updates.json'

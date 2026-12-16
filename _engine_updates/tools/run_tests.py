@@ -15,6 +15,9 @@ STEPS = (
     ('fast_ray', [os.path.join(TESTS, 'test_fast_ray.py')]),
     ('worker_tuning', [os.path.join(TESTS, 'test_worker_tuning.py')]),
     ('fast_ground', [os.path.join(TESTS, 'test_fast_ground.py')]),
+    ('clip_ammo_window', [os.path.join(TESTS, 'test_clip_ammo_window.py')]),
+    ('mission_prize', [os.path.join(TESTS, 'test_mission_prize.py')]),
+    ('player_name', [os.path.join(TESTS, 'test_player_name.py')]),
 )
 
 

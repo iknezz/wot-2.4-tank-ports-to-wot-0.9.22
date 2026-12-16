@@ -1,1 +1,3 @@
+gui/flash/squadWindow.swf
 scripts/client/gui/mods/mod_offline_lan_0922_friends_platoons.pyc
+scripts/client/gui/mods/mod_offline_lan_0922_lan_exteriors.pyc

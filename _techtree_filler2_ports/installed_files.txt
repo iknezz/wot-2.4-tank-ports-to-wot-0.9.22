@@ -420,6 +420,7 @@ scripts/client/gui/mods/mod_offline_lan_0922_ping_cooldown.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_ported_badges.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_ported_tanks.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_rental_slots.pyc
+scripts/client/gui/mods/mod_offline_lan_0922_reward_slots.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_store_layout.pyc
 scripts/client/gui/mods/mod_offline_lan_0922_tree_owned.pyc
 scripts/client/gui/mods/ported_guns/techtree_filler2_ports.json

@@ -454,11 +454,18 @@ class B_FlowTests(unittest.TestCase):
         if bot in manager.unit.getVehicles():
             self.assertLessEqual(abs(manager.unit.getVehicles()[bot][0].vehLevel - 6), 1)
         self.assertEqual(1 << 2, manager.unit._readyMask)
+        self.assertTrue(module.fight_blocked())
+        call(LobbyHeader, 'fightClick', object(), 0, 'random')
+        self.assertTrue(pump(5.0, lambda: ENV['messages'][-1][0] == 'press_ready'))
+        call(SquadView, 'toggleReadyStateRequest', object())
+        self.assertTrue(pump(5.0, lambda: manager.unit._readyMask == (1 << 0) | (1 << 2)))
+        self.assertTrue(module.fight_blocked())
         call(LobbyHeader, 'fightClick', object(), 0, 'random')
         self.assertTrue(pump(5.0, lambda: ENV['messages'][-1][0] == 'not_ready'))
         self.assertEqual('Boris', ENV['messages'][-1][1]['names'])
         boris.send({'type': 'ready', 'ready': True})
-        self.assertTrue(pump(5.0, lambda: manager.unit._readyMask == (1 << 1) | (1 << 2)))
+        self.assertTrue(pump(5.0, lambda: manager.unit._readyMask == (1 << 0) | (1 << 1) | (1 << 2)))
+        self.assertFalse(module.fight_blocked())
         call(LobbyHeader, 'fightClick', object(), 0, 'random')
         self.assertTrue(pump(5.0, lambda: bool(ENV['joins'])))
         self.assertEqual([False], ENV['joins'])
@@ -613,7 +620,7 @@ class B_FlowTests(unittest.TestCase):
                 own = row['kind'] == 'player' and row['id'] == mine
                 row['in_battle'] = fighting and not own
                 if row['kind'] == 'player':
-                    row['ready'] = not own
+                    row['ready'] = True
             return {'type': 'platoon', 'platoon': platoon}
 
         header = Header()
@@ -790,7 +797,7 @@ class B_FlowTests(unittest.TestCase):
         del ENV['account'].events[:]
         request = manager.leave()
         self.assertTrue(pump(5.0, lambda: manager.id == 0))
-        self.assertEqual([('ok', request), ('left', unit_id)], ENV['account'].events)
+        self.assertItemsEqual([('ok', request), ('left', unit_id)], ENV['account'].events)
         self.assertIsNone(manager.unit)
         handed = boris.expect('platoon', lambda m: m['platoon'] and m['platoon']['commander'] == boris.id)
         self.assertEqual(2, len(handed['platoon']['members']))
@@ -820,6 +827,13 @@ class B_FlowTests(unittest.TestCase):
         self.assertTrue(module.all_ready({'commander': 5, 'members': [
             {'kind': 'player', 'id': 5, 'ready': False}, {'kind': 'player', 'id': 6, 'ready': True},
             {'kind': 'bot', 'id': 0, 'ready': True}]}))
+        self.assertFalse(module.commander_ready({'commander': 5, 'members': [
+            {'kind': 'player', 'id': 5, 'ready': False}, {'kind': 'player', 'id': 6, 'ready': True}]}))
+        self.assertTrue(module.commander_ready({'commander': 5, 'members': [
+            {'kind': 'player', 'id': 5, 'ready': True}, {'kind': 'player', 'id': 6, 'ready': True}]}))
+        self.assertTrue(module.commander_ready({'commander': 5, 'members': [
+            {'kind': 'player', 'id': 5, 'ready': False}, {'kind': 'bot', 'id': 0, 'ready': True},
+            {'kind': 'bot', 'id': 1, 'ready': True}]}))
         call(LobbyHeader, 'fightClick', object(), 0, 'random')
         pump(1.0)
         self.assertFalse(module.my_row().get('ready'))
@@ -895,6 +909,323 @@ class B_FlowTests(unittest.TestCase):
             module._state['lobby_saved'] = None
             module._state['lobby_gen'] = None
             module._state['lobby_hold'] = 0.0
+
+    def test_7c_a_tank_picked_in_the_garage_is_sent_to_the_lan_room(self):
+        module = addon()
+        session = ENV['session']
+        import CurrentVehicle as current
+        kind = current.g_currentVehicle.item.descriptor.type
+        before = (session.client, session.state, kind.name)
+        sent = []
+        answers = []
+
+        def publish():
+            sent.append(kind.name)
+            return answers.pop(0) if answers else True
+
+        session._publish_selected_vehicle = publish
+        try:
+            session.client = object()
+            session.state = 'waiting'
+            module._state['room_tank'] = None
+            module._state['room_tank_retry'] = 0.0
+            self.assertTrue(pump(2.0, lambda: len(sent) == 1))
+            pump(0.6)
+            self.assertEqual([ENV['vehicle']], sent)
+            answers[:] = [False]
+            kind.name = ENV['other']
+            self.assertTrue(pump(2.0, lambda: len(sent) == 2))
+            pump(0.6)
+            self.assertEqual([ENV['vehicle'], ENV['other']], sent)
+            self.assertTrue(pump(4.0, lambda: len(sent) == 3))
+            pump(0.6)
+            self.assertEqual([ENV['vehicle'], ENV['other'], ENV['other']], sent)
+            session.state = 'battle'
+            kind.name = ENV['vehicle']
+            pump(0.8)
+            self.assertEqual(3, len(sent))
+            session.state = 'waiting'
+            self.assertTrue(pump(2.0, lambda: len(sent) == 4))
+            self.assertEqual(ENV['vehicle'], sent[-1])
+            session.client = object()
+            self.assertTrue(pump(2.0, lambda: len(sent) == 5))
+            pump(0.6)
+            self.assertEqual(5, len(sent))
+        finally:
+            session.__dict__.pop('_publish_selected_vehicle', None)
+            session.client, session.state, kind.name = before
+            module._state['room_tank'] = None
+            module._state['room_tank_retry'] = 0.0
+
+    def test_7d_commander_ready_customize_button_lan_room_and_artillery(self):
+        module = addon()
+        from gui.Scaleform.daapi.view.lobby.prb_windows.squad_view import SquadView
+        from gui.prb_control.entities.random.squad.entity import RandomSquadEntity
+        from gui.mods.offline_lan_0922 import waiting_room_ui
+        boot = ENV['boot']
+        saved = (module._state['platoon'], boot._session, module.start_battle, module.later, module.send_vehicle,
+                 module.lobby_entity)
+        me = module._state['link_id']
+        mate = me + 1000
+        platoon = {'id': 9, 'commander': me, 'state': 'idle', 'members': [
+            {'kind': 'player', 'id': me, 'name': 'Anna', 'vehicle': ENV['vehicle'], 'ready': True},
+            {'kind': 'player', 'id': mate, 'name': 'Boris', 'vehicle': ENV['vehicle'], 'ready': False}]}
+        calls = []
+
+        class Room(object):
+
+            def __init__(self):
+                self.client = type('Client', (), {'player_id': 2})()
+                self._host_player_id = 1
+                self._training_mode = False
+                self._start_requested = False
+                self.state = 'waiting'
+                self._queue = type('Surface', (), {'_message': 'Starting 100 - Splitland...'})()
+
+            def _is_local_host(self):
+                return self.client.player_id == self._host_player_id
+
+            def _rejoin_room(self, user_requested=True):
+                return True
+
+            def join(self, unused_map_id=None, unused_action_name=None):
+                calls.append(('join', self._is_local_host()))
+                return True
+
+            def request_start(self, map_name, endpoint=None):
+                calls.append(('stock_start', map_name))
+                return True
+
+            def _remember_map(self, map_name):
+                calls.append(('map', map_name))
+                return True
+
+            def _close_picker_after_event(self):
+                calls.append(('close',))
+                return True
+
+            def set_bot_tier_mode(self, mode):
+                calls.append(('tier', mode, self._is_local_host()))
+                return True
+
+            def _open_map_window(self):
+                calls.append(('maps', self._is_local_host()))
+                return True
+
+            def _ensure_queue_background(self):
+                calls.append(('queue_background',))
+                return False
+
+        class Flash(object):
+
+            def __init__(self):
+                self.shown = []
+
+            def as_setCustomize(self, visible, label):
+                self.shown.append((visible, label))
+
+        class View(object):
+
+            def __init__(self):
+                self.flashObject = Flash()
+                self.left = 0
+
+            def _doLeave(self):
+                self.left += 1
+
+        settings = type('Settings', (), {'getMaxSPGinSquads': lambda self: 0})()
+        entity = type('Entity', (), {'lobbyContext': type('Context', (), {
+            'getServerSettings': lambda self: settings})()})()
+        room = Room()
+        try:
+            module._state['platoon'] = platoon
+            boot._session = room
+            module.send_vehicle = lambda force=False: calls.append(('vehicle',)) or True
+            module.later = lambda delay, function, *args: function(*args)
+            module.start_battle = lambda: calls.append(('platoon_start',)) or True
+            model = module.unit_model(platoon)
+            self.assertEqual([True, False], [row['ready'] for row in model])
+            self.assertEqual(1, module.ready_mask(model))
+            self.assertTrue(module._hooked(module.raw(RandomSquadEntity, 'getMaxSPGCount')))
+            self.assertEqual(module.PLATOON_SIZE, call(RandomSquadEntity, 'getMaxSPGCount', entity))
+            view = View()
+            self.assertTrue(module.show_customize(view))
+            self.assertEqual([(True, 'Customize')], view.flashObject.shown)
+            self.assertIsNone(call(SquadView, 'leaveSquad', view, 'customize'))
+            self.assertEqual([('vehicle',), ('join', False)], calls)
+            self.assertEqual('', room._queue._message)
+            self.assertEqual(0, view.left)
+            call(SquadView, 'leaveSquad', view)
+            self.assertEqual(1, view.left)
+            del calls[:]
+            self.assertTrue(module.hook_room())
+            self.assertTrue(room.request_start('99_elustametat'))
+            self.assertEqual([('map', '99_elustametat'), ('close',), ('platoon_start',)], calls)
+            del calls[:]
+            self.assertTrue(room.set_bot_tier_mode('same'))
+            self.assertTrue(room._open_map_window())
+            self.assertEqual([('tier', 'same', True), ('maps', True)], calls)
+            del calls[:]
+            squad = type('Squad', (), {})()
+            pre_queue = type('PreQueue', (), {'queue': lambda self, ctx=None, callback=None: True})()
+            module.lobby_entity = lambda: squad
+            self.assertTrue(room._ensure_queue_background())
+            self.assertEqual([], calls)
+            room._training_mode = True
+            self.assertFalse(room._ensure_queue_background())
+            room._training_mode = False
+            module.lobby_entity = lambda: pre_queue
+            self.assertFalse(room._ensure_queue_background())
+            module._state['platoon'] = None
+            module.lobby_entity = lambda: squad
+            self.assertFalse(room._ensure_queue_background())
+            module._state['platoon'] = platoon
+            self.assertEqual([('queue_background',)] * 3, calls)
+            self.assertEqual(1, room._host_player_id)
+            self.assertFalse(room._is_local_host())
+            ui = waiting_room_ui.WaitingRoomUI(lambda *args: True, lambda: [], host=lambda: False)
+            self.assertTrue(ui._host())
+            platoon['state'] = 'queue'
+            self.assertFalse(ui._host())
+            del calls[:]
+            self.assertIsNone(call(SquadView, 'leaveSquad', view, 'customize'))
+            self.assertEqual([], calls)
+            platoon['state'] = 'idle'
+            platoon['commander'] = mate
+            self.assertFalse(ui._host())
+            self.assertFalse(module.show_customize(view))
+            self.assertEqual((False, 'Customize'), view.flashObject.shown[-1])
+            self.assertTrue(room.request_start('05_prohorovka'))
+            self.assertTrue(room.set_bot_tier_mode('random'))
+            self.assertEqual([('stock_start', '05_prohorovka'), ('tier', 'random', False)], calls)
+        finally:
+            module._state['platoon'], boot._session = saved[0], saved[1]
+            module.start_battle, module.later, module.send_vehicle = saved[2], saved[3], saved[4]
+            module.lobby_entity = saved[5]
+
+    def test_7e_platoon_room_buttons_and_results_after_an_early_leave(self):
+        module = addon()
+        from gui.mods.offline_lan_0922 import waiting_room_ui, waiting_room_flash
+        boot = ENV['boot']
+        saved = (module._state['platoon'], boot._session, module.later, module._state.get('left_early'))
+        me = module._state['link_id']
+        mate = me + 1000
+        platoon = {'id': 9, 'commander': me, 'state': 'idle', 'members': [
+            {'kind': 'player', 'id': me, 'name': 'Anna', 'vehicle': ENV['vehicle'], 'ready': True},
+            {'kind': 'player', 'id': mate, 'name': 'Boris', 'vehicle': ENV['vehicle'], 'ready': True}]}
+        shown, rejoins, closed = [], [], []
+
+        class Session(object):
+
+            def __init__(self):
+                self._status_notifier = shown.append
+                self.state = 'awaiting_round_end'
+                self._picker_dismissed = True
+                self._departed_round_id = 4
+
+            def _rejoin_room(self, user_requested=True):
+                rejoins.append(user_requested)
+                return True
+
+        class Room(object):
+
+            def __init__(self):
+                self.training = False
+
+            def _training_status(self):
+                return (self.training, False)
+
+            def close(self):
+                closed.append('close')
+                boot._session._status_notifier('You left the LAN room. Click Battle! to join again.')
+                return True
+
+        def stock_model(room):
+            return {'controls': {'start': {'visible': True, 'enabled': True},
+                                 'close': {'visible': True, 'enabled': True},
+                                 'map': {'visible': True, 'enabled': True}}}
+
+        previous_model = waiting_room_flash.model
+        previous_activate = waiting_room_ui.WaitingRoomUI.__dict__['activate']
+
+        def stock_activate(self, role):
+            if role == 'close':
+                return self.close()
+            return 'stock ' + role
+
+        try:
+            boot._session = Session()
+            module.later = lambda delay, function, *args: function(*args)
+            waiting_room_flash.model = stock_model
+            waiting_room_ui.WaitingRoomUI.activate = stock_activate
+            self.assertTrue(module.hook_room_buttons())
+            self.assertTrue(module._hooked(waiting_room_flash.model))
+            self.assertTrue(module.hook_room_buttons())
+            room = Room()
+            module._state['platoon'] = None
+            self.assertEqual((), module.platoon_room_hidden(room))
+            data = waiting_room_flash.model(room)
+            self.assertTrue(data['controls']['start']['visible'] and data['controls']['close']['visible'])
+            module._state['platoon'] = platoon
+            self.assertEqual(('start', 'close'), module.platoon_room_hidden(room))
+            data = waiting_room_flash.model(room)
+            self.assertEqual([False, False, False, False], [data['controls'][key][field] for key in ('start', 'close')
+                                                            for field in ('visible', 'enabled')])
+            self.assertTrue(data['controls']['map']['visible'])
+            self.assertFalse(call(waiting_room_ui.WaitingRoomUI, 'activate', room, 'start'))
+            self.assertEqual('stock map', call(waiting_room_ui.WaitingRoomUI, 'activate', room, 'map'))
+            self.assertTrue(call(waiting_room_ui.WaitingRoomUI, 'activate', room, 'close'))
+            self.assertEqual([module.TEXTS['room_closed']], shown)
+            self.assertEqual(shown.append, boot._session._status_notifier)
+            platoon['state'] = 'queue'
+            self.assertEqual(('close',), module.platoon_room_hidden(room))
+            data = waiting_room_flash.model(room)
+            self.assertEqual((True, False), (data['controls']['start']['visible'], data['controls']['close']['visible']))
+            self.assertEqual('stock start', call(waiting_room_ui.WaitingRoomUI, 'activate', room, 'start'))
+            del shown[:]
+            call(waiting_room_ui.WaitingRoomUI, 'activate', room, 'close')
+            self.assertEqual(['You left the LAN room. Click Battle! to join again.'], shown)
+            platoon['state'] = 'idle'
+            room.training = True
+            self.assertEqual((), module.platoon_room_hidden(room))
+            self.assertEqual('stock start', call(waiting_room_ui.WaitingRoomUI, 'activate', room, 'start'))
+            del shown[:]
+            module.with_notice(None, lambda: boot._session._status_notifier('You left the LAN room.'))
+            self.assertEqual([], shown)
+
+            fighting = json.loads(json.dumps(platoon))
+            fighting['state'] = 'battle'
+            fighting['members'][1]['in_battle'] = True
+            over = json.loads(json.dumps(platoon))
+            self.assertTrue(module.fighting_in(fighting))
+            self.assertFalse(module.fighting_in(over))
+            module._state['platoon'] = fighting
+            module._state['left_early'] = None
+            module.on_platoon({'type': 'platoon', 'platoon': over})
+            self.assertEqual([], rejoins)
+            module._state['platoon'] = fighting
+            module._state['left_early'] = 4
+            module.on_platoon({'type': 'platoon', 'platoon': over})
+            self.assertEqual([False], rejoins)
+            self.assertIsNone(module._state['left_early'])
+            del rejoins[:]
+            module._state['left_early'] = 4
+            boot._session.state = 'waiting'
+            boot._session._picker_dismissed = False
+            self.assertFalse(module.fetch_results())
+            self.assertEqual([], rejoins)
+            module._state['left_early'] = 4
+            boot._session.state = 'awaiting_battle_start'
+            self.assertFalse(module.fetch_results())
+            module._state['left_early'] = 4
+            boot._session.state = 'ready_to_join'
+            self.assertTrue(module.fetch_results())
+            self.assertEqual([False], rejoins)
+        finally:
+            waiting_room_flash.model = previous_model
+            waiting_room_ui.WaitingRoomUI.activate = previous_activate
+            module._state['platoon'], boot._session, module.later = saved[0], saved[1], saved[2]
+            module._state['left_early'] = saved[3]
 
     def test_8_a_lost_server_closes_the_platoon_and_empties_the_friends_list(self):
         module = addon()

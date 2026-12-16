@@ -977,6 +977,27 @@ function Remove-Hook {
     }
 }
 
+function Sync-Extensions {
+    $wanted = @{}
+    foreach ($mod in @(Read-Mods)) {
+        foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $mod.Root 'server') -Filter 'ported_ext_*.py' -File -ErrorAction SilentlyContinue)) {
+            $wanted[$file.Name] = $file.FullName
+        }
+    }
+    foreach ($dir in @(Find-Servers)) {
+        $stale = @(Get-ChildItem -LiteralPath $dir -Filter 'ported_ext_*.py' -File -ErrorAction SilentlyContinue | Where-Object { -not $wanted.ContainsKey($_.Name) })
+        foreach ($old in $stale) {
+            $cached = @(Get-ChildItem -LiteralPath (Join-Path $dir '__pycache__') -Filter "$($old.BaseName).*" -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+            foreach ($leftover in @($old.FullName) + $cached) { Remove-Item -LiteralPath $leftover -Confirm:$false }
+            "The LAN server in $dir no longer loads $($old.Name)."
+        }
+        foreach ($name in @($wanted.Keys | Sort-Object)) {
+            Copy-Item -LiteralPath $wanted[$name] -Destination (Join-Path $dir $name) -Force
+            "The LAN server in $dir loads the server extension $name."
+        }
+    }
+}
+
 New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
 Adopt-Legacy
 $mods = @(Read-Mods)
@@ -1040,6 +1061,7 @@ if ($Action -eq 'install') {
     $paths = @($oldFiles.Keys) + @($newFiles.Keys)
     Update-Paths $paths $mods
     $serverNote = Add-Hook
+    Sync-Extensions
     "Installed $($newFiles.Count) files of $ModId into $Root ($($Report.copied) copied, $($Report.same) already in place, $($Report.merged) merged with other ported mods, $($Report.removed) left over from an earlier version removed)."
     $serverNote
     if ($Report.kept) { "Kept $($Report.kept) files of another mod in $StockDir; they come back when every ported mod is removed." }
@@ -1062,6 +1084,7 @@ if ($Action -eq 'install') {
         $myParts = Join-Path $PartsDir $ModId
         if (Test-Path -LiteralPath $myParts) { Remove-Item -LiteralPath $myParts -Recurse -Force -Confirm:$false }
         "Removed $ModId from $Root ($($Report.removed) files deleted, $($Report.restored) files of another mod put back, $($Report.copied + $Report.merged) files rebuilt for the ported mods still installed)."
+        Sync-Extensions
         if ($mods.Count -eq 0) {
             $serverNote = Remove-Hook
             if ($serverNote) { $serverNote }

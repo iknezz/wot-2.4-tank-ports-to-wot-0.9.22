@@ -204,6 +204,7 @@ gui/maps/vehicles/repaints/ported/40591.png
 gui/maps/vehicles/repaints/ported/40592.png
 gui/maps/vehicles/repaints/ported/40596.png
 gui/maps/vehicles/repaints/ported/40599.png
+gui/maps/vehicles/repaints/ported/40635.png
 gui/maps/vehicles/repaints/ported/40638.png
 gui/maps/vehicles/repaints/ported/40645.png
 gui/maps/vehicles/repaints/ported/40679.png
@@ -565,6 +566,7 @@ gui/maps/vehicles/styles/ported/40316.png
 gui/maps/vehicles/styles/ported/40317.png
 gui/maps/vehicles/styles/ported/40318.png
 gui/maps/vehicles/styles/ported/40319.png
+gui/maps/vehicles/styles/ported/40320.png
 scripts/client/gui/mods/mod_offline_lan_0922_paints_camos.pyc
 scripts/item_defs/customization/camouflages/ported_all.xml
 scripts/item_defs/customization/camouflages/ported_intunion.xml
@@ -717,6 +719,7 @@ vehicles/russian/Camouflage/football_meta.dds
 vehicles/russian/Camouflage/football_otms.dds
 vehicles/russian/Camouflage/football_tms.dds
 vehicles/russian/Camouflage/foreign_legion_1.dds
+vehicles/russian/Camouflage/four_colour/BlogerShop_01_Camo_144.dds
 vehicles/russian/Camouflage/frontline_ussr.dds
 vehicles/russian/Camouflage/frost.dds
 vehicles/russian/Camouflage/FW_2022_Camo_L1.dds
