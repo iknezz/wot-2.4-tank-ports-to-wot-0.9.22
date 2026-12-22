@@ -14,7 +14,7 @@ with a handful of UI fixes so they look and behave like they were always there.*
 ![Offline mod](https://img.shields.io/badge/offline%20LAN%20mod-1.1.4-2ea44f?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-GPL--3.0-8250df?style=for-the-badge)
-[![Ultimate All in One DLC v9: download coming soon](https://img.shields.io/badge/Ultimate%20All%20in%20One%20DLC%20v9-download%20coming%20soon-f5a623?style=for-the-badge)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-9.0)
+[![Ultimate All in One DLC v10: download coming soon](https://img.shields.io/badge/Ultimate%20All%20in%20One%20DLC%20v10-download%20coming%20soon-f5a623?style=for-the-badge)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-10.0)
 [![Download Handpicked 2.4 DLC v6.2](https://img.shields.io/badge/download-Handpicked%202.4%20DLC%20v6.2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Handpicked2.4-6.2)
 [![Download New Nations DLC v6.2](https://img.shields.io/badge/download-New%20Nations%20DLC%20v6.2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/New-Nations-6.2)
 [![Download Retro Pack DLC v6.2](https://img.shields.io/badge/download-Retro%20Pack%20DLC%20v6.2-2ea44f?style=for-the-badge&logo=github)](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Retro-Pack-6.2)
@@ -28,9 +28,9 @@ with a handful of UI fixes so they look and behave like they were always there.*
 
 <br>
 
-### 🏆 [Ultimate All in One Pack DLC v9: every pack in one download, 600 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-9.0)
+### 🏆 [Ultimate All in One Pack DLC v10: every pack in one download, 600 tanks, tiers I to XII](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-10.0)
 
-<sub>The ten packs below and eight that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler (the Trophy Maus among them), Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams), 20 tanks from WoT HEAT, Custom Maps (eight maps of the WoT 2.3 map maker), English Texts and the Christmas Event. One 16.3 GB archive and a setup wizard: tick the packs you want, and they go into the game as .wotmod packages instead of loose files. DLC v9 (21 December) holds every change up to then, among them a stronghold of your own with the 0.9.17 screens, loot crates, Top of The Tree, the Christmas garage, the Referral Program, bonus codes, platoons of up to five and an eighth custom map, Mnogopolje. Hotfix 13 and Hotfix 14 for it are ready, and Hotfix 15 follows: the release notes list what each one brings. Download links coming soon. Remove any separate pack first.</sub>
+<sub>The ten packs below and eleven that are only in this one: Tech Tree Filler 3 (every other 2.4 tank but the wheeled ones), Lesta United Nations, Lesta Tech Tree Filler (the Trophy Maus among them), Tier XII (the Mausekönig, T-72A, T-90 and M1A1 Abrams), 20 tanks from WoT HEAT, Custom Maps (eight maps of the WoT 2.3 map maker), English Texts, the Christmas Event and the garages of Holiday Ops 2018, Victory Day 2018 and Halloween 2018. One 16.8 GB archive and a setup wizard: tick the packs you want, and they go into the game as .wotmod packages instead of loose files. New in DLC v10 (22 December, DLC v9 with Hotfix 13, 14 and 15 inside): three 2018 event garages with their own dates and banners, the Holiday Ops 2018 event with a tree, a snowman, a house and a yard to decorate, Ranked Battles for tiers X to XII, Encounter and Assault in Random Battles, platoons in any mix of tiers, new T-72A and T-90 models with a 30-round magazine, the Abrams textures fixed, and reset buttons for the stronghold and the Christmas event. The release notes list everything, with what DLC v9 brought. Download links coming soon. Remove any separate pack first.</sub>
 
 ### 🆕 Every pack is DLC v6.2 for 1.1.4: ready for the offline LAN mod 1.1.4
 
@@ -414,7 +414,7 @@ Six tank packs, the UI Fixes, three add-on packs and all of them in one:
 | 🖌️ | **All Paints & Camos DLC v6.2** | 157 paints, 555 camouflages and 321 preset styles of WoT 2.4 and the Lesta client for the Exterior screen of every tank. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-6.2) |
 | 🤝 | **Friends and Platoons DLC v6.2** | A friends list of the players on the LAN server and real platoons, with bot mates for the free seats. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-6.2) |
 | ⚙️ | **Engine Updates DLC v6.2** | A first round of performance work on the offline mod's bot battles, and a garage slot for every tank won for good. | ✅ [Released](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-6.2) |
-| 🏆 | **Ultimate All in One Pack DLC v9** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII, 20 tanks from WoT HEAT, eight custom maps, English Texts and the Christmas Event, which are only in this pack: 600 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-9.0) |
+| 🏆 | **Ultimate All in One Pack DLC v10** | Every pack above, plus Tech Tree Filler 3, Lesta United Nations, Lesta Tech Tree Filler, Tier XII, 20 tanks from WoT HEAT, eight custom maps, English Texts, the Christmas Event, Holiday Ops 2018, Victory Day 2018 and Halloween 2018, which are only in this pack: 600 tanks in one install. | ⏳ [Download link coming soon](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-10.0) |
 
 All releases come with the UI fixes below and with full sources.
 
@@ -469,7 +469,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 
 ## 📦 Install
 
-**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.4, and free space in the game folder for the extracted pack and its installed copy: about 5.5 GB for New Nations, 1.5 GB for Handpicked 2.4, 1 GB for Retro Pack, 4 GB for Tech Tree Fillers, 8 GB for Tech Tree Fillers 2, 7 GB for Tier XI Pack, 0.6 GB for UI Fixes (which needs no offline mod) and about 72 GB for the Ultimate All in One Pack (its RAR, the extracted installer folder and every pack installed; the RAR can go once it is extracted).
+**You need:** WoT 0.9.22.0.1 HD with the [offline LAN mod](https://github.com/colorfulmeans/wot-0.9.22-offline-battles) 1.1.4, and free space in the game folder for the extracted pack and its installed copy: about 5.5 GB for New Nations, 1.5 GB for Handpicked 2.4, 1 GB for Retro Pack, 4 GB for Tech Tree Fillers, 8 GB for Tech Tree Fillers 2, 7 GB for Tier XI Pack, 0.6 GB for UI Fixes (which needs no offline mod) and about 79 GB for the Ultimate All in One Pack (its RAR, the extracted installer folder and every pack installed; the RAR can go once it is extracted).
 
 | Release | Download | Folder | Install script |
 |---|---|---|---|
@@ -483,10 +483,10 @@ A tank the client has never heard of breaks its interface in small ways. The por
 | 🖌️ All Paints & Camos DLC v6.2 | [**WOT All Paints and Camos DLC v6.2 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Paints-and-Camos-6.2) (RAR, 126 MB) | `_paints_and_camos_ports` | `install_paints_and_camos_ports.ps1` (any time) |
 | 🤝 Friends and Platoons DLC v6.2 | [**WOT Friends and Platoons DLC v6.2 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Friends-and-Platoons-6.2) (RAR, 1.0 MB) | `_friends_platoons` | `install_friends_platoons.ps1` (after the tank packs, and again after installing one) |
 | ⚙️ Engine Updates DLC v6.2 | [**WOT Engine Updates DLC v6.2 for 1.1.4 to WOT 0.9.22**](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Engine-Updates-6.2) (RAR, 113 KB) | `_engine_updates` | `install_engine_updates.ps1` (any time) |
-| 🏆 Ultimate All in One DLC v9 | **Ultimate All in One Pack DLC v9** (download links coming soon; RAR, 16.3 GB, then Hotfix 13 and Hotfix 14; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-9.0)) | `_allinone_installer_pkg` | `AllinOne_Setup.exe` (a setup wizard, instead of all the others) |
+| 🏆 Ultimate All in One DLC v10 | **Ultimate All in One Pack DLC v10** (download links coming soon; RAR, 16.8 GB, Hotfix 13, 14 and 15 inside; [notes](https://github.com/iknezz/wot-2.4-tank-ports-to-wot-0.9.22/releases/tag/Ultimate-All-in-One-10.0)) | `_allinone_installer_pkg` | `AllinOne_Setup.exe` (a setup wizard, instead of all the others) |
 
 > [!TIP]
-> The download links of the Ultimate All in One Pack DLC v9 and its hotfixes are coming soon. Install the hotfixes in their order after DLC v9 (Hotfix 13, then Hotfix 14, then Hotfix 15 when it is out): extract each into the game folder over `_allinone_installer_pkg`, letting it overwrite, and run `AllinOne_Setup.exe` (**Next**, **Next**, **Install**).
+> The download links of the Ultimate All in One Pack DLC v10 are coming soon. With DLC v9 already installed, the hotfixes do the same: Hotfix 13, then Hotfix 14, then Hotfix 15. Extract each into the game folder over `_allinone_installer_pkg`, letting it overwrite, and run `AllinOne_Setup.exe` (**Next**, **Next**, **Install**).
 
 1. Close the game and the offline launcher.
 2. Download the RAR and extract it into the game folder, so that its folder sits next to `WorldOfTanks.exe`.
@@ -547,7 +547,7 @@ A tank the client has never heard of breaks its interface in small ways. The por
 > [!NOTE]
 > All packs share one installer: install them in any order, remove any of them at any time, and the others stay complete. The exceptions are Tech Tree Fillers 2, which needs Tech Tree Fillers DLC v6.2, and Tier XI Pack, which needs New Nations and both Tech Tree Fillers: install New Nations, then Tech Tree Fillers, then Tech Tree Fillers 2, then Tier XI Pack, and remove them in the opposite order. The installer checks this.
 >
-> The Ultimate All in One Pack already holds every pack, so it installs only where no separate pack is installed, and the separate packs don't install next to it. To switch to it, remove the separate packs first. Its setup wizard lets you tick which packs to install (the core and New Nations are always installed, the other 17 are optional) and puts them into `mods\0.9.22.0.1` as .wotmod packages; only the files the LAN server or the sound engine read straight from disk stay in `res_mods`.
+> The Ultimate All in One Pack already holds every pack, so it installs only where no separate pack is installed, and the separate packs don't install next to it. To switch to it, remove the separate packs first. Its setup wizard lets you tick which packs to install (the core and New Nations are always installed, the other 20 are optional) and puts them into `mods\0.9.22.0.1` as .wotmod packages; only the files the LAN server or the sound engine read straight from disk stay in `res_mods`.
 >
 > A Handpicked 2.4 archive downloaded before 10 December carries an older copy of the shared installer, `ported_mods_engine.ps1`, that does not know packs can depend on each other. Download it again, or copy `ported_mods_engine.ps1` from any other pack over `_tank_ports\ported_mods_engine.ps1`. It is the same file in every pack.
 
